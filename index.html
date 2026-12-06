@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Investigativo — Gestão por Inquéritos</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons via CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input, textarea, select, [contenteditable="true"] {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Fundo Tático (Grade Pontilhada Escura) */
+    .bg-tactical {
+      background-color: #0b0f19;
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.16) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px, 140px 140px;
+    }
+
+    /* Fundo Cortiça Escura (Textura CSS procedural) */
+    .bg-cork {
+      background-color: #241911;
+      background-image:
+        radial-gradient(rgba(217, 155, 82, 0.08) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(0, 0, 0, 0.35) 1.5px, transparent 1.5px),
+        repeating-linear-gradient(45deg, rgba(161, 108, 56, 0.04) 0px, rgba(161, 108, 56, 0.04) 2px, transparent 2px, transparent 8px),
+        radial-gradient(circle at 50% 50%, rgba(58, 39, 24, 0.45), rgba(18, 11, 6, 0.92));
+      background-size: 16px 16px, 22px 22px, 12px 12px, 100% 100%;
+      background-position: 0 0, 8px 8px, 0 0, 0 0;
+    }
+
+    /* Viewport e Camada do Mundo */
+    #viewport {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #viewport.panning {
+      cursor: grabbing;
+    }
+
+    #viewport.connecting-mode {
+      cursor: crosshair;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Camada SVG das Conexões */
+    #connections-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .conn-hit-area {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18;
+      cursor: pointer;
+      pointer-events: stroke;
+    }
+
+    .conn-line {
+      fill: none;
+      stroke-linecap: round;
+      pointer-events: none;
+      transition: stroke-width 0.15s ease, filter 0.15s ease;
+    }
+
+    .conn-group:hover .conn-line {
+      stroke-width: 4.2 !important;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .conn-label-group {
+      cursor: pointer;
+      pointer-events: all;
+    }
+
+    .conn-label-group:hover rect {
+      stroke-width: 1.8;
+      filter: brightness(1.18);
+    }
+
+    /* Camada dos Cards */
+    #cards-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 20;
+    }
+
+    /* Estilo dos Cards Investigativos */
+    .inv-card {
+      position: absolute;
+      width: 268px;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid rgba(71, 85, 105, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      transition: box-shadow 0.18s ease, opacity 0.2s ease, border-color 0.18s ease;
+      cursor: grab;
+    }
+
+    .inv-card:hover {
+      border-color: rgba(148, 163, 184, 0.75);
+      box-shadow: 0 18px 34px -6px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    }
+
+    .inv-card.dragging {
+      cursor: grabbing;
+      z-index: 999 !important;
+      box-shadow: 0 24px 44px -8px rgba(0, 0, 0, 0.88), 0 0 0 2px rgba(56, 189, 248, 0.5);
+    }
+
+    .inv-card.connect-source {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.45);
+    }
+
+    .inv-card.search-match {
+      box-shadow: 0 0 0 2px #facc15, 0 0 26px rgba(250, 204, 21, 0.45);
+      border-color: #facc15;
+    }
+
+    .inv-card.search-dimmed {
+      opacity: 0.24;
+      filter: grayscale(0.5);
+    }
+
+    /* Pino Visual (Alfinete no topo do card) */
+    .card-pin {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.75), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(15, 23, 42, 0.85);
+      z-index: 30;
+      cursor: crosshair;
+      transition: transform 0.15s ease;
+    }
+
+    .card-pin:hover {
+      transform: translateX(-50%) scale(1.22);
+    }
+
+    .card-pin::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    /* Barra Lateral Retrátil */
+    #sidebar {
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #sidebar.collapsed {
+      width: 0 !important;
+      border-right-width: 0 !important;
+      overflow: hidden;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden bg-slate-950">
+
+  <!-- ==================== BARRA SUPERIOR ==================== -->
+  <header class="h-14 bg-slate-950/95 border-b border-slate-800 px-3 flex items-center justify-between gap-2 z-40 shrink-0 backdrop-blur-md">
+    <!-- Esquerda: Botão Sidebar + Identificação do Inquérito Ativo -->
+    <div class="flex items-center gap-2 min-w-0">
+      <button
+        id="btn-toggle-sidebar"
+        class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-sky-400 transition shrink-0 cursor-pointer"
+        title="Abrir/Recolher Lista de Inquéritos"
+      >
+        <i class="fa-solid fa-bars-staggered text-sm"></i>
+      </button>
+
+      <div class="w-8 h-8 rounded-lg bg-red-600/20 border border-red-500/40 hidden sm:flex items-center justify-center text-red-400 shrink-0">
+        <i class="fa-solid fa-folder-tree text-sm"></i>
+      </div>
+
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="header-ipl-number" class="font-mono text-xs font-semibold text-sky-400 bg-sky-500/10 border border-sky-500/30 px-1.5 py-0.5 rounded shrink-0">
+            IPL ---
+          </span>
+          <h1 id="header-ipl-title" class="text-slate-100 font-semibold text-xs sm:text-sm truncate max-w-[140px] sm:max-w-[240px] lg:max-w-[300px]">
+            Carregando...
+          </h1>
+          <span id="header-ipl-status" class="hidden xl:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0"></span>
+          <span id="save-indicator" class="hidden md:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded shrink-0 transition-opacity">
+            <i class="fa-solid fa-check"></i> Salvo
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centro: Ações Principais + Cor de Linha + Busca de Cards -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button
+        id="btn-new-card"
+        class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg shadow transition cursor-pointer"
+        title="Criar novo card neste inquérito (ou duplo clique no fundo)"
+      >
+        <i class="fa-solid fa-plus"></i>
+        <span class="hidden sm:inline">Novo Card</span>
+      </button>
+
+      <button
+        id="btn-connect-mode"
+        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+        title="Ativar modo de conexão entre cards"
+      >
+        <i class="fa-solid fa-link"></i>
+        <span class="hidden md:inline">Conectar</span>
+      </button>
+
+      <!-- Seletor Rápido de Cor de Linha -->
+      <div class="hidden xl:flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1" title="Cor padrão para novas conexões">
+        <span class="text-[10px] font-mono uppercase text-slate-400 mr-1">Fio:</span>
+        <div id="quick-color-picker" class="flex items-center gap-1"></div>
+      </div>
+
+      <!-- Busca de Cards no Inquérito Ativo -->
+      <div class="relative hidden sm:block">
+        <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          id="search-card-input"
+          type="text"
+          placeholder="Buscar card..."
+          class="bg-slate-900 border border-slate-700/80 text-slate-200 placeholder-slate-500 text-xs rounded-lg pl-7 pr-6 py-1.5 w-28 md:w-40 focus:outline-none focus:border-sky-500 transition"
+        />
+        <button id="btn-clear-card-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Direita: Zoom, Fundo, Exportar/Importar -->
+    <div class="flex items-center gap-1 sm:gap-1.5">
+      <!-- Controles de Zoom -->
+      <div class="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+        <button id="btn-zoom-out" class="w-7 h-7 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-xs" title="Diminuir Zoom">
+          <i class="fa-solid fa-minus"></i>
+        </button>
+        <button id="btn-zoom-reset" class="px-1.5 h-7 text-[11px] font-mono text-slate-300 hover:bg-slate-800 rounded min-w-[42px]" title="Resetar Zoom para 100%">
+          100%
+        </button>
+        <button id="btn-zoom-in" class="w-7 h-7 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-xs" title="Aumentar Zoom">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <button id="btn-center-view" class="w-7 h-7 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-xs border-l border-slate-800 ml-0.5" title="Enquadrar todos os cards na tela">
+          <i class="fa-solid fa-crosshairs"></i>
+        </button>
+      </div>
+
+      <!-- Alternar Fundo -->
+      <button
+        id="btn-toggle-bg"
+        class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 rounded-lg text-xs transition"
+        title="Alternar fundo: Grade Tática / Quadro de Cortiça Escura"
+      >
+        <i class="fa-solid fa-border-all"></i>
+      </button>
+
+      <!-- Menu Exportar / Backup -->
+      <div class="relative">
+        <button
+          id="btn-export-menu"
+          class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-sky-400 rounded-lg text-xs transition"
+          title="Exportar / Backup JSON"
+        >
+          <i class="fa-solid fa-download"></i>
+        </button>
+        <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs">
+          <button id="btn-export-current" class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
+            <i class="fa-solid fa-file-export text-sky-400 w-4"></i>
+            <div>
+              <p class="font-medium">Exportar Inquérito Atual</p>
+              <p class="text-[10px] text-slate-400">Salva apenas o IPL aberto</p>
+            </div>
+          </button>
+          <button id="btn-export-all" class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 border-t border-slate-800">
+            <i class="fa-solid fa-database text-emerald-400 w-4"></i>
+            <div>
+              <p class="font-medium">Backup Completo (Todos)</p>
+              <p class="text-[10px] text-slate-400">Todos os inquéritos e painéis</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Importar JSON -->
+      <button
+        id="btn-import"
+        class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-emerald-400 rounded-lg text-xs transition"
+        title="Importar Inquérito ou Restaurar Backup JSON"
+      >
+        <i class="fa-solid fa-upload"></i>
+      </button>
+      <input id="file-import-input" type="file" accept=".json,application/json" class="hidden" />
+    </div>
+  </header>
+
+  <!-- ==================== ÁREA PRINCIPAL (SIDEBAR + CANVAS) ==================== -->
+  <div class="flex flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- ==================== BARRA LATERAL RETRÁTIL: INQUÉRITOS ==================== -->
+    <aside id="sidebar" class="w-80 bg-slate-950/95 border-r border-slate-800 flex flex-col shrink-0 z-30 h-full">
+      <!-- Cabeçalho da Sidebar -->
+      <div class="p-3 border-b border-slate-800 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <i class="fa-solid fa-folder-open text-sky-400"></i> Inquéritos (IPLs)
+            <span id="sidebar-count" class="bg-slate-800 text-slate-300 font-mono text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+          </h2>
+          <button
+            id="btn-new-inquiry"
+            class="bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition cursor-pointer"
+          >
+            <i class="fa-solid fa-plus"></i> Novo Inquérito
+          </button>
+        </div>
+
+        <!-- Busca de Inquéritos -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="search-inquiry-input"
+            type="text"
+            placeholder="Buscar por nº IPL, operação, delegado..."
+            class="w-full bg-slate-900 border border-slate-800 text-slate-200 placeholder-slate-500 text-xs rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-sky-500 transition"
+          />
+        </div>
+
+        <!-- Filtro por Status -->
+        <div id="status-filter-bar" class="flex flex-wrap gap-1">
+          <button data-status="todos" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Todos</button>
+          <button data-status="em_andamento" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Em Andamento</button>
+          <button data-status="sigiloso" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Sigiloso</button>
+          <button data-status="concluido" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Concluído</button>
+          <button data-status="arquivado" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Arquivado</button>
+        </div>
+      </div>
+
+      <!-- Lista de Inquéritos -->
+      <div id="inquiry-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
+
+      <!-- Rodapé da Sidebar (Metadados do Inquérito Ativo) -->
+      <div id="sidebar-active-summary" class="p-3 border-t border-slate-800 bg-slate-900/50 text-[11px] text-slate-400 shrink-0 hidden">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-semibold text-slate-300">Resumo do IPL Ativo</span>
+          <button id="btn-edit-active-inquiry" class="text-sky-400 hover:text-sky-300 text-[10px] font-medium">
+            <i class="fa-solid fa-pen mr-1"></i>Editar
+          </button>
+        </div>
+        <p id="summary-responsible" class="text-[11px] text-slate-300 truncate"></p>
+        <p id="summary-text" class="text-[11px] text-slate-400 line-clamp-2 mt-0.5"></p>
+      </div>
+    </aside>
+
+    <!-- ==================== CANVAS INTERATIVO ==================== -->
+    <main id="viewport" class="bg-tactical relative">
+      <!-- Banner de Modo Conexão -->
+      <div id="connect-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-40 bg-sky-950/95 border border-sky-500/60 text-sky-100 px-4 py-2 rounded-full shadow-xl flex items-center gap-3 text-xs sm:text-sm backdrop-blur-md">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+        <span id="connect-banner-text">Selecione o card de <strong>origem</strong> para iniciar a conexão.</span>
+        <button id="btn-cancel-connect" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-0.5 rounded-full text-xs border border-slate-600">
+          Cancelar (ESC)
+        </button>
+      </div>
+
+      <div id="world">
+        <!-- Camada SVG para conexões -->
+        <svg id="connections-layer">
+          <defs id="svg-defs"></defs>
+        </svg>
+        <!-- Camada HTML para cards -->
+        <div id="cards-layer"></div>
+      </div>
+
+      <!-- Dica de Quadro Vazio -->
+      <div id="empty-state" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-500/80 p-6 text-center">
+        <i class="fa-solid fa-thumbtack text-4xl mb-3 opacity-40"></i>
+        <p class="text-sm font-medium text-slate-400">Painel deste inquérito está vazio</p>
+        <p class="text-xs mt-1">Clique em <strong>+ Novo Card</strong> ou dê um <strong>duplo clique</strong> em qualquer ponto da tela.</p>
+      </div>
+
+      <!-- Legenda Recolhível (Canto Inferior Esquerdo do Canvas) -->
+      <aside id="legend-panel" class="absolute bottom-4 left-4 z-30 bg-slate-950/90 border border-slate-800 rounded-xl shadow-2xl backdrop-blur-md w-60 transition-all overflow-hidden">
+        <button id="btn-toggle-legend" class="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-200 hover:bg-slate-900/70 transition">
+          <span class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-info text-sky-400"></i>
+            Legenda & Atalhos
+          </span>
+          <i id="legend-chevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform rotate-180"></i>
+        </button>
+        <div id="legend-body" class="hidden px-3 pb-3 pt-1.5 border-t border-slate-800/80 space-y-2.5 text-[11px]">
+          <div class="space-y-1">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Cores das Conexões</p>
+            <div id="legend-colors-list" class="space-y-1"></div>
+          </div>
+          <div class="pt-2 border-t border-slate-800/80 space-y-1 text-slate-400">
+            <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Controles</p>
+            <p><strong class="text-slate-200">Arrastar fundo:</strong> Mover câmera</p>
+            <p><strong class="text-slate-200">Roda do mouse:</strong> Zoom no cursor</p>
+            <p><strong class="text-slate-200">Duplo clique:</strong> Novo card</p>
+            <p><strong class="text-slate-200">Clique na linha:</strong> Editar vínculo</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Contador no Canto Inferior Direito -->
+      <div class="absolute bottom-4 right-4 z-30 bg-slate-950/85 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px] font-mono text-slate-400 backdrop-blur-md flex items-center gap-3">
+        <span><i class="fa-regular fa-id-card text-sky-400 mr-1"></i><strong id="stat-cards" class="text-slate-200">0</strong> cards</span>
+        <span><i class="fa-solid fa-link text-red-400 mr-1"></i><strong id="stat-links" class="text-slate-200">0</strong> vínculos</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CRIAR / EDITAR INQUÉRITO ==================== -->
+  <div id="inquiry-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 id="inquiry-modal-title" class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-folder-plus text-sky-400"></i> Novo Inquérito Policial
+        </h2>
+        <button id="btn-close-inquiry-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="inquiry-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="inq-id" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Número do IPL *</label>
+            <input
+              id="inq-number"
+              type="text"
+              required
+              placeholder="Ex: IPL 001/2026"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Status</label>
+            <select
+              id="inq-status"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500"
+            >
+              <option value="em_andamento">Em Andamento</option>
+              <option value="sigiloso">Sigiloso</option>
+              <option value="concluido">Concluído</option>
+              <option value="arquivado">Arquivado</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Título / Operação *</label>
+          <input
+            id="inq-title"
+            type="text"
+            required
+            placeholder="Ex: Operação Rota Oculta"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Responsável / Delegado (opcional)</label>
+          <input
+            id="inq-responsible"
+            type="text"
+            placeholder="Ex: Del. Ricardo Mendes"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Resumo do Caso (opcional)</label>
+          <textarea
+            id="inq-summary"
+            rows="3"
+            placeholder="Breve síntese dos fatos investigados..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500 resize-y"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-800">
+          <button type="button" id="btn-cancel-inquiry" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Inquérito
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CRIAR / EDITAR CARD ==================== -->
+  <div id="card-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 id="card-modal-title" class="text-base font-semibold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-id-badge text-sky-400"></i> Novo Card Investigativo
+        </h2>
+        <button id="btn-close-card-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="card-form" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="card-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Título / Nome *</label>
+            <input
+              id="card-title"
+              type="text"
+              required
+              placeholder="Ex: Carlos 'Sombra' Silva"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Subtítulo / Identificador</label>
+            <input
+              id="card-subtitle"
+              type="text"
+              placeholder="Ex: Vulgo, Placa, CPF, Registro"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-sky-500"
+            />
+          </div>
+        </div>
+
+        <!-- Categoria -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Categoria</label>
+          <div id="category-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Foto (URL ou Upload Local) -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">Foto / Evidência Visual</label>
+            <button type="button" id="btn-remove-photo" class="hidden text-[11px] text-red-400 hover:text-red-300">
+              <i class="fa-solid fa-trash-can mr-1"></i>Remover foto
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="card-photo-url"
+              type="text"
+              placeholder="Cole a URL da imagem (https://...)"
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500"
+            />
+            <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 shrink-0 transition">
+              <i class="fa-solid fa-upload"></i> Upload Local
+              <input id="card-photo-file" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Pré-visualização -->
+          <div id="photo-preview-wrapper" class="hidden relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900 max-h-40 flex items-center justify-center">
+            <img id="photo-preview-img" src="" alt="Pré-visualização" class="max-h-40 w-full object-cover" />
+          </div>
+        </div>
+
+        <!-- Texto / Anotações -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Descrição / Anotações</label>
+          <textarea
+            id="card-notes"
+            rows="3"
+            placeholder="Descreva informações relevantes, depoimentos, horários, vínculos suspeitos..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-y"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-800">
+          <button type="button" id="btn-cancel-card" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Card
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR / CRIAR CONEXÃO ==================== -->
+  <div id="conn-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-link text-red-400"></i> Configurar Vínculo
+        </h2>
+        <button id="btn-close-conn-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="conn-form" class="p-5 space-y-4">
+        <input type="hidden" id="conn-id" />
+
+        <!-- Rótulo -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Rótulo do Vínculo (opcional)</label>
+          <input
+            id="conn-label"
+            type="text"
+            placeholder="Ex: Sócio, Visto no local, Proprietário..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+          />
+        </div>
+
+        <!-- Cor da Linha -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Cor / Tipo de Relação</label>
+          <div id="conn-color-options" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Estilo e Seta Direcional -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Estilo do Fio</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-style="solid" class="conn-style-btn px-2 py-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1 transition">
+                Sólida
+              </button>
+              <button type="button" data-style="dashed" class="conn-style-btn px-2 py-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1 transition">
+                Tracejada
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Direção</label>
+            <button type="button" id="btn-toggle-arrow" class="w-full px-3 py-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-arrow-right-long"></i>
+              <span id="arrow-btn-label">Com Seta</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between border-t border-slate-800">
+          <button type="button" id="btn-delete-conn" class="px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:bg-red-950/60 border border-transparent hover:border-red-800 transition">
+            <i class="fa-solid fa-trash-can mr-1"></i>Excluir
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-cancel-conn" class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+              Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition">
+              Salvar Vínculo
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE CONFIRMAÇÃO CUSTOMIZADO ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-sm font-semibold text-slate-100">Confirmar ação</h3>
+          <p id="confirm-message" class="text-xs text-slate-400 mt-1">Tem certeza que deseja continuar?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-confirm-cancel" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+          Cancelar
+        </button>
+        <button id="btn-confirm-ok" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST DE NOTIFICAÇÃO ==================== -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONFIGURAÇÕES E CONSTANTES
+      // =========================================================================
+      const STORAGE_KEY = 'painel_investigativo_ipl_v2';
+
+      const INQUIRY_STATUS = {
+        em_andamento: { label: 'Em Andamento', bg: 'bg-sky-500/15',     border: 'border-sky-500/40',     text: 'text-sky-400',     dot: 'bg-sky-400' },
+        sigiloso:     { label: 'Sigiloso',     bg: 'bg-red-500/15',     border: 'border-red-500/40',     text: 'text-red-400',     dot: 'bg-red-400' },
+        concluido:    { label: 'Concluído',    bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', text: 'text-emerald-400', dot: 'bg-emerald-400' },
+        arquivado:    { label: 'Arquivado',    bg: 'bg-slate-500/15',   border: 'border-slate-500/40',   text: 'text-slate-400',   dot: 'bg-slate-400' },
+      };
+
+      const CATEGORIES = {
+        suspeito:    { label: 'Suspeito',           color: '#ef4444', bg: 'bg-red-500/15',     border: 'border-red-500/40',     text: 'text-red-400',     icon: 'fa-user-secret' },
+        vitima:      { label: 'Vítima/Testemunha',  color: '#06b6d4', bg: 'bg-cyan-500/15',    border: 'border-cyan-500/40',    text: 'text-cyan-400',    icon: 'fa-user-shield' },
+        local:       { label: 'Local',              color: '#3b82f6', bg: 'bg-blue-500/15',    border: 'border-blue-500/40',    text: 'text-blue-400',    icon: 'fa-location-dot' },
+        veiculo:     { label: 'Veículo',            color: '#a855f7', bg: 'bg-purple-500/15',  border: 'border-purple-500/40',  text: 'text-purple-400',  icon: 'fa-car' },
+        prova:       { label: 'Prova/Documento',    color: '#f59e0b', bg: 'bg-amber-500/15',   border: 'border-amber-500/40',   text: 'text-amber-400',   icon: 'fa-fingerprint' },
+        organizacao: { label: 'Organização',        color: '#f97316', bg: 'bg-orange-500/15',  border: 'border-orange-500/40',  text: 'text-orange-400',  icon: 'fa-building-shield' },
+        anotacao:    { label: 'Anotação',           color: '#10b981', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', text: 'text-emerald-400', icon: 'fa-note-sticky' },
+      };
+
+      const LINK_COLORS = [
+        { id: 'red',    hex: '#ef4444', name: 'Vínculo Direto / Crime' },
+        { id: 'yellow', hex: '#eab308', name: 'Suspeita / Hipótese' },
+        { id: 'blue',   hex: '#3b82f6', name: 'Financeiro / Local' },
+        { id: 'green',  hex: '#22c55e', name: 'Prova Confirmada' },
+        { id: 'purple', hex: '#a855f7', name: 'Hierarquia / Comando' },
+        { id: 'white',  hex: '#e2e8f0', name: 'Informativo' },
+      ];
+
+      // =========================================================================
+      // 2. ESTADO GLOBAL DA APLICAÇÃO
+      // =========================================================================
+      let appState = {
+        bgMode: 'tactical', // 'tactical' | 'cork'
+        activeInquiryId: null,
+        inquiries: [],
+      };
+
+      // Filtros da Sidebar
+      let statusFilter = 'todos';
+      let inquirySearchQuery = '';
+
+      // Câmera e Limites
+      const MIN_ZOOM = 0.25;
+      const MAX_ZOOM = 2.5;
+
+      // Estado de Interação
+      let isPanning = false;
+      let panStart = { x: 0, y: 0 };
+
+      let draggingCard = null;
+      let dragOffset = { x: 0, y: 0 };
+      let highestZ = 30;
+
+      // Modo Conexão
+      let connectMode = false;
+      let connectSourceId = null;
+      let activeLinkColor = '#ef4444';
+      let mouseWorldPos = { x: 0, y: 0 };
+
+      // Auxiliares de Modais
+      let pendingNewCardPos = null;
+      let currentModalPhoto = '';
+      let selectedCategory = 'suspeito';
+      let selectedConnColor = '#ef4444';
+      let selectedConnStyle = 'solid';
+      let selectedConnArrow = true;
+      let confirmCallback = null;
+
+      // =========================================================================
+      // 3. REFERÊNCIAS DO DOM
+      // =========================================================================
+      const sidebar = document.getElementById('sidebar');
+      const inquiryListEl = document.getElementById('inquiry-list');
+      const sidebarCountEl = document.getElementById('sidebar-count');
+      const searchInquiryInput = document.getElementById('search-inquiry-input');
+
+      const headerIplNumber = document.getElementById('header-ipl-number');
+      const headerIplTitle = document.getElementById('header-ipl-title');
+      const headerIplStatus = document.getElementById('header-ipl-status');
+      const saveIndicator = document.getElementById('save-indicator');
+
+      const viewport = document.getElementById('viewport');
+      const world = document.getElementById('world');
+      const connectionsLayer = document.getElementById('connections-layer');
+      const cardsLayer = document.getElementById('cards-layer');
+      const emptyState = document.getElementById('empty-state');
+
+      const searchCardInput = document.getElementById('search-card-input');
+      const btnClearCardSearch = document.getElementById('btn-clear-card-search');
+      const btnZoomReset = document.getElementById('btn-zoom-reset');
+      const btnConnectMode = document.getElementById('btn-connect-mode');
+      const connectBanner = document.getElementById('connect-banner');
+      const connectBannerText = document.getElementById('connect-banner-text');
+
+      const statCards = document.getElementById('stat-cards');
+      const statLinks = document.getElementById('stat-links');
+
+      const inquiryModal = document.getElementById('inquiry-modal');
+      const inquiryForm = document.getElementById('inquiry-form');
+      const cardModal = document.getElementById('card-modal');
+      const cardForm = document.getElementById('card-form');
+      const connModal = document.getElementById('conn-modal');
+      const connForm = document.getElementById('conn-form');
+      const confirmModal = document.getElementById('confirm-modal');
+
+      // =========================================================================
+      // 4. UTILITÁRIOS E ACESSO AO INQUÉRITO ATIVO
+      // =========================================================================
+      function generateId(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function getActiveInquiry() {
+        return appState.inquiries.find((inq) => inq.id === appState.activeInquiryId) || appState.inquiries[0] || null;
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          info: 'bg-slate-900 border-sky-500/50 text-sky-200',
+          success: 'bg-slate-900 border-emerald-500/50 text-emerald-200',
+          error: 'bg-slate-900 border-red-500/50 text-red-200',
+        };
+        const icons = {
+          info: 'fa-circle-info text-sky-400',
+          success: 'fa-circle-check text-emerald-400',
+          error: 'fa-circle-exclamation text-red-400',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 translate-x-4 opacity-0 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => toast.classList.remove('translate-x-4', 'opacity-0'));
+        setTimeout(() => {
+          toast.classList.add('translate-x-4', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      function screenToWorld(clientX, clientY) {
+        const inq = getActiveInquiry();
+        const cam = inq ? inq.camera : { x: 0, y: 0, zoom: 1 };
+        const rect = viewport.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left - cam.x) / cam.zoom,
+          y: (clientY - rect.top - cam.y) / cam.zoom,
+        };
+      }
+
+      function applyCameraTransform() {
+        const inq = getActiveInquiry();
+        const cam = inq ? inq.camera : { x: 0, y: 0, zoom: 1 };
+        world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})`;
+        btnZoomReset.textContent = `${Math.round(cam.zoom * 100)}%`;
+      }
+
+      // =========================================================================
+      // 5. PERSISTÊNCIA (localStorage + 2 INQUÉRITOS DE EXEMPLO)
+      // =========================================================================
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          saveIndicator.classList.remove('opacity-40');
+          clearTimeout(saveIndicator._timer);
+          saveIndicator._timer = setTimeout(() => {
+            saveIndicator.classList.add('opacity-40');
+          }, 1200);
+        } catch (err) {
+          console.error('Erro ao salvar no localStorage:', err);
+          showToast('Armazenamento cheio! Reduza imagens ou faça backup JSON.', 'error');
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.inquiries) && parsed.inquiries.length > 0) {
+              appState = {
+                bgMode: parsed.bgMode || 'tactical',
+                activeInquiryId: parsed.activeInquiryId || parsed.inquiries[0].id,
+                inquiries: parsed.inquiries,
+              };
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Erro ao carregar localStorage:', err);
+        }
+        loadDemoInquiries();
+      }
+
+      function loadDemoInquiries() {
+        const inq1Id = generateId('ipl');
+        const inq2Id = generateId('ipl');
+
+        appState = {
+          bgMode: 'tactical',
+          activeInquiryId: inq1Id,
+          inquiries: [
+            {
+              id: inq1Id,
+              number: 'IPL 042/2026',
+              title: 'Operação Sombra',
+              status: 'sigiloso',
+              responsible: 'Del. Ricardo Mendes',
+              summary: 'Investigação de receptação qualificada e movimentação financeira em galpão industrial.',
+              camera: { x: 60, y: 50, zoom: 1 },
+              cards: [
+                {
+                  id: 'c1_1',
+                  title: 'Marcos "Corvo" Almeida',
+                  subtitle: 'RG 44.812-X • Alvo Principal',
+                  category: 'suspeito',
+                  photo: '',
+                  notes: 'Apontado como articulador logístico. Imagens de monitoramento o colocam no local na madrugada de 14/11.',
+                  x: 80,
+                  y: 120,
+                },
+                {
+                  id: 'c1_2',
+                  title: 'Galpão Industrial Setor 7',
+                  subtitle: 'Av. Perimetral Norte, nº 890',
+                  category: 'local',
+                  photo: '',
+                  notes: 'Imóvel alugado em nome de terceiro. Movimentação atípica registrada entre 02h15 e 03h40.',
+                  x: 470,
+                  y: 80,
+                },
+                {
+                  id: 'c1_3',
+                  title: 'Extrato Bancário R$ 185 mil',
+                  subtitle: 'Ofício nº 219/2026 • Quebra de Sigilo',
+                  category: 'prova',
+                  photo: '',
+                  notes: 'Repasse fracionado realizado 48h após a descarga de mercadorias no galpão.',
+                  x: 280,
+                  y: 360,
+                },
+              ],
+              connections: [
+                { id: 'l1_1', from: 'c1_1', to: 'c1_2', color: '#ef4444', style: 'solid',  arrow: true,  label: 'Visto no local (02h30)' },
+                { id: 'l1_2', from: 'c1_2', to: 'c1_3', color: '#22c55e', style: 'solid',  arrow: true,  label: 'Origem dos valores' },
+                { id: 'l1_3', from: 'c1_1', to: 'c1_3', color: '#3b82f6', style: 'dashed', arrow: false, label: 'Beneficiário final' },
+              ],
+            },
+            {
+              id: inq2Id,
+              number: 'IPL 108/2026',
+              title: 'Furto de Carga BR-364',
+              status: 'em_andamento',
+              responsible: 'Del. Camila Rocha',
+              summary: 'Apuração de subtração de carga eletrônica com apoio de veículo clonado na rodovia.',
+              camera: { x: 80, y: 70, zoom: 1 },
+              cards: [
+                {
+                  id: 'c2_1',
+                  title: 'Furgão Utilitário Prata',
+                  subtitle: 'Placa QRT-9E41 (Clonada)',
+                  category: 'veiculo',
+                  photo: '',
+                  notes: 'Capturado por radar fixo no km 340 acompanhando o caminhão da vítima.',
+                  x: 120,
+                  y: 130,
+                },
+                {
+                  id: 'c2_2',
+                  title: 'João Pedro Ferreira',
+                  subtitle: 'Motorista • Testemunha Chave',
+                  category: 'vitima',
+                  photo: '',
+                  notes: 'Relatou em oitiva que o furgão prata fez sinal de luz alta antes da abordagem.',
+                  x: 500,
+                  y: 160,
+                },
+              ],
+              connections: [
+                { id: 'l2_1', from: 'c2_1', to: 'c2_2', color: '#eab308', style: 'solid', arrow: true, label: 'Abordou na rodovia' },
+              ],
+            },
+          ],
+        };
+        saveState();
+      }
+
+      // =========================================================================
+      // 6. RENDERIZAÇÃO DA SIDEBAR (GESTÃO DE INQUÉRITOS)
+      // =========================================================================
+      function renderSidebar() {
+        sidebarCountEl.textContent = appState.inquiries.length;
+        updateStatusFilterUI();
+
+        const query = inquirySearchQuery.trim().toLowerCase();
+        const filtered = appState.inquiries.filter((inq) => {
+          const matchStatus = statusFilter === 'todos' || inq.status === statusFilter;
+          const haystack = `${inq.number} ${inq.title} ${inq.responsible || ''} ${inq.summary || ''}`.toLowerCase();
+          const matchQuery = !query || haystack.includes(query);
+          return matchStatus && matchQuery;
+        });
+
+        inquiryListEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          inquiryListEl.innerHTML = `
+            <div class="text-center py-8 px-4 text-slate-500 text-xs">
+              <i class="fa-solid fa-folder-open text-2xl mb-2 opacity-40"></i>
+              <p>Nenhum inquérito encontrado.</p>
+            </div>
+          `;
+        } else {
+          filtered.forEach((inq) => {
+            const isActive = inq.id === appState.activeInquiryId;
+            const st = INQUIRY_STATUS[inq.status] || INQUIRY_STATUS.em_andamento;
+
+            const item = document.createElement('div');
+            item.className = `group rounded-xl border p-3 transition cursor-pointer ${
+              isActive
+                ? 'bg-sky-950/40 border-sky-500/60 shadow-lg shadow-sky-950/30'
+                : 'bg-slate-900/60 border-slate-800/90 hover:border-slate-700 hover:bg-slate-900'
+            }`;
+
+            item.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-[11px] font-semibold ${isActive ? 'text-sky-400' : 'text-slate-300'}">${escapeHtml(inq.number)}</span>
+                    <span class="inline-flex items-center gap-1 text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full border ${st.bg} ${st.border} ${st.text}">
+                      <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>${st.label}
+                    </span>
+                  </div>
+                  <h3 class="text-xs font-semibold text-slate-100 mt-1 truncate">${escapeHtml(inq.title)}</h3>
+                  ${inq.responsible ? `<p class="text-[10px] text-slate-400 truncate mt-0.5"><i class="fa-solid fa-user-tie mr-1 opacity-70"></i>${escapeHtml(inq.responsible)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <div class="flex items-center gap-2.5">
+                  <span><i class="fa-regular fa-id-card text-sky-400/80 mr-1"></i>${inq.cards.length}</span>
+                  <span><i class="fa-solid fa-link text-red-400/80 mr-1"></i>${inq.connections.length}</span>
+                </div>
+                <div class="flex items-center gap-1 opacity-75 group-hover:opacity-100">
+                  <button class="btn-inq-edit w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-400 flex items-center justify-center" title="Editar metadados">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button class="btn-inq-dup w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center" title="Duplicar inquérito">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                  <button class="btn-inq-del w-6 h-6 rounded hover:bg-red-950/70 text-slate-400 hover:text-red-400 flex items-center justify-center" title="Excluir inquérito">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+
+            item.addEventListener('click', (e) => {
+              if (e.target.closest('button')) return;
+              switchInquiry(inq.id);
+            });
+
+            item.querySelector('.btn-inq-edit').addEventListener('click', (e) => {
+              e.stopPropagation();
+              openInquiryModal(inq);
+            });
+
+            item.querySelector('.btn-inq-dup').addEventListener('click', (e) => {
+              e.stopPropagation();
+              duplicateInquiry(inq.id);
+            });
+
+            item.querySelector('.btn-inq-del').addEventListener('click', (e) => {
+              e.stopPropagation();
+              openConfirmModal(
+                'Excluir Inquérito',
+                `Deseja excluir "${inq.number} — ${inq.title}" e todo o seu painel investigativo?`,
+                () => deleteInquiry(inq.id)
+              );
+            });
+
+            inquiryListEl.appendChild(item);
+          });
+        }
+
+        // Atualiza resumo no rodapé da sidebar
+        const active = getActiveInquiry();
+        const summaryBox = document.getElementById('sidebar-active-summary');
+        if (active && (active.responsible || active.summary)) {
+          summaryBox.classList.remove('hidden');
+          document.getElementById('summary-responsible').textContent = active.responsible ? `Resp.: ${active.responsible}` : '';
+          document.getElementById('summary-text').textContent = active.summary || '';
+        } else {
+          summaryBox.classList.add('hidden');
+        }
+      }
+
+      function updateStatusFilterUI() {
+        document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+          const active = btn.dataset.status === statusFilter;
+          btn.classList.toggle('bg-sky-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-slate-900', !active);
+          btn.classList.toggle('text-slate-400', !active);
+          btn.classList.toggle('hover:text-slate-200', !active);
+        });
+      }
+
+      function switchInquiry(id) {
+        if (appState.activeInquiryId === id) return;
+        const target = appState.inquiries.find((i) => i.id === id);
+        if (!target) return;
+
+        toggleConnectMode(false);
+        appState.activeInquiryId = id;
+        searchCardInput.value = '';
+        saveState();
+        renderAll();
+        showToast(`Painel alternado para ${target.number}`, 'info');
+      }
+
+      function duplicateInquiry(id) {
+        const orig = appState.inquiries.find((i) => i.id === id);
+        if (!orig) return;
+
+        const copy = JSON.parse(JSON.stringify(orig));
+        copy.id = generateId('ipl');
+        copy.number = `${orig.number} (Cópia)`;
+        appState.inquiries.unshift(copy);
+        appState.activeInquiryId = copy.id;
+        saveState();
+        renderAll();
+        showToast('Inquérito duplicado com sucesso!', 'success');
+      }
+
+      function deleteInquiry(id) {
+        appState.inquiries = appState.inquiries.filter((i) => i.id !== id);
+        if (appState.inquiries.length === 0) {
+          // Cria um inquérito limpo automaticamente para nunca ficar sem painel
+          const fresh = {
+            id: generateId('ipl'),
+            number: 'IPL 001/2026',
+            title: 'Novo Inquérito',
+            status: 'em_andamento',
+            responsible: '',
+            summary: '',
+            camera: { x: 80, y: 60, zoom: 1 },
+            cards: [],
+            connections: [],
+          };
+          appState.inquiries.push(fresh);
+          appState.activeInquiryId = fresh.id;
+        } else if (appState.activeInquiryId === id) {
+          appState.activeInquiryId = appState.inquiries[0].id;
+        }
+        saveState();
+        renderAll();
+        showToast('Inquérito removido.', 'info');
+      }
+
+      // =========================================================================
+      // 7. RENDERIZAÇÃO GERAL, CABEÇALHO E CARDS
+      // =========================================================================
+      function renderAll() {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+
+        // Cabeçalho
+        headerIplNumber.textContent = inq.number;
+        headerIplTitle.textContent = inq.title;
+        const st = INQUIRY_STATUS[inq.status] || INQUIRY_STATUS.em_andamento;
+        headerIplStatus.className = `hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${st.bg} ${st.border} ${st.text}`;
+        headerIplStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>${st.label}`;
+
+        applyBackgroundMode();
+        applyCameraTransform();
+        renderSidebar();
+        renderCards();
+        renderConnections();
+        updateStats();
+        applyCardSearchFilter();
+      }
+
+      function applyBackgroundMode() {
+        const btnBg = document.getElementById('btn-toggle-bg');
+        if (appState.bgMode === 'cork') {
+          viewport.classList.remove('bg-tactical');
+          viewport.classList.add('bg-cork');
+          btnBg.innerHTML = '<i class="fa-solid fa-table-cells"></i>';
+        } else {
+          viewport.classList.remove('bg-cork');
+          viewport.classList.add('bg-tactical');
+          btnBg.innerHTML = '<i class="fa-solid fa-border-all"></i>';
+        }
+      }
+
+      function updateStats() {
+        const inq = getActiveInquiry();
+        const cLen = inq ? inq.cards.length : 0;
+        const lLen = inq ? inq.connections.length : 0;
+        statCards.textContent = cLen;
+        statLinks.textContent = lLen;
+        emptyState.classList.toggle('hidden', cLen > 0);
+      }
+
+      function renderCards() {
+        const inq = getActiveInquiry();
+        cardsLayer.innerHTML = '';
+        if (!inq) return;
+
+        inq.cards.forEach((card) => {
+          cardsLayer.appendChild(createCardElement(card));
+        });
+      }
+
+      function createCardElement(card) {
+        const cat = CATEGORIES[card.category] || CATEGORIES.anotacao;
+        const el = document.createElement('div');
+        el.className = 'inv-card group';
+        el.dataset.id = card.id;
+        el.style.left = `${card.x}px`;
+        el.style.top = `${card.y}px`;
+        el.style.zIndex = 20;
+
+        if (connectMode && connectSourceId === card.id) {
+          el.classList.add('connect-source');
+        }
+
+        const photoHtml = card.photo
+          ? `<div class="w-full h-36 bg-slate-950 overflow-hidden border-b border-slate-800 relative">
+               <img src="${escapeHtml(card.photo)}" alt="${escapeHtml(card.title)}"
+                    class="w-full h-full object-cover"
+                    onerror="this.onerror=null; this.src='https://placehold.co/400x240/0f172a/64748b?text=Imagem+Indispon%C3%ADvel';" />
+             </div>`
+          : '';
+
+        const subtitleHtml = card.subtitle
+          ? `<p class="text-[11px] font-mono text-slate-400 truncate mt-0.5">${escapeHtml(card.subtitle)}</p>`
+          : '';
+
+        const notesHtml = card.notes
+          ? `<p class="text-xs text-slate-300/90 leading-relaxed whitespace-pre-line break-words mt-2">${escapeHtml(card.notes)}</p>`
+          : '';
+
+        el.innerHTML = `
+          <div class="card-pin" style="background-color: ${cat.color};" title="Clique para conectar a partir deste card"></div>
+          <div class="h-1.5 w-full rounded-t-[9px]" style="background-color: ${cat.color};"></div>
+
+          <div class="px-3 pt-2.5 pb-2 flex items-center justify-between gap-2 border-b border-slate-800/70">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${cat.bg} ${cat.border} ${cat.text}">
+              <i class="fa-solid ${cat.icon}"></i> ${cat.label}
+            </span>
+            <div class="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+              <button class="btn-card-connect w-6 h-6 rounded hover:bg-sky-500/20 text-slate-400 hover:text-sky-400 flex items-center justify-center text-[11px]" title="Conectar este card">
+                <i class="fa-solid fa-link"></i>
+              </button>
+              <button class="btn-card-edit w-6 h-6 rounded hover:bg-slate-700 text-slate-400 hover:text-slate-100 flex items-center justify-center text-[11px]" title="Editar card">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button class="btn-card-delete w-6 h-6 rounded hover:bg-red-500/20 text-slate-400 hover:text-red-400 flex items-center justify-center text-[11px]" title="Excluir card">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          ${photoHtml}
+
+          <div class="p-3">
+            <h3 class="text-sm font-semibold text-slate-100 leading-snug break-words">${escapeHtml(card.title)}</h3>
+            ${subtitleHtml}
+            ${notesHtml}
+          </div>
+        `;
+
+        el.querySelector('.btn-card-connect').addEventListener('click', (e) => {
+          e.stopPropagation();
+          startConnectFromCard(card.id);
+        });
+
+        el.querySelector('.card-pin').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (connectMode && connectSourceId && connectSourceId !== card.id) {
+            finishConnectToCard(card.id);
+          } else {
+            startConnectFromCard(card.id);
+          }
+        });
+
+        el.querySelector('.btn-card-edit').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCardModal(card);
+        });
+
+        el.querySelector('.btn-card-delete').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openConfirmModal(
+            'Excluir Card',
+            `Deseja excluir "${card.title}" e todas as conexões ligadas a ele?`,
+            () => deleteCard(card.id)
+          );
+        });
+
+        el.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          e.stopPropagation();
+
+          if (connectMode) {
+            if (!connectSourceId) startConnectFromCard(card.id);
+            else if (connectSourceId !== card.id) finishConnectToCard(card.id);
+            return;
+          }
+
+          highestZ += 1;
+          el.style.zIndex = highestZ;
+          el.classList.add('dragging');
+          el.setPointerCapture(e.pointerId);
+
+          const worldPos = screenToWorld(e.clientX, e.clientY);
+          draggingCard = { card, el, pointerId: e.pointerId };
+          dragOffset = { x: worldPos.x - card.x, y: worldPos.y - card.y };
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!draggingCard || draggingCard.card.id !== card.id) return;
+          const worldPos = screenToWorld(e.clientX, e.clientY);
+          card.x = Math.round(worldPos.x - dragOffset.x);
+          card.y = Math.round(worldPos.y - dragOffset.y);
+          el.style.left = `${card.x}px`;
+          el.style.top = `${card.y}px`;
+          renderConnections();
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (!draggingCard || draggingCard.card.id !== card.id) return;
+          el.classList.remove('dragging');
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+          draggingCard = null;
+          saveState();
+        });
+
+        return el;
+      }
+
+      function getCardAnchor(cardId) {
+        const inq = getActiveInquiry();
+        if (!inq) return null;
+        const card = inq.cards.find((c) => c.id === cardId);
+        if (!card) return null;
+        return { x: card.x + 134, y: card.y };
+      }
+
+      // =========================================================================
+      // 8. RENDERIZAÇÃO DAS CONEXÕES SVG (CURVA BARBANTE + SETA + RÓTULOS)
+      // =========================================================================
+      function renderConnections() {
+        const inq = getActiveInquiry();
+        const svgNS = 'http://www.w3.org/2000/svg';
+        connectionsLayer.innerHTML = '';
+
+        // Cria <defs> com marcadores de seta para cada cor
+        const defs = document.createElementNS(svgNS, 'defs');
+        LINK_COLORS.forEach((c) => {
+          const marker = document.createElementNS(svgNS, 'marker');
+          marker.setAttribute('id', `arrow-${c.hex.replace('#', '')}`);
+          marker.setAttribute('viewBox', '0 0 10 10');
+          marker.setAttribute('refX', '9');
+          marker.setAttribute('refY', '5');
+          marker.setAttribute('markerWidth', '6');
+          marker.setAttribute('markerHeight', '6');
+          marker.setAttribute('orient', 'auto-start-reverse');
+
+          const poly = document.createElementNS(svgNS, 'path');
+          poly.setAttribute('d', 'M 0 1.5 L 10 5 L 0 8.5 z');
+          poly.setAttribute('fill', c.hex);
+          marker.appendChild(poly);
+          defs.appendChild(marker);
+        });
+        connectionsLayer.appendChild(defs);
+
+        if (!inq) return;
+
+        inq.connections.forEach((conn) => {
+          const p1 = getCardAnchor(conn.from);
+          const p2 = getCardAnchor(conn.to);
+          if (!p1 || !p2) return;
+
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const dist = Math.hypot(dx, dy);
+          const sag = Math.min(75, Math.max(18, dist * 0.14));
+          const cx = (p1.x + p2.x) / 2;
+          const cy = (p1.y + p2.y) / 2 + sag;
+
+          // Recua levemente o ponto final quando há seta para não ficar escondida sob o pino
+          let endX = p2.x;
+          let endY = p2.y;
+          if (conn.arrow) {
+            const tx = p2.x - cx;
+            const ty = p2.y - cy;
+            const tLen = Math.hypot(tx, ty) || 1;
+            endX = p2.x - (tx / tLen) * 11;
+            endY = p2.y - (ty / tLen) * 11;
+          }
+
+          const pathD = `M ${p1.x} ${p1.y} Q ${cx} ${cy} ${endX} ${endY}`;
+          const strokeHex = conn.color || '#ef4444';
+
+          const g = document.createElementNS(svgNS, 'g');
+          g.setAttribute('class', 'conn-group');
+
+          const hitPath = document.createElementNS(svgNS, 'path');
+          hitPath.setAttribute('d', pathD);
+          hitPath.setAttribute('class', 'conn-hit-area');
+          hitPath.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openConnModal(conn);
+          });
+
+          const linePath = document.createElementNS(svgNS, 'path');
+          linePath.setAttribute('d', pathD);
+          linePath.setAttribute('class', 'conn-line');
+          linePath.setAttribute('stroke', strokeHex);
+          linePath.setAttribute('stroke-width', '2.8');
+          if (conn.style === 'dashed') {
+            linePath.setAttribute('stroke-dasharray', '8 6');
+          }
+          if (conn.arrow) {
+            linePath.setAttribute('marker-end', `url(#arrow-${strokeHex.replace('#', '')})`);
+          }
+
+          g.appendChild(hitPath);
+          g.appendChild(linePath);
+
+          if (conn.label && conn.label.trim() !== '') {
+            const midX = 0.25 * p1.x + 0.5 * cx + 0.25 * endX;
+            const midY = 0.25 * p1.y + 0.5 * cy + 0.25 * endY;
+
+            const labelGroup = document.createElementNS(svgNS, 'g');
+            labelGroup.setAttribute('class', 'conn-label-group');
+            labelGroup.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openConnModal(conn);
+            });
+
+            const textStr = conn.label.trim();
+            const estWidth = Math.max(46, textStr.length * 6.8 + 18);
+            const rectH = 22;
+
+            const rect = document.createElementNS(svgNS, 'rect');
+            rect.setAttribute('x', midX - estWidth / 2);
+            rect.setAttribute('y', midY - rectH / 2);
+            rect.setAttribute('width', estWidth);
+            rect.setAttribute('height', rectH);
+            rect.setAttribute('rx', '6');
+            rect.setAttribute('fill', '#0f172a');
+            rect.setAttribute('fill-opacity', '0.94');
+            rect.setAttribute('stroke', strokeHex);
+            rect.setAttribute('stroke-width', '1.2');
+
+            const text = document.createElementNS(svgNS, 'text');
+            text.setAttribute('x', midX);
+            text.setAttribute('y', midY + 4);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', '#f1f5f9');
+            text.setAttribute('font-size', '11');
+            text.setAttribute('font-family', 'Inter, sans-serif');
+            text.setAttribute('font-weight', '500');
+            text.textContent = textStr;
+
+            labelGroup.appendChild(rect);
+            labelGroup.appendChild(text);
+            g.appendChild(labelGroup);
+          }
+
+          connectionsLayer.appendChild(g);
+        });
+
+        // Linha guia temporária durante o modo de conexão
+        if (connectMode && connectSourceId) {
+          const p1 = getCardAnchor(connectSourceId);
+          if (p1) {
+            const guide = document.createElementNS(svgNS, 'line');
+            guide.setAttribute('x1', p1.x);
+            guide.setAttribute('y1', p1.y);
+            guide.setAttribute('x2', mouseWorldPos.x);
+            guide.setAttribute('y2', mouseWorldPos.y);
+            guide.setAttribute('stroke', activeLinkColor);
+            guide.setAttribute('stroke-width', '2.5');
+            guide.setAttribute('stroke-dasharray', '6 6');
+            guide.setAttribute('stroke-linecap', 'round');
+            connectionsLayer.appendChild(guide);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 9. MODO DE CONEXÃO
+      // =========================================================================
+      function toggleConnectMode(forceState = null) {
+        connectMode = forceState !== null ? forceState : !connectMode;
+        if (!connectMode) connectSourceId = null;
+        updateConnectUI();
+      }
+
+      function startConnectFromCard(cardId) {
+        connectMode = true;
+        connectSourceId = cardId;
+        const anchor = getCardAnchor(cardId);
+        if (anchor) mouseWorldPos = { x: anchor.x, y: anchor.y };
+        updateConnectUI();
+      }
+
+      function finishConnectToCard(targetId) {
+        const inq = getActiveInquiry();
+        if (!inq || !connectSourceId || connectSourceId === targetId) return;
+
+        const exists = inq.connections.find(
+          (c) => (c.from === connectSourceId && c.to === targetId) || (c.from === targetId && c.to === connectSourceId)
+        );
+        if (exists) {
+          showToast('Estes cards já estão conectados. Abrindo edição.', 'info');
+          toggleConnectMode(false);
+          openConnModal(exists);
+          return;
+        }
+
+        const newConn = {
+          id: generateId('conn'),
+          from: connectSourceId,
+          to: targetId,
+          color: activeLinkColor,
+          style: 'solid',
+          arrow: true,
+          label: '',
+        };
+        inq.connections.push(newConn);
+        saveState();
+        toggleConnectMode(false);
+        renderConnections();
+        renderSidebar();
+        updateStats();
+        openConnModal(newConn);
+      }
+
+      function updateConnectUI() {
+        const inq = getActiveInquiry();
+        viewport.classList.toggle('connecting-mode', connectMode);
+        connectBanner.classList.toggle('hidden', !connectMode);
+
+        if (connectMode) {
+          btnConnectMode.classList.add('bg-sky-600', 'text-white', 'border-sky-500');
+          btnConnectMode.classList.remove('bg-slate-800', 'text-slate-200', 'border-slate-700');
+          if (connectSourceId && inq) {
+            const srcCard = inq.cards.find((c) => c.id === connectSourceId);
+            connectBannerText.innerHTML = `Conectando <strong>${escapeHtml(srcCard ? srcCard.title : 'Card')}</strong> — clique no card de <strong>destino</strong>.`;
+          } else {
+            connectBannerText.innerHTML = 'Selecione o card de <strong>origem</strong> para iniciar a conexão.';
+          }
+        } else {
+          btnConnectMode.classList.remove('bg-sky-600', 'text-white', 'border-sky-500');
+          btnConnectMode.classList.add('bg-slate-800', 'text-slate-200', 'border-slate-700');
+        }
+
+        document.querySelectorAll('.inv-card').forEach((el) => {
+          el.classList.toggle('connect-source', connectMode && el.dataset.id === connectSourceId);
+        });
+        renderConnections();
+      }
+
+      // =========================================================================
+      // 10. PAN, ZOOM E ENQUADRAMENTO (SALVO POR INQUÉRITO)
+      // =========================================================================
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.inv-card') || e.target.closest('#legend-panel')) return;
+        if (e.button !== 0 && e.button !== 1) return;
+        const inq = getActiveInquiry();
+        if (!inq) return;
+
+        isPanning = true;
+        viewport.classList.add('panning');
+        panStart = { x: e.clientX - inq.camera.x, y: e.clientY - inq.camera.y };
+        viewport.setPointerCapture(e.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (connectMode && connectSourceId) {
+          mouseWorldPos = screenToWorld(e.clientX, e.clientY);
+          renderConnections();
+        }
+        if (!isPanning) return;
+        const inq = getActiveInquiry();
+        if (!inq) return;
+
+        inq.camera.x = e.clientX - panStart.x;
+        inq.camera.y = e.clientY - panStart.y;
+        applyCameraTransform();
+      });
+
+      viewport.addEventListener('pointerup', (e) => {
+        if (!isPanning) return;
+        isPanning = false;
+        viewport.classList.remove('panning');
+        try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+        saveState();
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const inq = getActiveInquiry();
+        if (!inq) return;
+
+        const rect = viewport.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+        const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, inq.camera.zoom * zoomFactor));
+
+        inq.camera.x = mouseX - ((mouseX - inq.camera.x) / inq.camera.zoom) * newZoom;
+        inq.camera.y = mouseY - ((mouseY - inq.camera.y) / inq.camera.zoom) * newZoom;
+        inq.camera.zoom = newZoom;
+        applyCameraTransform();
+        saveState();
+      }, { passive: false });
+
+      viewport.addEventListener('dblclick', (e) => {
+        if (e.target.closest('.inv-card') || e.target.closest('#legend-panel')) return;
+        const pos = screenToWorld(e.clientX, e.clientY);
+        pendingNewCardPos = { x: Math.round(pos.x - 134), y: Math.round(pos.y - 30) };
+        openCardModal(null);
+      });
+
+      function zoomBy(factor) {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const rect = viewport.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, inq.camera.zoom * factor));
+        inq.camera.x = cx - ((cx - inq.camera.x) / inq.camera.zoom) * newZoom;
+        inq.camera.y = cy - ((cy - inq.camera.y) / inq.camera.zoom) * newZoom;
+        inq.camera.zoom = newZoom;
+        applyCameraTransform();
+        saveState();
+      }
+
+      function centerView() {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const rect = viewport.getBoundingClientRect();
+        if (inq.cards.length === 0) {
+          inq.camera = { x: 80, y: 60, zoom: 1 };
+          applyCameraTransform();
+          saveState();
+          return;
+        }
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        inq.cards.forEach((c) => {
+          minX = Math.min(minX, c.x);
+          minY = Math.min(minY, c.y);
+          maxX = Math.max(maxX, c.x + 268);
+          maxY = Math.max(maxY, c.y + 220);
+        });
+        const contentW = Math.max(300, maxX - minX);
+        const contentH = Math.max(250, maxY - minY);
+        const pad = 80;
+        const scaleX = (rect.width - pad * 2) / contentW;
+        const scaleY = (rect.height - pad * 2) / contentH;
+        const newZoom = Math.min(1.15, Math.max(MIN_ZOOM, Math.min(scaleX, scaleY)));
+
+        const centerX = (minX + maxX) / 2;
+        const centerY = (minY + maxY) / 2;
+        inq.camera.zoom = newZoom;
+        inq.camera.x = rect.width / 2 - centerX * newZoom;
+        inq.camera.y = rect.height / 2 - centerY * newZoom;
+        applyCameraTransform();
+        saveState();
+      }
+
+      // =========================================================================
+      // 11. MODAL DE INQUÉRITO (CRIAR / EDITAR)
+      // =========================================================================
+      function openInquiryModal(inq = null) {
+        document.getElementById('inq-id').value = inq ? inq.id : '';
+        document.getElementById('inq-number').value = inq ? inq.number : '';
+        document.getElementById('inq-title').value = inq ? inq.title : '';
+        document.getElementById('inq-status').value = inq ? inq.status : 'em_andamento';
+        document.getElementById('inq-responsible').value = inq ? (inq.responsible || '') : '';
+        document.getElementById('inq-summary').value = inq ? (inq.summary || '') : '';
+
+        document.getElementById('inquiry-modal-title').innerHTML = inq
+          ? '<i class="fa-solid fa-pen-to-square text-sky-400"></i> Editar Inquérito Policial'
+          : '<i class="fa-solid fa-folder-plus text-sky-400"></i> Novo Inquérito Policial';
+
+        inquiryModal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('inq-number').focus(), 50);
+      }
+
+      function closeInquiryModal() {
+        inquiryModal.classList.add('hidden');
+      }
+
+      inquiryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('inq-id').value;
+        const number = document.getElementById('inq-number').value.trim();
+        const title = document.getElementById('inq-title').value.trim();
+        const status = document.getElementById('inq-status').value;
+        const responsible = document.getElementById('inq-responsible').value.trim();
+        const summary = document.getElementById('inq-summary').value.trim();
+
+        if (!number || !title) return;
+
+        if (id) {
+          const existing = appState.inquiries.find((i) => i.id === id);
+          if (existing) {
+            existing.number = number;
+            existing.title = title;
+            existing.status = status;
+            existing.responsible = responsible;
+            existing.summary = summary;
+          }
+          showToast('Metadados do inquérito atualizados.', 'success');
+        } else {
+          const newInq = {
+            id: generateId('ipl'),
+            number,
+            title,
+            status,
+            responsible,
+            summary,
+            camera: { x: 80, y: 60, zoom: 1 },
+            cards: [],
+            connections: [],
+          };
+          appState.inquiries.unshift(newInq);
+          appState.activeInquiryId = newInq.id;
+          showToast(`Inquérito ${number} criado!`, 'success');
+        }
+
+        saveState();
+        closeInquiryModal();
+        renderAll();
+      });
+
+      // =========================================================================
+      // 12. MODAL DE CARD (CRIAR / EDITAR + UPLOAD REDIMENSIONADO)
+      // =========================================================================
+      function buildCategorySelector() {
+        const container = document.getElementById('category-selector');
+        container.innerHTML = '';
+        Object.entries(CATEGORIES).forEach(([key, cat]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.cat = key;
+          btn.className = 'cat-opt-btn flex items-center gap-2 px-2.5 py-2 rounded-lg border text-[11px] font-medium transition cursor-pointer';
+          btn.innerHTML = `<i class="fa-solid ${cat.icon}" style="color: ${cat.color}"></i><span class="truncate">${cat.label}</span>`;
+          btn.addEventListener('click', () => selectCategory(key));
+          container.appendChild(btn);
+        });
+      }
+
+      function selectCategory(key) {
+        selectedCategory = key;
+        document.querySelectorAll('.cat-opt-btn').forEach((btn) => {
+          const active = btn.dataset.cat === key;
+          btn.classList.toggle('bg-slate-800', active);
+          btn.classList.toggle('border-sky-500', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-slate-950', !active);
+          btn.classList.toggle('border-slate-800', !active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+      }
+
+      function updatePhotoPreview(src) {
+        currentModalPhoto = src || '';
+        const wrapper = document.getElementById('photo-preview-wrapper');
+        const img = document.getElementById('photo-preview-img');
+        const btnRemove = document.getElementById('btn-remove-photo');
+
+        if (currentModalPhoto) {
+          img.src = currentModalPhoto;
+          wrapper.classList.remove('hidden');
+          btnRemove.classList.remove('hidden');
+        } else {
+          img.src = '';
+          wrapper.classList.add('hidden');
+          btnRemove.classList.add('hidden');
+        }
+      }
+
+      function handleLocalImageUpload(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Selecione um arquivo de imagem válido.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 480;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            document.getElementById('card-photo-url').value = '';
+            updatePhotoPreview(dataUrl);
+            showToast('Imagem otimizada e anexada!', 'success');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openCardModal(card = null) {
+        document.getElementById('card-id').value = card ? card.id : '';
+        document.getElementById('card-title').value = card ? card.title : '';
+        document.getElementById('card-subtitle').value = card ? (card.subtitle || '') : '';
+        document.getElementById('card-notes').value = card ? (card.notes || '') : '';
+        document.getElementById('card-photo-file').value = '';
+
+        const isUrl = card && card.photo && !card.photo.startsWith('data:');
+        document.getElementById('card-photo-url').value = isUrl ? card.photo : '';
+        updatePhotoPreview(card ? card.photo : '');
+        selectCategory(card ? card.category : 'suspeito');
+
+        document.getElementById('card-modal-title').innerHTML = card
+          ? '<i class="fa-solid fa-pen-to-square text-sky-400"></i> Editar Card Investigativo'
+          : '<i class="fa-solid fa-id-badge text-sky-400"></i> Novo Card Investigativo';
+
+        cardModal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('card-title').focus(), 50);
+      }
+
+      function closeCardModal() {
+        cardModal.classList.add('hidden');
+        pendingNewCardPos = null;
+      }
+
+      cardForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inq = getActiveInquiry();
+        if (!inq) return;
+
+        const id = document.getElementById('card-id').value;
+        const title = document.getElementById('card-title').value.trim();
+        if (!title) return;
+
+        const subtitle = document.getElementById('card-subtitle').value.trim();
+        const notes = document.getElementById('card-notes').value.trim();
+        const urlInput = document.getElementById('card-photo-url').value.trim();
+        const photo = urlInput || currentModalPhoto;
+
+        if (id) {
+          const existing = inq.cards.find((c) => c.id === id);
+          if (existing) {
+            existing.title = title;
+            existing.subtitle = subtitle;
+            existing.category = selectedCategory;
+            existing.photo = photo;
+            existing.notes = notes;
+          }
+          showToast('Card atualizado.', 'success');
+        } else {
+          let pos = pendingNewCardPos;
+          if (!pos) {
+            const rect = viewport.getBoundingClientRect();
+            const center = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            pos = {
+              x: Math.round(center.x - 134 + (Math.random() * 40 - 20)),
+              y: Math.round(center.y - 80 + (Math.random() * 40 - 20)),
+            };
+          }
+          inq.cards.push({
+            id: generateId('card'),
+            title,
+            subtitle,
+            category: selectedCategory,
+            photo,
+            notes,
+            x: pos.x,
+            y: pos.y,
+          });
+          showToast('Novo card adicionado ao painel.', 'success');
+        }
+
+        saveState();
+        closeCardModal();
+        renderAll();
+      });
+
+      function deleteCard(cardId) {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        inq.cards = inq.cards.filter((c) => c.id !== cardId);
+        inq.connections = inq.connections.filter((conn) => conn.from !== cardId && conn.to !== cardId);
+        saveState();
+        renderAll();
+        showToast('Card removido.', 'info');
+      }
+
+      // =========================================================================
+      // 13. MODAL DE CONEXÃO (COR, RÓTULO, ESTILO, SETA DIRECIONAL)
+      // =========================================================================
+      function buildConnColorOptions() {
+        const container = document.getElementById('conn-color-options');
+        container.innerHTML = '';
+        LINK_COLORS.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.hex = c.hex;
+          btn.className = 'conn-color-opt flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] text-left transition cursor-pointer';
+          btn.innerHTML = `<span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex}"></span><span class="truncate">${c.name}</span>`;
+          btn.addEventListener('click', () => selectConnColor(c.hex));
+          container.appendChild(btn);
+        });
+      }
+
+      function selectConnColor(hex) {
+        selectedConnColor = hex;
+        document.querySelectorAll('.conn-color-opt').forEach((btn) => {
+          const active = btn.dataset.hex === hex;
+          btn.classList.toggle('bg-slate-800', active);
+          btn.classList.toggle('border-sky-500', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-slate-950', !active);
+          btn.classList.toggle('border-slate-800', !active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+      }
+
+      function selectConnStyle(style) {
+        selectedConnStyle = style;
+        document.querySelectorAll('.conn-style-btn').forEach((btn) => {
+          const active = btn.dataset.style === style;
+          btn.classList.toggle('bg-slate-800', active);
+          btn.classList.toggle('border-sky-500', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-slate-950', !active);
+          btn.classList.toggle('border-slate-800', !active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+      }
+
+      function updateArrowButtonUI() {
+        const btn = document.getElementById('btn-toggle-arrow');
+        const label = document.getElementById('arrow-btn-label');
+        btn.classList.toggle('bg-slate-800', selectedConnArrow);
+        btn.classList.toggle('border-sky-500', selectedConnArrow);
+        btn.classList.toggle('text-white', selectedConnArrow);
+        btn.classList.toggle('bg-slate-950', !selectedConnArrow);
+        btn.classList.toggle('border-slate-800', !selectedConnArrow);
+        btn.classList.toggle('text-slate-400', !selectedConnArrow);
+        label.textContent = selectedConnArrow ? 'Com Seta' : 'Sem Seta';
+      }
+
+      function openConnModal(conn) {
+        document.getElementById('conn-id').value = conn.id;
+        document.getElementById('conn-label').value = conn.label || '';
+        selectConnColor(conn.color || '#ef4444');
+        selectConnStyle(conn.style || 'solid');
+        selectedConnArrow = Boolean(conn.arrow);
+        updateArrowButtonUI();
+        connModal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('conn-label').focus(), 50);
+      }
+
+      function closeConnModal() {
+        connModal.classList.add('hidden');
+      }
+
+      connForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const id = document.getElementById('conn-id').value;
+        const conn = inq.connections.find((c) => c.id === id);
+        if (conn) {
+          conn.label = document.getElementById('conn-label').value.trim();
+          conn.color = selectedConnColor;
+          conn.style = selectedConnStyle;
+          conn.arrow = selectedConnArrow;
+          saveState();
+          renderConnections();
+          showToast('Vínculo atualizado.', 'success');
+        }
+        closeConnModal();
+      });
+
+      document.getElementById('btn-delete-conn').addEventListener('click', () => {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const id = document.getElementById('conn-id').value;
+        inq.connections = inq.connections.filter((c) => c.id !== id);
+        saveState();
+        renderConnections();
+        renderSidebar();
+        updateStats();
+        closeConnModal();
+        showToast('Vínculo excluído.', 'info');
+      });
+
+      // =========================================================================
+      // 14. BUSCA DE CARDS, LEGENDA E EXPORTAÇÃO / IMPORTAÇÃO JSON
+      // =========================================================================
+      function buildQuickColorPickerAndLegend() {
+        const quickPicker = document.getElementById('quick-color-picker');
+        const legendList = document.getElementById('legend-colors-list');
+        quickPicker.innerHTML = '';
+        legendList.innerHTML = '';
+
+        LINK_COLORS.forEach((c) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.dataset.hex = c.hex;
+          dot.title = c.name;
+          dot.className = 'quick-color-btn w-4 h-4 rounded-full transition-transform hover:scale-125 cursor-pointer ring-offset-2 ring-offset-slate-900';
+          dot.style.backgroundColor = c.hex;
+          dot.addEventListener('click', () => {
+            activeLinkColor = c.hex;
+            updateQuickColorUI();
+          });
+          quickPicker.appendChild(dot);
+
+          const item = document.createElement('div');
+          item.className = 'flex items-center gap-2 text-slate-300';
+          item.innerHTML = `<span class="w-3 h-1 rounded-full shrink-0" style="background:${c.hex}"></span><span>${c.name}</span>`;
+          legendList.appendChild(item);
+        });
+        updateQuickColorUI();
+      }
+
+      function updateQuickColorUI() {
+        document.querySelectorAll('.quick-color-btn').forEach((btn) => {
+          const active = btn.dataset.hex === activeLinkColor;
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-white', active);
+          btn.classList.toggle('scale-110', active);
+        });
+      }
+
+      function applyCardSearchFilter() {
+        const inq = getActiveInquiry();
+        const query = searchCardInput.value.trim().toLowerCase();
+        btnClearCardSearch.classList.toggle('hidden', !query);
+
+        document.querySelectorAll('.inv-card').forEach((el) => {
+          const card = inq ? inq.cards.find((c) => c.id === el.dataset.id) : null;
+          if (!card || !query) {
+            el.classList.remove('search-match', 'search-dimmed');
+            return;
+          }
+          const haystack = `${card.title} ${card.subtitle || ''} ${card.notes || ''} ${CATEGORIES[card.category]?.label || ''}`.toLowerCase();
+          const match = haystack.includes(query);
+          el.classList.toggle('search-match', match);
+          el.classList.toggle('search-dimmed', !match);
+        });
+      }
+
+      function downloadJsonFile(data, filename) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportCurrentInquiry() {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const payload = { type: 'single_inquiry', version: 2, inquiry: inq };
+        const slug = `${inq.number}_${inq.title}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        downloadJsonFile(payload, `${slug}.json`);
+        showToast(`Inquérito ${inq.number} exportado!`, 'success');
+      }
+
+      function exportAllInquiries() {
+        const payload = { type: 'full_backup', version: 2, appState };
+        const dateStr = new Date().toISOString().slice(0, 10);
+        downloadJsonFile(payload, `backup_inqueritos_${dateStr}.json`);
+        showToast('Backup completo exportado com sucesso!', 'success');
+      }
+
+      function importJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+
+            // Caso 1: Backup Completo
+            if (parsed.type === 'full_backup' && parsed.appState && Array.isArray(parsed.appState.inquiries)) {
+              appState = parsed.appState;
+              if (!appState.activeInquiryId && appState.inquiries.length > 0) {
+                appState.activeInquiryId = appState.inquiries[0].id;
+              }
+              saveState();
+              renderAll();
+              showToast(`Backup restaurado (${appState.inquiries.length} inquéritos)!`, 'success');
+              return;
+            }
+
+            // Caso 2: Inquérito Individual
+            if (parsed.type === 'single_inquiry' && parsed.inquiry) {
+              const imported = parsed.inquiry;
+              imported.id = generateId('ipl');
+              if (!imported.camera) imported.camera = { x: 80, y: 60, zoom: 1 };
+              appState.inquiries.unshift(imported);
+              appState.activeInquiryId = imported.id;
+              saveState();
+              renderAll();
+              showToast(`Inquérito ${imported.number} importado!`, 'success');
+              return;
+            }
+
+            throw new Error('Formato não reconhecido');
+          } catch (err) {
+            showToast('Arquivo JSON inválido ou incompatível.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================================
+      // 15. MODAL DE CONFIRMAÇÃO
+      // =========================================================================
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      // =========================================================================
+      // 16. EVENT LISTENERS GLOBAIS
+      // =========================================================================
+      // Sidebar retrátil
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+      });
+
+      document.getElementById('btn-new-inquiry').addEventListener('click', () => openInquiryModal(null));
+      document.getElementById('btn-edit-active-inquiry').addEventListener('click', () => {
+        const active = getActiveInquiry();
+        if (active) openInquiryModal(active);
+      });
+
+      searchInquiryInput.addEventListener('input', (e) => {
+        inquirySearchQuery = e.target.value;
+        renderSidebar();
+      });
+
+      document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          statusFilter = btn.dataset.status;
+          renderSidebar();
+        });
+      });
+
+      // Ações do Canvas
+      document.getElementById('btn-new-card').addEventListener('click', () => {
+        pendingNewCardPos = null;
+        openCardModal(null);
+      });
+
+      btnConnectMode.addEventListener('click', () => toggleConnectMode());
+      document.getElementById('btn-cancel-connect').addEventListener('click', () => toggleConnectMode(false));
+
+      searchCardInput.addEventListener('input', applyCardSearchFilter);
+      btnClearCardSearch.addEventListener('click', () => {
+        searchCardInput.value = '';
+        applyCardSearchFilter();
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(1.18));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomBy(0.84));
+      btnZoomReset.addEventListener('click', () => {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        inq.camera.zoom = 1;
+        applyCameraTransform();
+        saveState();
+      });
+      document.getElementById('btn-center-view').addEventListener('click', centerView);
+
+      document.getElementById('btn-toggle-bg').addEventListener('click', () => {
+        appState.bgMode = appState.bgMode === 'tactical' ? 'cork' : 'tactical';
+        applyBackgroundMode();
+        saveState();
+      });
+
+      // Dropdown Exportar
+      const exportDropdown = document.getElementById('export-dropdown');
+      document.getElementById('btn-export-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => exportDropdown.classList.add('hidden'));
+
+      document.getElementById('btn-export-current').addEventListener('click', () => {
+        exportDropdown.classList.add('hidden');
+        exportCurrentInquiry();
+      });
+      document.getElementById('btn-export-all').addEventListener('click', () => {
+        exportDropdown.classList.add('hidden');
+        exportAllInquiries();
+      });
+
+      document.getElementById('btn-import').addEventListener('click', () => {
+        document.getElementById('file-import-input').click();
+      });
+      document.getElementById('file-import-input').addEventListener('change', (e) => {
+        importJSON(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Legenda recolhível
+      document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+        const body = document.getElementById('legend-body');
+        const chev = document.getElementById('legend-chevron');
+        body.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+
+      // Fechar Modais
+      document.getElementById('btn-close-inquiry-modal').addEventListener('click', closeInquiryModal);
+      document.getElementById('btn-cancel-inquiry').addEventListener('click', closeInquiryModal);
+      document.getElementById('btn-close-card-modal').addEventListener('click', closeCardModal);
+      document.getElementById('btn-cancel-card').addEventListener('click', closeCardModal);
+      document.getElementById('btn-close-conn-modal').addEventListener('click', closeConnModal);
+      document.getElementById('btn-cancel-conn').addEventListener('click', closeConnModal);
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        closeConfirmModal();
+      });
+
+      // Controles do Modal de Conexão
+      document.querySelectorAll('.conn-style-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectConnStyle(btn.dataset.style));
+      });
+      document.getElementById('btn-toggle-arrow').addEventListener('click', () => {
+        selectedConnArrow = !selectedConnArrow;
+        updateArrowButtonUI();
+      });
+
+      // Upload e URL de foto
+      document.getElementById('card-photo-file').addEventListener('change', (e) => {
+        if (e.target.files[0]) handleLocalImageUpload(e.target.files[0]);
+      });
+      document.getElementById('card-photo-url').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val) updatePhotoPreview(val);
+        else if (!currentModalPhoto.startsWith('data:')) updatePhotoPreview('');
+      });
+      document.getElementById('btn-remove-photo').addEventListener('click', () => {
+        document.getElementById('card-photo-url').value = '';
+        document.getElementById('card-photo-file').value = '';
+        updatePhotoPreview('');
+      });
+
+      // Atalho ESC
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!inquiryModal.classList.contains('hidden')) closeInquiryModal();
+          else if (!cardModal.classList.contains('hidden')) closeCardModal();
+          else if (!connModal.classList.contains('hidden')) closeConnModal();
+          else if (!confirmModal.classList.contains('hidden')) closeConfirmModal();
+          else if (connectMode) toggleConnectMode(false);
+        }
+      });
+
+      // =========================================================================
+      // 17. INICIALIZAÇÃO
+      // =========================================================================
+      buildCategorySelector();
+      buildConnColorOptions();
+      buildQuickColorPickerAndLegend();
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
