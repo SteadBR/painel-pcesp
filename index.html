@@ -938,18 +938,26 @@
   </div>
 
   <!-- ==================== LIGHTBOX DE FOTOS EM TELA CHEIA ==================== -->
-  <div id="lightbox-modal" class="hidden fixed inset-0 z-[70] bg-black/92 flex items-center justify-center p-4">
-    <button type="button" id="lightbox-close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center">
-      <i class="fa-solid fa-xmark text-lg"></i>
-    </button>
-    <button type="button" id="lightbox-prev" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center">
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[70] bg-black/95 flex items-center justify-center p-4">
+    <div class="absolute top-4 right-4 flex items-center gap-2 z-10">
+      <button type="button" id="lightbox-download" title="Baixar / Abrir Imagem em Alta Resolução"
+        class="h-10 px-3.5 rounded-full bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg transition">
+        <i class="fa-solid fa-download"></i>
+        <span class="hidden sm:inline">Alta Resolução</span>
+      </button>
+      <button type="button" id="lightbox-close" title="Fechar (Esc)"
+        class="w-10 h-10 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <button type="button" id="lightbox-prev" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center z-10">
       <i class="fa-solid fa-chevron-left"></i>
     </button>
-    <div class="max-w-4xl max-h-[85vh] flex flex-col items-center gap-3">
-      <img id="lightbox-img" src="" alt="Foto ampliada" class="max-w-full max-h-[78vh] rounded-xl object-contain shadow-2xl border border-slate-700" />
-      <div id="lightbox-caption" class="text-xs text-slate-300 font-mono bg-slate-900/80 px-3 py-1 rounded-full"></div>
+    <div class="flex flex-col items-center justify-center gap-3">
+      <img id="lightbox-img" src="" alt="Foto ampliada" class="max-w-[95vw] max-h-[88vh] rounded-xl object-contain shadow-2xl border border-slate-700 bg-slate-950" />
+      <div id="lightbox-caption" class="text-xs text-slate-300 font-mono bg-slate-900/85 border border-slate-700/80 px-3.5 py-1 rounded-full"></div>
     </div>
-    <button type="button" id="lightbox-next" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center">
+    <button type="button" id="lightbox-next" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center z-10">
       <i class="fa-solid fa-chevron-right"></i>
     </button>
   </div>
@@ -959,266 +967,181 @@
 
   <script>
     /* ==========================================================================
-       1. CONFIGURAÇÃO FIREBASE & CONSTANTES
+       4. HOSPEDAGEM DE MÍDIAS EM ALTA RESOLUÇÃO (COLEÇÃO `midias` + CACHE)
        ========================================================================== */
-    const firebaseConfig = {
-      apiKey: "AIzaSyAnfi3CSLjo-BRVmrOrIlTkaoksoY5lzjg",
-      authDomain: "painel-pcesp.firebaseapp.com",
-      projectId: "painel-pcesp",
-      storageBucket: "painel-pcesp.firebasestorage.app",
-      messagingSenderId: "803594128141",
-      appId: "1:803594128141:web:9d4e3032bb7c576c37be44"
-    };
-    const MASTER_ADMIN_EMAIL = "leovitorjipa@gmail.com";
-    const INST_DOMAIN = "pcesp.gov.br";
+    const mediaCache = new Map();
+    const mediaMetaCache = new Map();
+    const MEDIA_PLACEHOLDER_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0f172a"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="12">Carregando imagem...</text></svg>'
+    );
 
-    const CATEGORIES = {
-      suspeito:    { label: "Suspeito",             color: "#ef4444", bg: "bg-red-500/15",     text: "text-red-400",     border: "border-red-500/40",     icon: "fa-user-secret" },
-      investigado: { label: "Investigado",          color: "#f97316", bg: "bg-orange-500/15",  text: "text-orange-400",  border: "border-orange-500/40",  icon: "fa-magnifying-glass-chart" },
-      informante:  { label: "Informante",           color: "#06b6d4", bg: "bg-cyan-500/15",    text: "text-cyan-400",    border: "border-cyan-500/40",    icon: "fa-ear-listen" },
-      indiciado:   { label: "Indiciado",            color: "#e11d48", bg: "bg-rose-500/15",    text: "text-rose-400",    border: "border-rose-500/40",    icon: "fa-handcuffs" },
-      vitima:      { label: "Vítima",               color: "#f59e0b", bg: "bg-amber-500/15",   text: "text-amber-400",   border: "border-amber-500/40",   icon: "fa-user-injured" },
-      testemunha:  { label: "Testemunha",           color: "#38bdf8", bg: "bg-sky-500/15",     text: "text-sky-400",     border: "border-sky-500/40",     icon: "fa-eye" },
-      local:       { label: "Local de Interesse",   color: "#10b981", bg: "bg-emerald-500/15", text: "text-emerald-400", border: "border-emerald-500/40", icon: "fa-location-dot" },
-      veiculo:     { label: "Veículo",              color: "#6366f1", bg: "bg-indigo-500/15",  text: "text-indigo-400",  border: "border-indigo-500/40",  icon: "fa-car" },
-      prova:       { label: "Prova / Documento",    color: "#a855f7", bg: "bg-purple-500/15",  text: "text-purple-400",  border: "border-purple-500/40",  icon: "fa-file-shield" },
-      organizacao: { label: "Organização / Facção", color: "#d946ef", bg: "bg-fuchsia-500/15", text: "text-fuchsia-400", border: "border-fuchsia-500/40", icon: "fa-sitemap" },
-      anotacao:    { label: "Anotação",             color: "#94a3b8", bg: "bg-slate-500/15",   text: "text-slate-300",   border: "border-slate-500/40",   icon: "fa-note-sticky" }
-    };
-
-    /* ==========================================================================
-       2. ESTADO GLOBAL DA APLICAÇÃO
-       ========================================================================== */
-    let auth = null;
-    let db = null;
-
-    const state = {
-      currentUser: null,
-      userProfile: null,
-      allUsers: [],
-      preCadastros: [],
-      inqueritos: [],
-      activeIplId: null,
-      activeIpl: null,
-
-      // Câmera Pan/Zoom
-      panX: 80,
-      panY: 80,
-      zoom: 1,
-      theme: "tactical",
-
-      // Interação
-      tool: "select", // select, pen, highlighter, laser, eraser
-      annoColor: "#ef4444",
-      annoWidth: 3,
-      connectMode: false,
-      connectSourceId: null,
-      quickWireColor: "#ef4444",
-      searchQuery: "",
-
-      // Carrossel por cardId -> índice atual
-      cardCarouselIndex: {},
-      // Fotos temporárias no modal de card
-      modalPhotos: [],
-      // Lightbox
-      lightboxPhotos: [],
-      lightboxIndex: 0,
-      lightboxTitle: "",
-
-      // Listeners Firestore
-      unsubUsers: null,
-      unsubPre: null,
-      unsubIpls: null,
-      unsubActiveIpl: null,
-      unsubPresence: null,
-      unsubLasers: null,
-      presenceTimer: null,
-      renderedLaserIds: new Set()
-    };
-
-    /* ==========================================================================
-       3. UTILITÁRIOS SEGUROS
-       ========================================================================== */
-    function $(id) { return document.getElementById(id); }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function estimateDataUrlBytes(dataUrl) {
+      if (!dataUrl) return 0;
+      const idx = dataUrl.indexOf(",");
+      const b64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+      return Math.ceil((b64.length * 3) / 4);
     }
 
-    function uid(prefix) {
-      return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-    }
-
-    function normalizeCategory(cat) {
-      if (cat === "vitima_testemunha") return "vitima";
-      return CATEGORIES[cat] ? cat : "anotacao";
-    }
-
-    function isAdminUser(profile) {
-      if (!profile) return false;
-      return profile.role === "admin" || profile.funcaoAdmin === true || profile.isMaster === true;
-    }
-
-    function canEditBoard() {
-      if (!state.userProfile) return false;
-      return state.userProfile.role !== "visualizador";
-    }
-
-    function maskEmail(email) {
-      if (!email || !email.includes("@")) return email || "";
-      const parts = email.split("@");
-      const name = parts[0];
-      const domain = parts[1];
-      const visible = name.slice(0, Math.min(3, name.length));
-      return visible + "***@" + domain;
-    }
-
-    function buildInstitutionalEmail(fullName) {
-      const cleaned = String(fullName || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z\s]/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-      if (cleaned.length === 0) return "";
-      if (cleaned.length === 1) return cleaned[0] + "@" + INST_DOMAIN;
-      return cleaned[0] + "." + cleaned[cleaned.length - 1] + "@" + INST_DOMAIN;
-    }
-
-    function copyTextFallback(text) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Copiado: " + text, "success");
-      } catch (e) {
-        showToast("Não foi possível copiar automaticamente.", "error");
-      }
-    }
-
-    function showToast(message, type) {
-      const container = $("toast-container");
-      if (!container) return;
-      const el = document.createElement("div");
-      const styles = {
-        success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
-        error: "bg-red-950/95 border-red-500/50 text-red-200",
-        info: "bg-slate-900/95 border-sky-500/50 text-sky-200"
-      };
-      el.className = "px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 " + (styles[type] || styles.info);
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(function () {
-        el.style.opacity = "0";
-        setTimeout(function () { el.remove(); }, 300);
-      }, 3200);
-    }
-
-    function showAuthMessage(msg, type) {
-      const box = $("auth-message");
-      if (!box) return;
-      box.classList.remove("hidden", "bg-red-950/60", "border-red-700/70", "text-red-200", "bg-emerald-950/60", "border-emerald-700/70", "text-emerald-200", "bg-sky-950/60", "border-sky-700/70", "text-sky-200");
-      if (type === "error") {
-        box.classList.add("bg-red-950/60", "border-red-700/70", "text-red-200");
-      } else if (type === "success") {
-        box.classList.add("bg-emerald-950/60", "border-emerald-700/70", "text-emerald-200");
-      } else {
-        box.classList.add("bg-sky-950/60", "border-sky-700/70", "text-sky-200");
-      }
-      box.textContent = msg;
-    }
-
-    function hideAuthMessage() {
-      const box = $("auth-message");
-      if (box) box.classList.add("hidden");
-    }
-
-    function translateFirebaseError(err) {
-      const code = (err && err.code) ? err.code : "";
-      const map = {
-        "auth/invalid-email": "Formato de e-mail inválido.",
-        "auth/user-not-found": "Usuário não encontrado. Verifique o e-mail ou faça o Primeiro Acesso.",
-        "auth/wrong-password": "Senha incorreta.",
-        "auth/invalid-credential": "E-mail ou senha incorretos.",
-        "auth/email-already-in-use": "Este Gmail já está vinculado a uma conta ativa.",
-        "auth/weak-password": "A senha deve ter pelo menos 6 caracteres.",
-        "auth/operation-not-allowed": "Login por E-mail/Senha desativado no Firebase Console.",
-        "auth/unauthorized-domain": "Domínio não autorizado no Firebase Authentication.",
-        "auth/too-many-requests": "Muitas tentativas seguidas. Aguarde alguns instantes.",
-        "permission-denied": "Permissão negada no Firestore. Verifique as regras de segurança."
-      };
-      return map[code] || (err && err.message ? err.message : "Erro inesperado ao comunicar com o servidor.");
-    }
-
-    let confirmCallback = null;
-    function openConfirm(title, text, onConfirm) {
-      $("confirm-title").textContent = title;
-      $("confirm-text").textContent = text;
-      confirmCallback = onConfirm;
-      $("modal-confirm").classList.remove("hidden");
-    }
-
-    function closeAllModals() {
-      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-json", "modal-confirm"].forEach(function (id) {
-        const el = $(id);
-        if (el) el.classList.add("hidden");
-      });
-    }
-
-    function setSyncStatus(text, isBusy) {
-      const el = $("sync-text");
-      const ind = $("sync-indicator");
-      if (el) el.textContent = text;
-      if (ind) {
-        ind.className = "inline-flex items-center gap-1 " + (isBusy ? "text-amber-400" : "text-emerald-400");
-      }
-    }
-
-    /* ==========================================================================
-       4. COMPRESSÃO DE IMAGENS (MAX 300px JPEG 0.7)
-       ========================================================================== */
-    function compressImageFile(file) {
+    function processHighResImageFile(file) {
       return new Promise(function (resolve, reject) {
         const reader = new FileReader();
-        reader.onerror = function () { reject(new Error("Erro ao ler arquivo.")); };
+        reader.onerror = function () { reject(new Error("Erro ao ler arquivo de imagem.")); };
         reader.onload = function (ev) {
           const img = new Image();
-          img.onerror = function () { reject(new Error("Imagem inválida.")); };
+          img.onerror = function () { reject(new Error("Arquivo de imagem inválido.")); };
           img.onload = function () {
-            const maxDim = 300;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
+            const MAX_BYTES = 720 * 1024; // 720 KB (seguro abaixo do limite de 1 MB do Firestore)
+            const isPng = file.type === "image/png";
+
+            function renderCanvas(maxDim, mime, quality) {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = "high";
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = mime === "image/png"
+                ? canvas.toDataURL("image/png")
+                : canvas.toDataURL(mime, quality);
+              const bytes = estimateDataUrlBytes(dataUrl);
+              return { dataUrl: dataUrl, width: w, height: h, bytes: bytes, sizeKB: Math.max(1, Math.round(bytes / 1024)) };
+            }
+
+            // 1. Se for PNG pequeno, tenta manter transparência em até 1920px
+            if (isPng) {
+              const pngAttempt = renderCanvas(1920, "image/png", 1);
+              if (pngAttempt.bytes <= MAX_BYTES) {
+                resolve(pngAttempt);
+                return;
               }
             }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.7));
+
+            // 2. Preserva até 1920px com qualidade inicial 0.92; reduz apenas se passar de 720 KB
+            const steps = [
+              { dim: 1920, q: 0.92 },
+              { dim: 1920, q: 0.88 },
+              { dim: 1920, q: 0.82 },
+              { dim: 1920, q: 0.76 },
+              { dim: 1600, q: 0.82 },
+              { dim: 1600, q: 0.76 },
+              { dim: 1440, q: 0.76 }
+            ];
+
+            let result = null;
+            for (let i = 0; i < steps.length; i++) {
+              result = renderCanvas(steps[i].dim, "image/jpeg", steps[i].q);
+              if (result.bytes <= MAX_BYTES) {
+                resolve(result);
+                return;
+              }
+            }
+            resolve(result);
           };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadMediaToFirestore(file) {
+      const processed = await processHighResImageFile(file);
+      const mediaId = uid("midia");
+      const docData = {
+        dataUrl: processed.dataUrl,
+        width: processed.width,
+        height: processed.height,
+        sizeKB: processed.sizeKB,
+        iplId: state.activeIplId || "",
+        createdAt: Date.now(),
+        createdBy: state.currentUser ? state.currentUser.uid : ""
+      };
+      await db.collection("midias").doc(mediaId).set(docData);
+      mediaCache.set(mediaId, processed.dataUrl);
+      mediaMetaCache.set(mediaId, {
+        width: processed.width,
+        height: processed.height,
+        sizeKB: processed.sizeKB
+      });
+      return "midia://" + mediaId;
+    }
+
+    async function resolveMediaUrl(src) {
+      if (!src) return "";
+      if (src.indexOf("midia://") !== 0) return src;
+      const mediaId = src.slice(8);
+      if (mediaCache.has(mediaId)) return mediaCache.get(mediaId);
+      try {
+        const snap = await db.collection("midias").doc(mediaId).get();
+        if (!snap.exists) return "";
+        const data = snap.data() || {};
+        if (data.dataUrl) {
+          mediaCache.set(mediaId, data.dataUrl);
+          mediaMetaCache.set(mediaId, {
+            width: data.width || 0,
+            height: data.height || 0,
+            sizeKB: data.sizeKB || 0
+          });
+          return data.dataUrl;
+        }
+        return "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function getMediaMetaLabel(src) {
+      if (!src) return "";
+      if (src.indexOf("midia://") === 0) {
+        const mediaId = src.slice(8);
+        const meta = mediaMetaCache.get(mediaId);
+        if (meta && meta.width && meta.height) {
+          return meta.width + "×" + meta.height + " • " + meta.sizeKB + " KB";
+        }
+        return "Alta Resolução";
+      }
+      if (src.indexOf("data:image/") === 0) {
+        const kb = Math.max(1, Math.round(estimateDataUrlBytes(src) / 1024));
+        return "Imagem Local • " + kb + " KB";
+      }
+      return "URL Original";
+    }
+
+    function hydrateMediaImages(rootEl) {
+      if (!rootEl) return;
+      const imgs = rootEl.querySelectorAll("img[data-media-src]");
+      imgs.forEach(function (img) {
+        const rawSrc = img.getAttribute("data-media-src");
+        if (!rawSrc) return;
+        if (rawSrc.indexOf("midia://") !== 0) {
+          img.src = rawSrc;
+          return;
+        }
+        const mediaId = rawSrc.slice(8);
+        if (mediaCache.has(mediaId)) {
+          img.src = mediaCache.get(mediaId);
+          const metaEl = img.closest("[data-photo-wrap]") && img.closest("[data-photo-wrap]").querySelector(".photo-meta-label");
+          if (metaEl) metaEl.textContent = getMediaMetaLabel(rawSrc);
+          return;
+        }
+        resolveMediaUrl(rawSrc).then(function (resolved) {
+          if (resolved && img.isConnected) {
+            img.src = resolved;
+            const metaEl = img.closest("[data-photo-wrap]") && img.closest("[data-photo-wrap]").querySelector(".photo-meta-label");
+            if (metaEl) metaEl.textContent = getMediaMetaLabel(rawSrc);
+          }
+        });
       });
     }
 
@@ -1846,7 +1769,7 @@
 
           photoHtml =
             '<div class="relative w-full h-36 bg-slate-950 overflow-hidden group/photo">' +
-              '<img src="' + escapeHtml(photos[idx]) + '" alt="' + escapeHtml(c.title) + '" class="card-photo-img w-full h-full object-cover cursor-pointer" data-card-id="' + escapeHtml(c.id) + '" onerror="this.src=\'https://placehold.co/300x160/0f172a/64748b?text=Imagem+Indisponivel\'" />' +
+              '<img src="' + (photos[idx].indexOf("midia://") === 0 ? MEDIA_PLACEHOLDER_SVG : escapeHtml(photos[idx])) + '" data-media-src="' + escapeHtml(photos[idx]) + '" alt="' + escapeHtml(c.title) + '" class="card-photo-img w-full h-full object-cover cursor-pointer" data-card-id="' + escapeHtml(c.id) + '" onerror="this.src=\'https://placehold.co/300x160/0f172a/64748b?text=Imagem+Indisponivel\'" />' +
               navBtns +
               '<button type="button" class="btn-open-lightbox absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-black/65 hover:bg-sky-600 text-white text-[10px] flex items-center justify-center transition" data-card-id="' + escapeHtml(c.id) + '" title="Ampliar Foto">' +
                 '<i class="fa-solid fa-up-right-and-down-left-from-center"></i>' +
@@ -1886,6 +1809,8 @@
           '</div>' +
         '</div>';
       }).join("");
+
+      hydrateMediaImages(layer);
     }
 
     function renderConnections() {
@@ -1989,17 +1914,22 @@
       const box = $("card-photos-preview");
       $("card-photos-count").textContent = state.modalPhotos.length + (state.modalPhotos.length === 1 ? " foto" : " fotos");
       box.innerHTML = state.modalPhotos.map(function (src, i) {
-        return '<div class="relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900 h-20 group">' +
-          '<img src="' + escapeHtml(src) + '" class="w-full h-full object-cover" />' +
-          '<div class="absolute inset-x-0 bottom-0 bg-black/75 flex items-center justify-between px-1 py-0.5 text-[10px]">' +
-            '<div class="flex gap-1">' +
-              (i > 0 ? '<button type="button" class="photo-move-left text-slate-300 hover:text-white" data-idx="' + i + '"><i class="fa-solid fa-chevron-left"></i></button>' : '') +
-              (i < state.modalPhotos.length - 1 ? '<button type="button" class="photo-move-right text-slate-300 hover:text-white" data-idx="' + i + '"><i class="fa-solid fa-chevron-right"></i></button>' : '') +
+        const isMidia = src.indexOf("midia://") === 0;
+        return '<div data-photo-wrap class="rounded-lg overflow-hidden border border-slate-700 bg-slate-900 flex flex-col">' +
+          '<div class="relative h-20 bg-slate-950">' +
+            '<img src="' + (isMidia ? MEDIA_PLACEHOLDER_SVG : escapeHtml(src)) + '" data-media-src="' + escapeHtml(src) + '" class="w-full h-full object-cover" />' +
+            '<div class="absolute inset-x-0 bottom-0 bg-black/75 flex items-center justify-between px-1.5 py-0.5 text-[10px]">' +
+              '<div class="flex gap-1.5">' +
+                (i > 0 ? '<button type="button" class="photo-move-left text-slate-300 hover:text-white" data-idx="' + i + '" title="Mover para esquerda"><i class="fa-solid fa-chevron-left"></i></button>' : '') +
+                (i < state.modalPhotos.length - 1 ? '<button type="button" class="photo-move-right text-slate-300 hover:text-white" data-idx="' + i + '" title="Mover para direita"><i class="fa-solid fa-chevron-right"></i></button>' : '') +
+              '</div>' +
+              '<button type="button" class="photo-remove text-red-400 hover:text-red-300" data-idx="' + i + '" title="Remover foto"><i class="fa-solid fa-trash"></i></button>' +
             '</div>' +
-            '<button type="button" class="photo-remove text-red-400 hover:text-red-300" data-idx="' + i + '"><i class="fa-solid fa-trash"></i></button>' +
           '</div>' +
+          '<div class="photo-meta-label px-1.5 py-1 text-[9px] font-mono text-slate-400 truncate text-center bg-slate-950/90 border-t border-slate-800">' + escapeHtml(getMediaMetaLabel(src)) + '</div>' +
         '</div>';
       }).join("");
+      hydrateMediaImages(box);
     }
 
     function openCardModal(card, defaultX, defaultY) {
@@ -2061,23 +1991,23 @@
       if (!state.activeIpl) return;
       const card = (state.activeIpl.cards || []).find(function (c) { return c.id === cardId; });
       if (!card) return;
-      const photos = getCardPhotos(card);
-      if (photos.length === 0) return;
-
-      state.lightboxPhotos = photos;
-      state.lightboxIndex = state.cardCarouselIndex[cardId] || 0;
-      state.lightboxTitle = card.title || "Foto";
-      updateLightboxView();
-      $("lightbox-modal").classList.remove("hidden");
-    }
-
-    function updateLightboxView() {
+    async function updateLightboxView() {
       const photos = state.lightboxPhotos;
       if (!photos.length) return;
-      $("lightbox-img").src = photos[state.lightboxIndex];
-      $("lightbox-caption").textContent = state.lightboxTitle + " (" + (state.lightboxIndex + 1) + "/" + photos.length + ")";
+      const currentRaw = photos[state.lightboxIndex];
+      const imgEl = $("lightbox-img");
+      imgEl.src = currentRaw.indexOf("midia://") === 0 ? MEDIA_PLACEHOLDER_SVG : currentRaw;
+      $("lightbox-caption").textContent = state.lightboxTitle + " (" + (state.lightboxIndex + 1) + " / " + photos.length + ")";
       $("lightbox-prev").classList.toggle("hidden", photos.length < 2);
       $("lightbox-next").classList.toggle("hidden", photos.length < 2);
+
+      const resolved = await resolveMediaUrl(currentRaw);
+      if (resolved && state.lightboxPhotos[state.lightboxIndex] === currentRaw) {
+        imgEl.src = resolved;
+        imgEl.setAttribute("data-resolved-src", resolved);
+        const metaTxt = getMediaMetaLabel(currentRaw);
+        $("lightbox-caption").textContent = state.lightboxTitle + " (" + (state.lightboxIndex + 1) + " / " + photos.length + ")" + (metaTxt ? " • " + metaTxt : "");
+      }
     }
 
     /* ==========================================================================
@@ -2626,28 +2556,28 @@
       $("form-card").addEventListener("submit", handleCardSubmit);
       $("btn-delete-card").addEventListener("click", function () {
         const id = $("card-id").value;
-        if (!id || !state.activeIpl) return;
-        openConfirm("Excluir Card", "Deseja remover este card e suas conexões?", function () {
-          const cards = (state.activeIpl.cards || []).filter(function (c) { return c.id !== id; });
-          const conns = (state.activeIpl.connections || []).filter(function (cn) { return cn.from !== id && cn.to !== id; });
-          closeAllModals();
-          saveActiveIplPatch({ cards: cards, connections: conns });
-        });
-      });
-
-      // Upload múltiplo de fotos no modal de card
+      // Upload múltiplo de fotos em alta resolução para a coleção `midias`
       $("card-photo-files").addEventListener("change", async function (e) {
         const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        showToast("Enviando " + files.length + " foto(s) em alta resolução...", "info");
+        setSyncStatus("Enviando mídia...", true);
+        let okCount = 0;
         for (let i = 0; i < files.length; i++) {
           try {
-            const compressed = await compressImageFile(files[i]);
-            state.modalPhotos.push(compressed);
+            const mediaRef = await uploadMediaToFirestore(files[i]);
+            state.modalPhotos.push(mediaRef);
+            okCount++;
           } catch (err) {
-            showToast("Erro ao processar uma imagem.", "error");
+            showToast("Erro ao hospedar imagem: " + translateFirebaseError(err), "error");
           }
         }
         e.target.value = "";
+        setSyncStatus("Sincronizado", false);
         renderModalPhotosPreview();
+        if (okCount > 0) {
+          showToast(okCount + " foto(s) hospedada(s) em alta resolução!", "success");
+        }
       });
 
       $("btn-add-photo-url").addEventListener("click", function () {
@@ -2859,6 +2789,15 @@
 
       // Lightbox
       $("lightbox-close").addEventListener("click", function () { $("lightbox-modal").classList.add("hidden"); });
+      $("lightbox-download").addEventListener("click", function () {
+        const src = $("lightbox-img").getAttribute("data-resolved-src") || $("lightbox-img").src;
+        if (!src || src === MEDIA_PLACEHOLDER_SVG) return;
+        const a = document.createElement("a");
+        a.href = src;
+        a.target = "_blank";
+        a.download = (state.lightboxTitle || "foto_pcesp").replace(/\W+/g, "_") + "_" + (state.lightboxIndex + 1) + ".jpg";
+        a.click();
+      });
       $("lightbox-prev").addEventListener("click", function () {
         if (!state.lightboxPhotos.length) return;
         state.lightboxIndex = (state.lightboxIndex - 1 + state.lightboxPhotos.length) % state.lightboxPhotos.length;
