@@ -2409,10 +2409,10 @@
           '<path class="conn-line" d="' + d + '" stroke="' + color + '" stroke-width="2.6" ' + dash + ' ' + marker + '></path>';
 
         if (cn.label) {
-          const textW = Math.max(48, cn.label.length * 6.8 + 16);
+          const textW = Math.max(76, Math.round(cn.label.length * 9.8 + 24));
           body += '<g class="conn-label-group" data-conn-id="' + escapeHtml(cn.id) + '" transform="translate(' + lx + ',' + ly + ')">' +
-            '<rect x="' + (-textW / 2) + '" y="-11" width="' + textW + '" height="22" rx="6" fill="#0f172a" stroke="' + color + '" stroke-width="1.2"></rect>' +
-            '<text x="0" y="3.5" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-family="Inter, sans-serif" font-weight="600">' + escapeHtml(cn.label) + '</text>' +
+            '<rect x="' + (-textW / 2) + '" y="-16" width="' + textW + '" height="32" rx="8" fill="#0f172a" stroke="' + color + '" stroke-width="1.5"></rect>' +
+            '<text x="0" y="5.5" text-anchor="middle" fill="#f8fafc" font-size="16" font-family="Inter, sans-serif" font-weight="600">' + escapeHtml(cn.label) + '</text>' +
           '</g>';
         }
         body += "</g>";
