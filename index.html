@@ -167,6 +167,37 @@
     }
     .inv-card.search-dimmed { opacity: 0.22; filter: grayscale(0.5); }
 
+    /* Âncoras nos 4 lados do card */
+    .card-anchor {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+      z-index: 32;
+      cursor: crosshair;
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    }
+    .inv-card:hover .card-anchor,
+    #viewport.connecting-mode .card-anchor {
+      opacity: 1;
+    }
+    .card-anchor:hover {
+      background: #38bdf8;
+      transform: scale(1.25);
+    }
+    .card-anchor[data-side="top"]    { top: -7px; left: 50%; transform: translateX(-50%); }
+    .card-anchor[data-side="top"]:hover { transform: translateX(-50%) scale(1.25); }
+    .card-anchor[data-side="right"]  { right: -7px; top: 50%; transform: translateY(-50%); }
+    .card-anchor[data-side="right"]:hover { transform: translateY(-50%) scale(1.25); }
+    .card-anchor[data-side="bottom"] { bottom: -7px; left: 50%; transform: translateX(-50%); }
+    .card-anchor[data-side="bottom"]:hover { transform: translateX(-50%) scale(1.25); }
+    .card-anchor[data-side="left"]   { left: -7px; top: 50%; transform: translateY(-50%); }
+    .card-anchor[data-side="left"]:hover { transform: translateY(-50%) scale(1.25); }
+
     /* Pino no topo do card */
     .card-pin {
       position: absolute;
@@ -382,6 +413,18 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Alternador Quadro / Página de Suspeitos -->
+        <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-xs font-semibold">
+          <button type="button" id="btn-view-board" class="px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-diagram-project text-[11px]"></i>
+            <span class="hidden md:inline">Quadro</span>
+          </button>
+          <button type="button" id="btn-view-suspects" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-users-viewfinder text-[11px]"></i>
+            <span class="hidden md:inline">Suspeitos</span>
+          </button>
+        </div>
+
         <div id="presence-container" class="hidden md:flex items-center -space-x-1.5 mr-1" title="Agentes online neste inquérito"></div>
 
         <div class="relative hidden sm:block">
@@ -579,6 +622,37 @@
           <svg id="laser-layer"></svg>
         </div>
       </main>
+
+      <!-- PÁGINA DE SUSPEITOS & HIERARQUIA -->
+      <section id="suspects-page" class="hidden flex-1 h-full overflow-y-auto bg-tactical p-4 sm:p-6 z-10">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-lg">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-sitemap text-red-400"></i>
+                <span>Página de Suspeitos &amp; Hierarquia</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Defina o nível hierárquico, função e subordinação de cada suspeito no inquérito ativo e gere o organograma no quadro.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="suspects-filter-cat" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                <option value="suspects">Somente Suspeitos / Investigados / Indiciados</option>
+                <option value="all">Todas as Pessoas &amp; Organizações</option>
+              </select>
+              <button type="button" id="btn-suspects-add" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition">
+                <i class="fa-solid fa-user-plus text-sky-400"></i> Novo Suspeito
+              </button>
+              <button type="button" id="btn-apply-hierarchy-board" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-sky-900/30 transition">
+                <i class="fa-solid fa-diagram-project"></i> Aplicar Hierarquia no Quadro
+              </button>
+            </div>
+          </div>
+
+          <div id="suspects-hierarchy-container" class="space-y-4"></div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -629,6 +703,22 @@
           <label class="block text-xs font-medium text-slate-300 mb-1">Subtítulo / CPF / Placa / Vulgo</label>
           <input type="text" id="card-subtitle" placeholder="Ex: CPF 000.000.000-00 • Vulgo 'Magrão'"
             class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Hierarquia / Função (Opcional — Texto Livre)</label>
+          <input type="text" id="card-hierarchy-role" list="hierarchy-role-suggestions" placeholder="Ex: Chefe Geral, Gerente, Frente, Disciplina, Executor..."
+            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-amber-200 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+          <datalist id="hierarchy-role-suggestions">
+            <option value="Liderança / Chefe Geral"></option>
+            <option value="Subchefe / Conselheiro"></option>
+            <option value="Gerente"></option>
+            <option value="Frente"></option>
+            <option value="Disciplina"></option>
+            <option value="Financeiro / Contador"></option>
+            <option value="Operacional / Executor"></option>
+            <option value="Apoio / Olheiro"></option>
+          </datalist>
         </div>
 
         <!-- CAMPOS DEDICADOS: LOCAL DE INTERESSE -->
@@ -719,6 +809,38 @@
           <label class="block text-xs font-medium text-slate-300 mb-1">Rótulo do Vínculo</label>
           <input type="text" id="conn-label" placeholder="Ex: Sócio, Comparsa, Proprietário, Frequentador..."
             class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Tipo de Ligação</label>
+          <select id="conn-routing" class="w-full px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
+            <option value="curve">Curva Orgânica (Padrão)</option>
+            <option value="hierarchy">Ligação Hierárquica (Ortogonal / Organograma)</option>
+            <option value="straight">Linha Reta</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Lado de Saída (Origem)</label>
+            <select id="conn-from-side" class="w-full px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
+              <option value="auto">Automático</option>
+              <option value="top">Topo (Cima)</option>
+              <option value="right">Direita</option>
+              <option value="bottom">Base (Baixo)</option>
+              <option value="left">Esquerda</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Lado de Entrada (Destino)</label>
+            <select id="conn-to-side" class="w-full px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
+              <option value="auto">Automático</option>
+              <option value="top">Topo (Cima)</option>
+              <option value="right">Direita</option>
+              <option value="bottom">Base (Baixo)</option>
+              <option value="left">Esquerda</option>
+            </select>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -1011,8 +1133,10 @@
       annoColor: "#ef4444",
       annoWidth: 3,
       quickWireColor: "#ef4444",
+      viewMode: "board",
       connectMode: false,
       connectSourceId: null,
+      connectSourceSide: "auto",
       searchQuery: "",
       modalPhotos: [],
       cardCarouselIndex: {},
@@ -1998,6 +2122,7 @@
       renderCards();
       renderConnections();
       renderAnnotations();
+      if (state.viewMode === "suspects") renderSuspectsPage();
     }
 
     function getCardPhotos(card) {
@@ -2023,7 +2148,7 @@
 
         let searchClass = "";
         if (q) {
-          const hay = [c.title, c.subtitle, c.notes, c.localTipo, c.localEndereco, cat.label].join(" ").toLowerCase();
+          const hay = [c.title, c.subtitle, c.hierarchyRole, c.notes, c.localTipo, c.localEndereco, cat.label].join(" ").toLowerCase();
           searchClass = hay.includes(q) ? " search-match" : " search-dimmed";
         }
         const sourceClass = state.connectSourceId === c.id ? " connect-source" : "";
@@ -2071,6 +2196,12 @@
 
         return '<div class="inv-card' + searchClass + sourceClass + readonlyClass + '" data-id="' + escapeHtml(c.id) + '" style="left:' + (c.x || 0) + 'px; top:' + (c.y || 0) + 'px;">' +
           '<div class="card-pin" data-card-id="' + escapeHtml(c.id) + '" style="background:' + cat.color + ';" title="Clique para conectar"></div>' +
+          (editable ? (
+            '<div class="card-anchor" data-card-id="' + escapeHtml(c.id) + '" data-side="top" title="Conectar pelo Topo"></div>' +
+            '<div class="card-anchor" data-card-id="' + escapeHtml(c.id) + '" data-side="right" title="Conectar pela Direita"></div>' +
+            '<div class="card-anchor" data-card-id="' + escapeHtml(c.id) + '" data-side="bottom" title="Conectar pela Base"></div>' +
+            '<div class="card-anchor" data-card-id="' + escapeHtml(c.id) + '" data-side="left" title="Conectar pela Esquerda"></div>'
+          ) : '') +
           '<div class="px-3 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-slate-800/80">' +
             '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ' + cat.bg + ' ' + cat.text + ' ' + cat.border + '">' +
               '<i class="fa-solid ' + cat.icon + '"></i>' + escapeHtml(cat.label) +
@@ -2085,6 +2216,7 @@
           '<div class="p-3">' +
             '<div class="text-sm font-bold text-white leading-snug break-words">' + escapeHtml(c.title) + '</div>' +
             (c.subtitle ? '<div class="text-[11px] font-mono text-slate-400 mt-0.5 break-words">' + escapeHtml(c.subtitle) + '</div>' : '') +
+            (c.hierarchyRole ? '<div class="mt-1.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-semibold"><i class="fa-solid fa-sitemap text-[9px]"></i>' + escapeHtml(c.hierarchyRole) + '</span></div>' : '') +
             localHtml +
             (c.notes ? '<p class="text-xs text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap break-words">' + escapeHtml(c.notes) + '</p>' : '') +
           '</div>' +
@@ -2092,6 +2224,45 @@
       }).join("");
 
       hydrateMediaImages(layer);
+      requestAnimationFrame(renderConnections);
+    }
+
+    function getCardBounds(card) {
+      const el = document.querySelector('#cards-layer .inv-card[data-id="' + card.id + '"]');
+      const w = (el && el.offsetWidth) ? el.offsetWidth : 272;
+      const h = (el && el.offsetHeight) ? el.offsetHeight : 160;
+      const x = card.x || 0;
+      const y = card.y || 0;
+      return { x: x, y: y, w: w, h: h, cx: x + w / 2, cy: y + h / 2 };
+    }
+
+    function resolveAutoSides(b1, b2, routing) {
+      const dx = b2.cx - b1.cx;
+      const dy = b2.cy - b1.cy;
+      if (routing === "hierarchy") {
+        if (Math.abs(dy) >= Math.abs(dx) * 0.55) {
+          return dy >= 0 ? { fromSide: "bottom", toSide: "top" } : { fromSide: "top", toSide: "bottom" };
+        }
+        return dx >= 0 ? { fromSide: "right", toSide: "left" } : { fromSide: "left", toSide: "right" };
+      }
+      if (Math.abs(dx) > Math.abs(dy)) {
+        return dx >= 0 ? { fromSide: "right", toSide: "left" } : { fromSide: "left", toSide: "right" };
+      }
+      return dy >= 0 ? { fromSide: "bottom", toSide: "top" } : { fromSide: "top", toSide: "bottom" };
+    }
+
+    function getAnchorPoint(b, side) {
+      if (side === "right")  return { x: b.x + b.w, y: b.cy };
+      if (side === "bottom") return { x: b.cx,       y: b.y + b.h };
+      if (side === "left")   return { x: b.x,        y: b.cy };
+      return { x: b.cx, y: b.y }; // top
+    }
+
+    function sideNormal(side) {
+      if (side === "right")  return { x: 1, y: 0 };
+      if (side === "bottom") return { x: 0, y: 1 };
+      if (side === "left")   return { x: -1, y: 0 };
+      return { x: 0, y: -1 };
     }
 
     function renderConnections() {
@@ -2118,20 +2289,62 @@
         const to = cardMap[cn.to];
         if (!from || !to) return;
 
-        const x1 = (from.x || 0) + 136;
-        const y1 = (from.y || 0) + 2;
-        const x2 = (to.x || 0) + 136;
-        const y2 = (to.y || 0) + 2;
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2 + Math.min(70, Math.hypot(x2 - x1, y2 - y1) * 0.16);
+        const routing = cn.routing || "curve";
+        const b1 = getCardBounds(from);
+        const b2 = getCardBounds(to);
+        const autoSides = resolveAutoSides(b1, b2, routing);
+        const fromSide = (cn.fromSide && cn.fromSide !== "auto") ? cn.fromSide : autoSides.fromSide;
+        const toSide = (cn.toSide && cn.toSide !== "auto") ? cn.toSide : autoSides.toSide;
+
+        const p1 = getAnchorPoint(b1, fromSide);
+        const p2 = getAnchorPoint(b2, toSide);
+        const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
 
         const color = cn.color || "#ef4444";
         const dash = cn.style === "dashed" ? 'stroke-dasharray="8 6"' : "";
         const marker = cn.arrow ? 'marker-end="url(#arrow_' + color.replace(/[^a-zA-Z0-9]/g, "") + ')"' : "";
-        const d = "M " + x1 + " " + y1 + " Q " + mx + " " + my + " " + x2 + " " + y2;
 
-        const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
-        const ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
+        let d = "";
+        let lx = (x1 + x2) / 2;
+        let ly = (y1 + y2) / 2;
+
+        if (routing === "straight") {
+          d = "M " + x1 + " " + y1 + " L " + x2 + " " + y2;
+        } else if (routing === "hierarchy") {
+          const isFromVert = (fromSide === "top" || fromSide === "bottom");
+          const isToVert = (toSide === "top" || toSide === "bottom");
+          if (isFromVert && isToVert) {
+            const midY = (y1 + y2) / 2;
+            d = "M " + x1 + " " + y1 + " L " + x1 + " " + midY + " L " + x2 + " " + midY + " L " + x2 + " " + y2;
+            lx = (x1 + x2) / 2;
+            ly = midY;
+          } else if (!isFromVert && !isToVert) {
+            const midX = (x1 + x2) / 2;
+            d = "M " + x1 + " " + y1 + " L " + midX + " " + y1 + " L " + midX + " " + y2 + " L " + x2 + " " + y2;
+            lx = midX;
+            ly = (y1 + y2) / 2;
+          } else if (isFromVert) {
+            d = "M " + x1 + " " + y1 + " L " + x1 + " " + y2 + " L " + x2 + " " + y2;
+            lx = (x1 + x2) / 2;
+            ly = y2;
+          } else {
+            d = "M " + x1 + " " + y1 + " L " + x2 + " " + y1 + " L " + x2 + " " + y2;
+            lx = x2;
+            ly = (y1 + y2) / 2;
+          }
+        } else {
+          const dist = Math.hypot(x2 - x1, y2 - y1);
+          const offset = Math.min(110, Math.max(40, dist * 0.35));
+          const n1 = sideNormal(fromSide);
+          const n2 = sideNormal(toSide);
+          const cp1x = x1 + n1.x * offset;
+          const cp1y = y1 + n1.y * offset;
+          const cp2x = x2 + n2.x * offset;
+          const cp2y = y2 + n2.y * offset;
+          d = "M " + x1 + " " + y1 + " C " + cp1x + " " + cp1y + ", " + cp2x + " " + cp2y + ", " + x2 + " " + y2;
+          lx = 0.125 * x1 + 0.375 * cp1x + 0.375 * cp2x + 0.125 * x2;
+          ly = 0.125 * y1 + 0.375 * cp1y + 0.375 * cp2y + 0.125 * y2;
+        }
 
         body += '<g class="conn-group" data-conn-id="' + escapeHtml(cn.id) + '">' +
           '<path class="conn-hit-area" d="' + d + '" data-conn-id="' + escapeHtml(cn.id) + '"></path>' +
@@ -2226,6 +2439,7 @@
       $("card-category").value = card ? normalizeCategory(card.category) : "suspeito";
       $("card-title").value = card ? (card.title || "") : "";
       $("card-subtitle").value = card ? (card.subtitle || "") : "";
+      $("card-hierarchy-role").value = card ? (card.hierarchyRole || "") : "";
       $("card-notes").value = card ? (card.notes || "") : "";
       $("card-local-tipo").value = card ? (card.localTipo || "") : "";
       $("card-local-endereco").value = card ? (card.localEndereco || "") : "";
@@ -2245,6 +2459,7 @@
       const cards = Array.isArray(state.activeIpl.cards) ? state.activeIpl.cards.slice() : [];
       const cat = $("card-category").value;
 
+      const existingCard = cards.find(function (c) { return c.id === id; }) || {};
       const cardData = {
         id: id,
         category: cat,
@@ -2255,7 +2470,10 @@
         localEndereco: cat === "local" ? $("card-local-endereco").value.trim() : "",
         photos: state.modalPhotos.slice(),
         x: Number($("card-x").value) || 0,
-        y: Number($("card-y").value) || 0
+        y: Number($("card-y").value) || 0,
+        hierarchyLevel: existingCard.hierarchyLevel || "",
+        hierarchyRole: $("card-hierarchy-role").value.trim(),
+        superiorId: existingCard.superiorId || ""
       };
 
       const idx = cards.findIndex(function (c) { return c.id === id; });
@@ -2302,11 +2520,14 @@
     /* ==========================================================================
        10. CONEXÕES (MODAL & SALVAMENTO)
        ========================================================================== */
-    function openConnModal(conn, fromId, toId) {
+    function openConnModal(conn, fromId, toId, fromSide, toSide) {
       $("conn-id").value = conn ? conn.id : "";
       $("conn-from").value = conn ? conn.from : fromId;
       $("conn-to").value = conn ? conn.to : toId;
       $("conn-label").value = conn ? (conn.label || "") : "";
+      $("conn-routing").value = conn ? (conn.routing || "curve") : "curve";
+      $("conn-from-side").value = conn ? (conn.fromSide || "auto") : (fromSide || "auto");
+      $("conn-to-side").value = conn ? (conn.toSide || "auto") : (toSide || "auto");
       $("conn-color").value = conn ? (conn.color || "#ef4444") : state.quickWireColor;
       $("conn-style").value = conn ? (conn.style || "solid") : "solid";
       $("conn-arrow").checked = conn ? !!conn.arrow : false;
@@ -2324,6 +2545,9 @@
         from: $("conn-from").value,
         to: $("conn-to").value,
         label: $("conn-label").value.trim(),
+        routing: $("conn-routing").value || "curve",
+        fromSide: $("conn-from-side").value || "auto",
+        toSide: $("conn-to-side").value || "auto",
         color: $("conn-color").value,
         style: $("conn-style").value,
         arrow: $("conn-arrow").checked
@@ -2734,7 +2958,7 @@
           return;
         }
 
-        if (e.target.closest(".carousel-prev, .carousel-next, .btn-edit-card, .btn-open-lightbox, .card-pin")) return;
+        if (e.target.closest(".carousel-prev, .carousel-next, .btn-edit-card, .btn-open-lightbox, .card-pin, .card-anchor")) return;
 
         const cardEl = e.target.closest(".inv-card");
         if (cardEl) {
@@ -2821,19 +3045,24 @@
       });
     }
 
-    function handleConnectCardClick(cardId) {
+    function handleConnectCardClick(cardId, side) {
+      const chosenSide = side || "auto";
       if (!state.connectSourceId) {
         state.connectSourceId = cardId;
+        state.connectSourceSide = chosenSide;
         renderCards();
-        showToast("Origem selecionada. Clique no card de destino.", "info");
+        showToast("Origem selecionada. Clique no card ou lado de destino.", "info");
       } else if (state.connectSourceId === cardId) {
         state.connectSourceId = null;
+        state.connectSourceSide = "auto";
         renderCards();
       } else {
         const fromId = state.connectSourceId;
+        const fromSide = state.connectSourceSide || "auto";
         state.connectSourceId = null;
+        state.connectSourceSide = "auto";
         setConnectMode(false);
-        openConnModal(null, fromId, cardId);
+        openConnModal(null, fromId, cardId, fromSide, chosenSide);
       }
     }
 
@@ -2888,6 +3117,191 @@
       state.panX = (rect.width - (maxX - minX) * state.zoom) / 2 - minX * state.zoom;
       state.panY = (rect.height - (maxY - minY) * state.zoom) / 2 - minY * state.zoom;
       updateWorldTransform();
+    }
+
+
+    /* ==========================================================================
+       12B. PÁGINA DE SUSPEITOS & HIERARQUIA
+       ========================================================================== */
+    const HIERARCHY_LEVELS = [
+      { level: "1", title: "Nível 1 — Liderança / Chefe", badge: "bg-red-500/20 text-red-300 border-red-500/40" },
+      { level: "2", title: "Nível 2 — Gerência / Subchefe", badge: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
+      { level: "3", title: "Nível 3 — Operacional / Executor", badge: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+      { level: "4", title: "Nível 4 — Apoio / Informante", badge: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40" },
+      { level: "",  title: "Sem Hierarquia Definida", badge: "bg-slate-800 text-slate-300 border-slate-700" }
+    ];
+
+    function switchWorkspaceView(mode) {
+      state.viewMode = mode;
+      const isSuspects = mode === "suspects";
+      $("viewport").classList.toggle("hidden", isSuspects);
+      $("suspects-page").classList.toggle("hidden", !isSuspects);
+
+      $("btn-view-board").className = !isSuspects
+        ? "px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition"
+        : "px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition";
+      $("btn-view-suspects").className = isSuspects
+        ? "px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition"
+        : "px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition";
+
+      if (isSuspects) renderSuspectsPage();
+      else requestAnimationFrame(renderConnections);
+    }
+
+    function renderSuspectsPage() {
+      const container = $("suspects-hierarchy-container");
+      if (!container) return;
+      if (!state.activeIpl) {
+        container.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Selecione ou crie um inquérito na barra lateral para gerenciar os suspeitos e a hierarquia.</div>';
+        return;
+      }
+
+      const allCards = Array.isArray(state.activeIpl.cards) ? state.activeIpl.cards : [];
+      const filterVal = $("suspects-filter-cat") ? $("suspects-filter-cat").value : "suspects";
+      const suspectCats = ["suspeito", "investigado", "indiciado"];
+      const personCats = ["suspeito", "investigado", "indiciado", "informante", "vitima", "testemunha", "organizacao"];
+
+      const filtered = allCards.filter(function (c) {
+        const cat = normalizeCategory(c.category);
+        return filterVal === "suspects" ? suspectCats.includes(cat) : personCats.includes(cat);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Nenhum suspeito encontrado neste inquérito. Clique em <strong>Novo Suspeito</strong> para adicionar.</div>';
+        return;
+      }
+
+      const editable = canEditBoard();
+      const superiorCandidates = allCards.filter(function (c) { return personCats.includes(normalizeCategory(c.category)); });
+
+      container.innerHTML = HIERARCHY_LEVELS.map(function (tier) {
+        const items = filtered.filter(function (c) { return String(c.hierarchyLevel || "") === tier.level; });
+        if (items.length === 0) return "";
+
+        return '<div class="rounded-2xl bg-slate-900/85 border border-slate-800 overflow-hidden shadow-md">' +
+          '<div class="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">' +
+            '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ' + tier.badge + '">' + escapeHtml(tier.title) + '</span>' +
+            '<span class="text-[11px] font-mono text-slate-400">' + items.length + (items.length === 1 ? " envolvido" : " envolvidos") + '</span>' +
+          '</div>' +
+          '<div class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">' +
+            items.map(function (c) {
+              const cat = CATEGORIES[normalizeCategory(c.category)];
+              const photos = getCardPhotos(c);
+              const thumb = photos.length > 0 ? photos[0] : "";
+              const superiorOptions = ['<option value="">Nenhum (Topo / Independente)</option>'].concat(
+                superiorCandidates
+                  .filter(function (other) { return other.id !== c.id; })
+                  .map(function (other) {
+                    const sel = c.superiorId === other.id ? "selected" : "";
+                    return '<option value="' + escapeHtml(other.id) + '" ' + sel + '>' + escapeHtml(other.title) + '</option>';
+                  })
+              ).join("");
+
+              return '<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5" data-suspect-id="' + escapeHtml(c.id) + '">' +
+                '<div class="flex items-start gap-3">' +
+                  (thumb ? (
+                    '<img src="' + (thumb.indexOf("midia://") === 0 ? MEDIA_PLACEHOLDER_SVG : escapeHtml(thumb)) + '" data-media-src="' + escapeHtml(thumb) + '" class="w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0 bg-slate-900" />'
+                  ) : (
+                    '<div class="w-12 h-12 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 shrink-0"><i class="fa-solid ' + cat.icon + '"></i></div>'
+                  )) +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center justify-between gap-1">' +
+                      '<span class="text-xs font-bold text-white truncate">' + escapeHtml(c.title) + '</span>' +
+                      (editable ? '<button type="button" class="btn-suspect-edit text-slate-400 hover:text-sky-400 text-xs" data-card-id="' + escapeHtml(c.id) + '" title="Editar Card"><i class="fa-solid fa-pen"></i></button>' : '') +
+                    '</div>' +
+                    (c.subtitle ? '<div class="text-[10px] font-mono text-slate-400 truncate">' + escapeHtml(c.subtitle) + '</div>' : '') +
+                    '<span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ' + cat.bg + ' ' + cat.text + ' ' + cat.border + '">' + escapeHtml(cat.label) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="space-y-2 pt-2 border-t border-slate-800/80 text-[11px]">' +
+                  '<div>' +
+                    '<label class="block text-[10px] text-slate-400 mb-0.5">Nível Hierárquico</label>' +
+                    '<select class="suspect-level w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" ' + (editable ? "" : "disabled") + '>' +
+                      '<option value="" ' + (!c.hierarchyLevel ? "selected" : "") + '>Sem hierarquia definida</option>' +
+                      '<option value="1" ' + (c.hierarchyLevel === "1" ? "selected" : "") + '>1 - Liderança / Chefe</option>' +
+                      '<option value="2" ' + (c.hierarchyLevel === "2" ? "selected" : "") + '>2 - Gerência / Subchefe</option>' +
+                      '<option value="3" ' + (c.hierarchyLevel === "3" ? "selected" : "") + '>3 - Operacional / Executor</option>' +
+                      '<option value="4" ' + (c.hierarchyLevel === "4" ? "selected" : "") + '>4 - Apoio / Informante</option>' +
+                    '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="block text-[10px] text-slate-400 mb-0.5">Função na Hierarquia</label>' +
+                    '<input type="text" class="suspect-role w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" value="' + escapeHtml(c.hierarchyRole || "") + '" placeholder="Ex: Chefe Geral, Gerente da Boca..." ' + (editable ? "" : "disabled") + ' />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="block text-[10px] text-slate-400 mb-0.5">Subordinado a (Superior)</label>' +
+                    '<select class="suspect-superior w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" ' + (editable ? "" : "disabled") + '>' +
+                      superiorOptions +
+                    '</select>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      hydrateMediaImages(container);
+    }
+
+    async function applyHierarchyToBoard() {
+      if (!state.activeIpl || !canEditBoard()) return;
+      const cards = (state.activeIpl.cards || []).map(function (c) { return Object.assign({}, c); });
+      const conns = (state.activeIpl.connections || []).filter(function (cn) { return !cn.autoHierarchy; });
+
+      const ranked = cards.filter(function (c) { return c.hierarchyLevel || c.superiorId; });
+      if (ranked.length === 0) {
+        showToast("Defina pelo menos um nível ou superior antes de aplicar ao quadro.", "info");
+        return;
+      }
+
+      // Organiza coordenadas por nível (1 a 4)
+      const groups = { "1": [], "2": [], "3": [], "4": [], "": [] };
+      ranked.forEach(function (c) {
+        const lvl = groups[c.hierarchyLevel || ""] ? (c.hierarchyLevel || "") : "";
+        groups[lvl].push(c);
+      });
+
+      const order = ["1", "2", "3", "4", ""];
+      let currentY = 80;
+      order.forEach(function (lvl) {
+        const list = groups[lvl];
+        if (!list.length) return;
+        const totalW = list.length * 320 - 48;
+        let startX = Math.max(80, 560 - totalW / 2);
+        list.forEach(function (c, i) {
+          c.x = Math.round(startX + i * 320);
+          c.y = Math.round(currentY);
+        });
+        currentY += 320;
+      });
+
+      // Cria ligações hierárquicas ortogonais (Base -> Topo) entre superior e subordinado
+      cards.forEach(function (c) {
+        if (c.superiorId) {
+          const exists = conns.some(function (cn) { return cn.from === c.superiorId && cn.to === c.id; });
+          if (!exists) {
+            conns.push({
+              id: uid("conn"),
+              from: c.superiorId,
+              to: c.id,
+              label: c.hierarchyRole || "Subordinado",
+              routing: "hierarchy",
+              fromSide: "bottom",
+              toSide: "top",
+              color: "#ef4444",
+              style: "solid",
+              arrow: true,
+              autoHierarchy: true
+            });
+          }
+        }
+      });
+
+      await saveActiveIplPatch({ cards: cards, connections: conns });
+      switchWorkspaceView("board");
+      setTimeout(fitBoardToView, 80);
+      showToast("Organograma hierárquico aplicado no quadro!", "success");
     }
 
     /* ==========================================================================
@@ -3052,12 +3466,21 @@
           if (card) openCardModal(card);
           return;
         }
+        const anchor = e.target.closest(".card-anchor");
+        if (anchor && canEditBoard()) {
+          e.stopPropagation();
+          const cid = anchor.getAttribute("data-card-id");
+          const side = anchor.getAttribute("data-side") || "auto";
+          if (!state.connectMode) setConnectMode(true);
+          handleConnectCardClick(cid, side);
+          return;
+        }
         const pin = e.target.closest(".card-pin");
         if (pin && canEditBoard()) {
           e.stopPropagation();
           const cid = pin.getAttribute("data-card-id");
           if (!state.connectMode) setConnectMode(true);
-          handleConnectCardClick(cid);
+          handleConnectCardClick(cid, "top");
         }
       });
 
@@ -3399,6 +3822,42 @@
         if (e.key === "Escape") $("lightbox-modal").classList.add("hidden");
         if (e.key === "ArrowLeft") $("lightbox-prev").click();
         if (e.key === "ArrowRight") $("lightbox-next").click();
+      });
+
+      $("btn-view-board").addEventListener("click", function () { switchWorkspaceView("board"); });
+      $("btn-view-suspects").addEventListener("click", function () { switchWorkspaceView("suspects"); });
+      $("suspects-filter-cat").addEventListener("change", renderSuspectsPage);
+      $("btn-suspects-add").addEventListener("click", function () { openCardModal(null); });
+      $("btn-apply-hierarchy-board").addEventListener("click", applyHierarchyToBoard);
+
+      $("conn-routing").addEventListener("change", function (e) {
+        if (e.target.value === "hierarchy") {
+          $("conn-arrow").checked = true;
+        }
+      });
+
+      $("suspects-hierarchy-container").addEventListener("click", function (e) {
+        const editBtn = e.target.closest(".btn-suspect-edit");
+        if (editBtn && state.activeIpl) {
+          const cid = editBtn.getAttribute("data-card-id");
+          const card = (state.activeIpl.cards || []).find(function (c) { return c.id === cid; });
+          if (card) openCardModal(card);
+        }
+      });
+
+      $("suspects-hierarchy-container").addEventListener("change", async function (e) {
+        const wrap = e.target.closest("[data-suspect-id]");
+        if (!wrap || !state.activeIpl || !canEditBoard()) return;
+        const cid = wrap.getAttribute("data-suspect-id");
+        const cards = (state.activeIpl.cards || []).map(function (c) {
+          if (c.id !== cid) return c;
+          return Object.assign({}, c, {
+            hierarchyLevel: wrap.querySelector(".suspect-level").value,
+            hierarchyRole: wrap.querySelector(".suspect-role").value.trim(),
+            superiorId: wrap.querySelector(".suspect-superior").value
+          });
+        });
+        await saveActiveIplPatch({ cards: cards });
       });
 
       initCanvasInteractions();
