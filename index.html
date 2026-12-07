@@ -403,10 +403,11 @@
           <i class="fa-solid fa-file-export text-xs"></i>
         </button>
 
-        <button type="button" id="btn-open-agents" title="Gestão de Agentes e Pré-Cadastros"
-          class="hidden px-2.5 h-8 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition">
+        <button type="button" id="btn-open-agents" title="Gestão de Agentes, Logs e Alertas"
+          class="hidden px-2.5 h-8 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition relative">
           <i class="fa-solid fa-users-gear"></i>
           <span class="hidden lg:inline">Agentes</span>
+          <span id="header-alerts-badge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">0</span>
         </button>
 
         <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
@@ -811,15 +812,23 @@
 
   <!-- ==================== MODAL: GESTÃO DE AGENTES ==================== -->
   <div id="modal-agents" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-    <div class="w-full max-w-3xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+    <div class="w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-        <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-users-gear text-indigo-400 mr-1.5"></i> Gestão de Agentes &amp; Pré-Cadastros</h3>
+        <h3 class="text-sm font-bold text-white"><i class="fa-solid fa-users-gear text-indigo-400 mr-1.5"></i> Gestão de Agentes, Logs &amp; Alertas</h3>
         <button type="button" class="close-modal text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div class="flex border-b border-slate-800 bg-slate-950/50 text-xs font-semibold">
-        <button type="button" id="agents-tab-list" class="px-5 py-3 text-sky-400 border-b-2 border-sky-400">Agentes Ativos / Bloqueados</button>
-        <button type="button" id="agents-tab-pre" class="px-5 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent">Novo Agente (Pré-Cadastro)</button>
+      <div class="flex flex-wrap border-b border-slate-800 bg-slate-950/50 text-xs font-semibold">
+        <button type="button" id="agents-tab-list" class="px-4 py-3 text-sky-400 border-b-2 border-sky-400">Agentes Ativos / Bloqueados</button>
+        <button type="button" id="agents-tab-pre" class="px-4 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent">Novo Agente (Pré-Cadastro)</button>
+        <button type="button" id="agents-tab-logs" class="px-4 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent">
+          <i class="fa-solid fa-clock-rotate-left mr-1"></i> Logs de Acesso
+        </button>
+        <button type="button" id="agents-tab-alerts" class="px-4 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+          <span>Alertas</span>
+          <span id="alerts-tab-badge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">0</span>
+        </button>
       </div>
 
       <div class="p-5 max-h-[75vh] overflow-y-auto">
@@ -877,6 +886,25 @@
             <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pré-Cadastros Pendentes de Ativação</div>
             <div id="pre-cadastros-list" class="space-y-2"></div>
           </div>
+        </div>
+
+        <!-- Aba 3: Logs de Acesso -->
+        <div id="agents-panel-logs" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Registro de Acessos ao Sistema</div>
+            <input type="text" id="logs-search-input" placeholder="Filtrar por nome, IP ou cidade..."
+              class="w-full sm:w-64 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div id="access-logs-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Aba 4: Alertas de Divergência de Local -->
+        <div id="agents-panel-alerts" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-700/40 text-xs text-amber-200 leading-relaxed">
+            <i class="fa-solid fa-shield-halved mr-1 text-amber-400"></i>
+            Alertas são gerados automaticamente quando um usuário acessa o sistema de uma <strong>cidade diferente</strong> da registrada em seu primeiro acesso.
+          </div>
+          <div id="security-alerts-list" class="space-y-2.5"></div>
         </div>
       </div>
     </div>
@@ -992,12 +1020,17 @@
       lightboxIndex: 0,
       lightboxTitle: "",
       renderedLaserIds: new Set(),
+      accessLogs: [],
+      securityAlerts: [],
+      loggedSessionKey: null,
       unsubUsers: null,
       unsubPre: null,
       unsubIpls: null,
       unsubActiveIpl: null,
       unsubPresence: null,
       unsubLasers: null,
+      unsubLogs: null,
+      unsubAlerts: null,
       presenceTimer: null
     };
 
@@ -1545,6 +1578,7 @@
       if (!user) {
         state.currentUser = null;
         state.userProfile = null;
+        state.loggedSessionKey = null;
         $("app-shell").classList.add("hidden");
         $("blocked-screen").classList.add("hidden");
         $("auth-screen").classList.remove("hidden");
@@ -1596,6 +1630,7 @@
 
         updateUserUI();
         startRealtimeListeners();
+        recordUserAccessLog(user, profile);
       } catch (err) {
         showAuthMessage(translateFirebaseError(err), "error");
         await auth.signOut();
@@ -1622,6 +1657,8 @@
       if (state.unsubActiveIpl) { state.unsubActiveIpl(); state.unsubActiveIpl = null; }
       if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
       if (state.unsubLasers) { state.unsubLasers(); state.unsubLasers = null; }
+      if (state.unsubLogs) { state.unsubLogs(); state.unsubLogs = null; }
+      if (state.unsubAlerts) { state.unsubAlerts(); state.unsubAlerts = null; }
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
     }
 
@@ -1631,13 +1668,38 @@
     function startRealtimeListeners() {
       state.unsubUsers = db.collection("users").onSnapshot(function (snap) {
         state.allUsers = snap.docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); });
+        if (state.currentUser) {
+          const me = state.allUsers.find(function (u) { return u.uid === state.currentUser.uid; });
+          const isMaster = (state.currentUser.email || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase();
+          if (me && !isMaster && me.status !== "ativo") {
+            cleanupListeners();
+            $("app-shell").classList.add("hidden");
+            $("auth-screen").classList.add("hidden");
+            $("blocked-reason").textContent = "Seu acesso foi bloqueado por um administrador.";
+            $("blocked-screen").classList.remove("hidden");
+            return;
+          }
+        }
         renderAgentsList();
+        renderAccessLogs();
+        renderSecurityAlerts();
       });
 
       if (isAdminUser(state.userProfile)) {
         state.unsubPre = db.collection("pre_cadastros").onSnapshot(function (snap) {
           state.preCadastros = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
           renderPreCadastrosList();
+        });
+
+        state.unsubLogs = db.collection("access_logs").orderBy("timestamp", "desc").limit(150).onSnapshot(function (snap) {
+          state.accessLogs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          renderAccessLogs();
+        });
+
+        state.unsubAlerts = db.collection("security_alerts").orderBy("timestamp", "desc").limit(100).onSnapshot(function (snap) {
+          state.securityAlerts = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          updateAlertsBadge();
+          renderSecurityAlerts();
         });
       }
 
@@ -2306,9 +2368,18 @@
               '<span>Função Administrativa</span>' +
               (masterLock ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">MASTER</span>' : '') +
             '</label>' +
-            '<button type="button" class="btn-save-agent px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold" data-uid="' + escapeHtml(u.uid) + '">' +
-              '<i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Alterações' +
-            '</button>' +
+            '<div class="flex items-center gap-2">' +
+              (!masterLock ? (
+                '<button type="button" class="btn-toggle-block px-3 py-1.5 rounded-lg text-xs font-semibold ' +
+                  (u.status === "ativo" ? "bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/30" : "bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30") +
+                  '" data-uid="' + escapeHtml(u.uid) + '" data-next-status="' + (u.status === "ativo" ? "bloqueado" : "ativo") + '">' +
+                  '<i class="fa-solid ' + (u.status === "ativo" ? "fa-ban" : "fa-unlock") + ' mr-1"></i>' + (u.status === "ativo" ? "Bloquear" : "Desbloquear") +
+                '</button>'
+              ) : '') +
+              '<button type="button" class="btn-save-agent px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold" data-uid="' + escapeHtml(u.uid) + '">' +
+                '<i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Alterações' +
+              '</button>' +
+            '</div>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -2334,6 +2405,256 @@
             '<button type="button" class="btn-del-pre px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 text-[11px]" data-id="' + escapeHtml(p.id) + '">' +
               '<i class="fa-solid fa-trash"></i>' +
             '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function normalizeCityName(city) {
+      return String(city || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    async function fetchClientGeoInfo() {
+      async function fetchWithTimeout(url, ms) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(function () { ctrl.abort(); }, ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      try {
+        const d = await fetchWithTimeout("https://ipapi.co/json/", 4000);
+        if (d && d.ip) {
+          const city = d.city || "";
+          const region = d.region_code || d.region || "";
+          const country = d.country_name || d.country || "";
+          return {
+            ip: d.ip,
+            city: city,
+            region: region,
+            country: country,
+            local: [city, region, country].filter(Boolean).join(", ") || "Local não identificado"
+          };
+        }
+      } catch (_) {}
+
+      try {
+        const d2 = await fetchWithTimeout("https://ipwho.is/", 4000);
+        if (d2 && d2.success !== false && d2.ip) {
+          const city = d2.city || "";
+          const region = d2.region_code || d2.region || "";
+          const country = d2.country || "";
+          return {
+            ip: d2.ip,
+            city: city,
+            region: region,
+            country: country,
+            local: [city, region, country].filter(Boolean).join(", ") || "Local não identificado"
+          };
+        }
+      } catch (_) {}
+
+      return {
+        ip: "Não identificado",
+        city: "",
+        region: "",
+        country: "",
+        local: "Local não identificado"
+      };
+    }
+
+    async function recordUserAccessLog(user, profile) {
+      if (!user || !profile) return;
+      if (state.loggedSessionKey === user.uid) return;
+      state.loggedSessionKey = user.uid;
+
+      try {
+        const geo = await fetchClientGeoInfo();
+        const now = Date.now();
+        const dataHora = new Date(now).toLocaleString("pt-BR");
+        let isDivergent = false;
+
+        if (!profile.firstAccessCity && geo.city) {
+          await db.collection("users").doc(user.uid).set({
+            firstAccessCity: geo.city,
+            firstAccessLocal: geo.local,
+            firstAccessIp: geo.ip,
+            firstAccessAt: now
+          }, { merge: true });
+          profile.firstAccessCity = geo.city;
+          profile.firstAccessLocal = geo.local;
+          profile.firstAccessIp = geo.ip;
+        } else if (profile.firstAccessCity && geo.city && normalizeCityName(geo.city) !== normalizeCityName(profile.firstAccessCity)) {
+          isDivergent = true;
+          await db.collection("security_alerts").add({
+            uid: user.uid,
+            nome: profile.nome || "Agente",
+            idFuncional: profile.idFuncional || "0000",
+            emailInstitucional: profile.emailInstitucional || "",
+            cidadeOrigem: profile.firstAccessCity,
+            localOrigem: profile.firstAccessLocal || profile.firstAccessCity,
+            ipOrigem: profile.firstAccessIp || "-",
+            cidadeAtual: geo.city,
+            localAtual: geo.local,
+            ipAtual: geo.ip,
+            timestamp: now,
+            dataHora: dataHora,
+            status: "pendente"
+          });
+        }
+
+        await db.collection("access_logs").add({
+          uid: user.uid,
+          nome: profile.nome || "Agente",
+          idFuncional: profile.idFuncional || "0000",
+          emailInstitucional: profile.emailInstitucional || "",
+          ip: geo.ip,
+          cidade: geo.city,
+          regiao: geo.region,
+          pais: geo.country,
+          local: geo.local,
+          timestamp: now,
+          dataHora: dataHora,
+          divergencia: isDivergent
+        });
+      } catch (_) {}
+    }
+
+    function updateAlertsBadge() {
+      const pending = state.securityAlerts.filter(function (a) { return a.status !== "resolvido"; }).length;
+      const hBadge = $("header-alerts-badge");
+      const tBadge = $("alerts-tab-badge");
+      [hBadge, tBadge].forEach(function (el) {
+        if (!el) return;
+        el.textContent = String(pending);
+        el.classList.toggle("hidden", pending === 0);
+      });
+    }
+
+    async function toggleUserBlockStatus(targetUid, nextStatus) {
+      const target = state.allUsers.find(function (u) { return u.uid === targetUid; });
+      if (target && (target.isMaster || (target.emailRecuperacao || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase())) {
+        showToast("Não é possível bloquear o Administrador Master.", "error");
+        return;
+      }
+      try {
+        await db.collection("users").doc(targetUid).set({ status: nextStatus }, { merge: true });
+        showToast(nextStatus === "bloqueado" ? "Acesso do usuário bloqueado." : "Acesso do usuário liberado.", nextStatus === "bloqueado" ? "info" : "success");
+      } catch (err) {
+        showToast("Erro ao atualizar status: " + translateFirebaseError(err), "error");
+      }
+    }
+
+    function renderAccessLogs() {
+      const container = $("access-logs-list");
+      if (!container) return;
+      const q = ($("logs-search-input") ? $("logs-search-input").value : "").trim().toLowerCase();
+      const filtered = state.accessLogs.filter(function (log) {
+        if (!q) return true;
+        const hay = [log.nome, log.idFuncional, log.emailInstitucional, log.ip, log.local, log.cidade].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">Nenhum registro de acesso encontrado.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (log) {
+        const userObj = state.allUsers.find(function (u) { return u.uid === log.uid; });
+        const isMaster = userObj && (userObj.isMaster || (userObj.emailRecuperacao || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase());
+        const isBlocked = userObj && userObj.status !== "ativo";
+        const dt = log.dataHora || (log.timestamp ? new Date(log.timestamp).toLocaleString("pt-BR") : "-");
+
+        return '<div class="p-3 rounded-xl bg-slate-950/70 border ' + (log.divergencia ? "border-amber-500/50" : "border-slate-800") + ' flex flex-wrap items-center justify-between gap-2 text-xs">' +
+          '<div class="space-y-1 min-w-0">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="font-bold text-white">' + escapeHtml(log.nome || "Agente") + '</span>' +
+              '<span class="text-[11px] font-mono text-slate-400">ID ' + escapeHtml(log.idFuncional || "0000") + '</span>' +
+              (log.divergencia ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">Divergência de Cidade</span>' : '') +
+              (isBlocked ? '<span class="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-red-300 text-[10px] font-bold">Bloqueado</span>' : '') +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300">' +
+              '<span><i class="fa-solid fa-network-wired text-sky-400 mr-1"></i>IP: <span class="font-mono text-sky-300">' + escapeHtml(log.ip || "-") + '</span></span>' +
+              '<span><i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i>' + escapeHtml(log.local || "Local não identificado") + '</span>' +
+              '<span><i class="fa-regular fa-clock text-slate-400 mr-1"></i>' + escapeHtml(dt) + '</span>' +
+            '</div>' +
+          '</div>' +
+          (!isMaster && log.uid ? (
+            '<button type="button" class="btn-log-toggle-block px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0 ' +
+              (isBlocked ? "bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30" : "bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/30") +
+              '" data-uid="' + escapeHtml(log.uid) + '" data-next-status="' + (isBlocked ? "ativo" : "bloqueado") + '">' +
+              '<i class="fa-solid ' + (isBlocked ? "fa-unlock" : "fa-ban") + ' mr-1"></i>' + (isBlocked ? "Desbloquear" : "Bloquear") +
+            '</button>'
+          ) : '') +
+        '</div>';
+      }).join("");
+    }
+
+    function renderSecurityAlerts() {
+      const container = $("security-alerts-list");
+      if (!container) return;
+      if (state.securityAlerts.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">Nenhum alerta de divergência registrado.</div>';
+        return;
+      }
+
+      container.innerHTML = state.securityAlerts.map(function (al) {
+        const resolved = al.status === "resolvido";
+        const userObj = state.allUsers.find(function (u) { return u.uid === al.uid; });
+        const isMaster = userObj && (userObj.isMaster || (userObj.emailRecuperacao || "").toLowerCase() === MASTER_ADMIN_EMAIL.toLowerCase());
+        const isBlocked = userObj && userObj.status !== "ativo";
+        const dt = al.dataHora || (al.timestamp ? new Date(al.timestamp).toLocaleString("pt-BR") : "-");
+
+        return '<div class="p-3.5 rounded-xl bg-slate-950/80 border ' + (resolved ? "border-slate-800 opacity-75" : "border-red-500/50") + ' space-y-2.5 text-xs">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="font-bold text-white">' + escapeHtml(al.nome || "Agente") + '</span>' +
+              '<span class="text-[11px] font-mono text-slate-400">ID ' + escapeHtml(al.idFuncional || "0000") + '</span>' +
+              (isBlocked ? '<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 text-[10px] font-bold">Usuário Bloqueado</span>' : '') +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="text-[11px] text-slate-400">' + escapeHtml(dt) + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' +
+                (resolved ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-red-500/20 text-red-300 border border-red-500/40") + '">' +
+                (resolved ? "Verificado" : "Pendente") +
+              '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">' +
+            '<div class="p-2 rounded-lg bg-slate-900 border border-slate-800">' +
+              '<div class="text-slate-400 font-semibold uppercase text-[10px] mb-0.5">1º Acesso (Origem)</div>' +
+              '<div class="text-emerald-300 font-semibold">' + escapeHtml(al.localOrigem || al.cidadeOrigem || "-") + '</div>' +
+              '<div class="text-slate-400 font-mono">IP: ' + escapeHtml(al.ipOrigem || "-") + '</div>' +
+            '</div>' +
+            '<div class="p-2 rounded-lg bg-red-950/30 border border-red-800/50">' +
+              '<div class="text-red-300 font-semibold uppercase text-[10px] mb-0.5">Acesso Divergente</div>' +
+              '<div class="text-red-200 font-semibold">' + escapeHtml(al.localAtual || al.cidadeAtual || "-") + '</div>' +
+              '<div class="text-slate-300 font-mono">IP: ' + escapeHtml(al.ipAtual || "-") + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap justify-end gap-2 pt-1">' +
+            (!isMaster && al.uid ? (
+              '<button type="button" class="btn-alert-toggle-block px-3 py-1.5 rounded-lg text-[11px] font-semibold ' +
+                (isBlocked ? "bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30" : "bg-red-600 hover:bg-red-500 text-white") +
+                '" data-uid="' + escapeHtml(al.uid) + '" data-next-status="' + (isBlocked ? "ativo" : "bloqueado") + '">' +
+                '<i class="fa-solid ' + (isBlocked ? "fa-unlock" : "fa-ban") + ' mr-1"></i>' + (isBlocked ? "Desbloquear Usuário" : "Bloquear Usuário") +
+              '</button>'
+            ) : '') +
+            (!resolved ? (
+              '<button type="button" class="btn-resolve-alert px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold" data-alert-id="' + escapeHtml(al.id) + '">' +
+                '<i class="fa-solid fa-check mr-1 text-emerald-400"></i> Marcar como Verificado' +
+              '</button>'
+            ) : '') +
           '</div>' +
         '</div>';
       }).join("");
@@ -2847,23 +3168,36 @@
 
       $("form-ipl").addEventListener("submit", handleIplSubmit);
 
+      function switchAgentsModalTab(tab) {
+        const map = {
+          list: { tab: $("agents-tab-list"), panel: $("agents-panel-list") },
+          pre: { tab: $("agents-tab-pre"), panel: $("agents-panel-pre") },
+          logs: { tab: $("agents-tab-logs"), panel: $("agents-panel-logs") },
+          alerts: { tab: $("agents-tab-alerts"), panel: $("agents-panel-alerts") }
+        };
+        Object.keys(map).forEach(function (k) {
+          const active = k === tab;
+          if (map[k].panel) map[k].panel.classList.toggle("hidden", !active);
+          if (map[k].tab) {
+            map[k].tab.className = active
+              ? "px-4 py-3 text-sky-400 border-b-2 border-sky-400 flex items-center gap-1.5"
+              : "px-4 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent flex items-center gap-1.5";
+          }
+        });
+      }
+
       $("btn-open-agents").addEventListener("click", function () {
         renderAgentsList();
         renderPreCadastrosList();
+        renderAccessLogs();
+        renderSecurityAlerts();
         $("modal-agents").classList.remove("hidden");
       });
-      $("agents-tab-list").addEventListener("click", function () {
-        $("agents-panel-list").classList.remove("hidden");
-        $("agents-panel-pre").classList.add("hidden");
-        $("agents-tab-list").className = "px-5 py-3 text-sky-400 border-b-2 border-sky-400";
-        $("agents-tab-pre").className = "px-5 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent";
-      });
-      $("agents-tab-pre").addEventListener("click", function () {
-        $("agents-panel-pre").classList.remove("hidden");
-        $("agents-panel-list").classList.add("hidden");
-        $("agents-tab-pre").className = "px-5 py-3 text-sky-400 border-b-2 border-sky-400";
-        $("agents-tab-list").className = "px-5 py-3 text-slate-400 hover:text-slate-200 border-b-2 border-transparent";
-      });
+      $("agents-tab-list").addEventListener("click", function () { switchAgentsModalTab("list"); });
+      $("agents-tab-pre").addEventListener("click", function () { switchAgentsModalTab("pre"); });
+      $("agents-tab-logs").addEventListener("click", function () { switchAgentsModalTab("logs"); renderAccessLogs(); });
+      $("agents-tab-alerts").addEventListener("click", function () { switchAgentsModalTab("alerts"); renderSecurityAlerts(); });
+      $("logs-search-input").addEventListener("input", renderAccessLogs);
 
       $("pre-nome").addEventListener("input", function (e) {
         $("pre-email").value = buildInstitutionalEmail(e.target.value);
@@ -2895,6 +3229,11 @@
       });
 
       $("agents-list-container").addEventListener("click", async function (e) {
+        const blockBtn = e.target.closest(".btn-toggle-block");
+        if (blockBtn) {
+          await toggleUserBlockStatus(blockBtn.getAttribute("data-uid"), blockBtn.getAttribute("data-next-status"));
+          return;
+        }
         const btn = e.target.closest(".btn-save-agent");
         if (!btn) return;
         const targetUid = btn.getAttribute("data-uid");
@@ -2943,6 +3282,35 @@
         if (delBtn) {
           await db.collection("pre_cadastros").doc(delBtn.getAttribute("data-id")).delete();
           showToast("Pré-cadastro removido.", "info");
+        }
+      });
+
+      $("access-logs-list").addEventListener("click", async function (e) {
+        const blockBtn = e.target.closest(".btn-log-toggle-block");
+        if (blockBtn) {
+          await toggleUserBlockStatus(blockBtn.getAttribute("data-uid"), blockBtn.getAttribute("data-next-status"));
+        }
+      });
+
+      $("security-alerts-list").addEventListener("click", async function (e) {
+        const blockBtn = e.target.closest(".btn-alert-toggle-block");
+        if (blockBtn) {
+          await toggleUserBlockStatus(blockBtn.getAttribute("data-uid"), blockBtn.getAttribute("data-next-status"));
+          return;
+        }
+        const resolveBtn = e.target.closest(".btn-resolve-alert");
+        if (resolveBtn) {
+          const alertId = resolveBtn.getAttribute("data-alert-id");
+          try {
+            await db.collection("security_alerts").doc(alertId).set({
+              status: "resolvido",
+              resolvidoPor: state.userProfile ? state.userProfile.nome : "Admin",
+              resolvidoEm: Date.now()
+            }, { merge: true });
+            showToast("Alerta marcado como verificado.", "success");
+          } catch (err) {
+            showToast("Erro ao atualizar alerta: " + translateFirebaseError(err), "error");
+          }
         }
       });
 
