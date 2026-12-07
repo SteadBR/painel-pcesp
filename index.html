@@ -2158,6 +2158,10 @@
     /* ==========================================================================
        8. RENDERIZAÇÃO DO QUADRO (CARDS, CONEXÕES, ANOTAÇÕES)
        ========================================================================== */
+    function getConnLabelScale() {
+      return state.zoom < 1 ? (1 / state.zoom) : 1;
+    }
+
     function updateWorldTransform() {
       const world = $("world");
       if (world) {
@@ -2165,6 +2169,15 @@
       }
       const lbl = $("zoom-label");
       if (lbl) lbl.textContent = Math.round(state.zoom * 100) + "%";
+
+      const labelScale = getConnLabelScale().toFixed(4);
+      document.querySelectorAll("#connections-layer .conn-label-group").forEach(function (g) {
+        const lx = g.getAttribute("data-lx");
+        const ly = g.getAttribute("data-ly");
+        if (lx !== null && ly !== null) {
+          g.setAttribute("transform", "translate(" + lx + "," + ly + ") scale(" + labelScale + ")");
+        }
+      });
     }
 
     function screenToWorld(clientX, clientY) {
@@ -2432,7 +2445,8 @@
 
         if (cn.label) {
           const textW = Math.max(76, Math.round(cn.label.length * 9.8 + 24));
-          body += '<g class="conn-label-group" data-conn-id="' + escapeHtml(cn.id) + '" transform="translate(' + lx + ',' + ly + ')">' +
+          const labelScale = getConnLabelScale().toFixed(4);
+          body += '<g class="conn-label-group" data-conn-id="' + escapeHtml(cn.id) + '" data-lx="' + lx + '" data-ly="' + ly + '" transform="translate(' + lx + ',' + ly + ') scale(' + labelScale + ')">' +
             '<rect x="' + (-textW / 2) + '" y="-16" width="' + textW + '" height="32" rx="8" fill="#0f172a" stroke="' + color + '" stroke-width="1.5"></rect>' +
             '<text x="0" y="5.5" text-anchor="middle" fill="#f8fafc" font-size="16" font-family="Inter, sans-serif" font-weight="600">' + escapeHtml(cn.label) + '</text>' +
           '</g>';
