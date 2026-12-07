@@ -1095,6 +1095,28 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
+    (function () {
+      "use strict";
+
+      // Bloqueio dissuasório de atalhos de inspeção e menu de contexto (fora de campos de texto)
+      document.addEventListener("contextmenu", function (e) {
+        if (!e.target.closest("input, textarea")) {
+          e.preventDefault();
+        }
+      });
+      document.addEventListener("keydown", function (e) {
+        const key = (e.key || "").toUpperCase();
+        if (
+          e.key === "F12" ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && ["I", "J", "C"].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && key === "U")
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, true);
+
     /* ==========================================================================
        1. CONFIGURAÇÃO DO FIREBASE & CONSTANTES
        ========================================================================== */
@@ -3958,6 +3980,7 @@
       initCanvasInteractions();
       updateWorldTransform();
     });
+    })();
   </script>
 </body>
 </html>
