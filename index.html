@@ -2159,7 +2159,9 @@
        8. RENDERIZAÇÃO DO QUADRO (CARDS, CONEXÕES, ANOTAÇÕES)
        ========================================================================== */
     function getConnLabelScale() {
-      return state.zoom < 1 ? (1 / state.zoom) : 1;
+      if (state.zoom >= 1) return 1;
+      const effectiveZoom = Math.max(0.60, state.zoom);
+      return 1 / effectiveZoom;
     }
 
     function updateWorldTransform() {
