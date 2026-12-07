@@ -352,9 +352,8 @@
   <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
   <div id="app-shell" class="hidden w-full h-full flex flex-col overflow-hidden">
 
-    <!-- CABEÇALHO SUPERIOR (LIMPO, SEM SOBREPOSIÇÃO) -->
+    <!-- CABEÇALHO SUPERIOR -->
     <header class="h-14 flex items-center justify-between gap-2 px-3 bg-slate-900/95 border-b border-slate-800 flex-nowrap shrink-0 z-30">
-      <!-- Esquerda: Toggle Sidebar + IPL Ativo + Sync -->
       <div class="flex items-center gap-2.5 min-w-0">
         <button type="button" id="btn-toggle-sidebar" title="Alternar Lista de Inquéritos"
           class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition">
@@ -382,12 +381,9 @@
         </div>
       </div>
 
-      <!-- Centro/Direita: Presença + Busca + Ações -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Avatares Online -->
         <div id="presence-container" class="hidden md:flex items-center -space-x-1.5 mr-1" title="Agentes online neste inquérito"></div>
 
-        <!-- Busca Rápida de Cards -->
         <div class="relative hidden sm:block">
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
           <input type="text" id="card-search-input" placeholder="Buscar card ou endereço..."
@@ -397,26 +393,22 @@
           </button>
         </div>
 
-        <!-- Tema do Quadro -->
         <button type="button" id="btn-toggle-theme" title="Alternar Fundo (Grade Tática / Cortiça)"
           class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
           <i class="fa-solid fa-border-all text-xs"></i>
         </button>
 
-        <!-- Exportar / Importar JSON -->
         <button type="button" id="btn-open-json" title="Backup / Exportar / Importar JSON"
           class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
           <i class="fa-solid fa-file-export text-xs"></i>
         </button>
 
-        <!-- Gestão de Agentes (somente Admins) -->
         <button type="button" id="btn-open-agents" title="Gestão de Agentes e Pré-Cadastros"
           class="hidden px-2.5 h-8 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition">
           <i class="fa-solid fa-users-gear"></i>
           <span class="hidden lg:inline">Agentes</span>
         </button>
 
-        <!-- Perfil do Usuário + Sair -->
         <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
           <div class="hidden xl:block text-right leading-tight">
             <div id="user-badge-name" class="text-xs font-semibold text-white">Agente</div>
@@ -464,15 +456,13 @@
           </div>
         </div>
 
-        <div id="ipl-list" class="flex-1 overflow-y-auto p-2.5 space-y-2">
-          <!-- Lista renderizada via JS -->
-        </div>
+        <div id="ipl-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
       </aside>
 
       <!-- ÁREA DO QUADRO (CANVAS) -->
       <main id="viewport" class="bg-tactical">
 
-        <!-- BARRA FLUTUANTE SUPERIOR CENTRALIZADA NO QUADRO -->
+        <!-- BARRA FLUTUANTE SUPERIOR -->
         <div id="canvas-top-toolbar"
           class="absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/92 border border-slate-700/80 shadow-xl backdrop-blur-md">
           <button type="button" id="btn-add-card"
@@ -487,7 +477,6 @@
             <span>Conectar</span>
           </button>
 
-          <!-- Cor rápida do fio -->
           <div class="flex items-center gap-1 px-1.5 border-l border-slate-700/80" title="Cor rápida da conexão">
             <button type="button" class="wire-color-btn w-4 h-4 rounded-full bg-red-500 ring-2 ring-white/80" data-color="#ef4444"></button>
             <button type="button" class="wire-color-btn w-4 h-4 rounded-full bg-amber-400" data-color="#f59e0b"></button>
@@ -495,7 +484,6 @@
             <button type="button" class="wire-color-btn w-4 h-4 rounded-full bg-emerald-400" data-color="#10b981"></button>
           </div>
 
-          <!-- Controles de Zoom -->
           <div class="flex items-center gap-1 pl-1.5 border-l border-slate-700/80">
             <button type="button" id="btn-zoom-out" title="Reduzir Zoom" class="w-7 h-7 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs flex items-center justify-center">
               <i class="fa-solid fa-minus"></i>
@@ -510,7 +498,7 @@
           </div>
         </div>
 
-        <!-- BARRA VERTICAL FLUTUANTE DE ANOTAÇÃO À DIREITA -->
+        <!-- BARRA VERTICAL DE ANOTAÇÃO -->
         <div id="annotation-toolbar"
           class="absolute right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-slate-900/92 border border-slate-700/80 shadow-xl backdrop-blur-md">
           <button type="button" data-tool="select" title="Selecionar / Mover"
@@ -536,7 +524,6 @@
 
           <div class="w-6 h-px bg-slate-700 my-0.5"></div>
 
-          <!-- Paleta de cores de desenho -->
           <div class="flex flex-col items-center gap-1.5">
             <button type="button" class="anno-color-btn w-4 h-4 rounded-full bg-red-500 ring-2 ring-white" data-color="#ef4444" title="Vermelho"></button>
             <button type="button" class="anno-color-btn w-4 h-4 rounded-full bg-yellow-400" data-color="#facc15" title="Amarelo"></button>
@@ -547,26 +534,23 @@
 
           <div class="w-6 h-px bg-slate-700 my-0.5"></div>
 
-          <!-- Espessura -->
           <button type="button" id="btn-stroke-width" title="Alternar Espessura do Traço"
             class="w-9 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono flex items-center justify-center transition">
             3px
           </button>
 
-          <!-- Desfazer -->
           <button type="button" id="btn-undo-anno" title="Desfazer Última Marcação"
             class="w-9 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition">
             <i class="fa-solid fa-rotate-left"></i>
           </button>
 
-          <!-- Limpar Marcações -->
           <button type="button" id="btn-clear-anno" title="Limpar Todas as Marcações"
             class="w-9 h-8 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 flex items-center justify-center text-xs transition">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
 
-        <!-- LEGENDA COMPACTA NO CANTO INFERIOR ESQUERDO -->
+        <!-- LEGENDA COMPACTA -->
         <div id="canvas-legend"
           class="absolute bottom-3 left-3 z-20 px-3 py-2 rounded-xl bg-slate-900/88 border border-slate-800/90 backdrop-blur-md text-[10px] text-slate-300 max-w-[340px] pointer-events-none">
           <div class="font-semibold text-slate-400 uppercase tracking-wider mb-1">Dicas Rápidas</div>
@@ -577,7 +561,7 @@
           </div>
         </div>
 
-        <!-- ESTADO VAZIO (SEM IPL SELECIONADO) -->
+        <!-- ESTADO VAZIO -->
         <div id="empty-board-state" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
           <div class="w-16 h-16 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-center mb-3">
             <i class="fa-solid fa-folder-open text-2xl text-sky-400"></i>
@@ -586,7 +570,7 @@
           <p class="text-xs text-slate-400 mt-1 max-w-xs">Selecione um IPL na barra lateral ou clique em <strong>Novo IPL</strong> para começar a montar o quadro investigativo.</p>
         </div>
 
-        <!-- MUNDO TRANSFORMÁVEL (PAN & ZOOM) -->
+        <!-- MUNDO TRANSFORMÁVEL -->
         <div id="world">
           <svg id="connections-layer"></svg>
           <div id="cards-layer"></div>
@@ -682,7 +666,7 @@
         <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold text-slate-300">
-              <i class="fa-solid fa-images text-sky-400 mr-1"></i> Fotos (Carrossel)
+              <i class="fa-solid fa-images text-sky-400 mr-1"></i> Fotos (Resolução Original)
             </label>
             <span id="card-photos-count" class="text-[11px] font-mono text-slate-400">0 fotos</span>
           </div>
@@ -702,7 +686,6 @@
             </button>
           </div>
 
-          <!-- Lista de miniaturas -->
           <div id="card-photos-preview" class="grid grid-cols-3 gap-2 empty:hidden pt-1"></div>
         </div>
 
@@ -816,9 +799,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Equipe Responsável</label>
-          <div id="ipl-team-list" class="max-h-40 overflow-y-auto p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
-            <!-- Checkboxes preenchidos via JS -->
-          </div>
+          <div id="ipl-team-list" class="max-h-40 overflow-y-auto p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-xs"></div>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
           <button type="button" class="close-modal px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Cancelar</button>
@@ -842,12 +823,10 @@
       </div>
 
       <div class="p-5 max-h-[75vh] overflow-y-auto">
-        <!-- Aba 1: Lista de Agentes -->
         <div id="agents-panel-list" class="space-y-3">
           <div id="agents-list-container" class="space-y-2.5"></div>
         </div>
 
-        <!-- Aba 2: Novo Pré-Cadastro -->
         <div id="agents-panel-pre" class="hidden space-y-5">
           <form id="form-pre-cadastro" class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
             <div class="text-xs font-bold text-sky-400 uppercase tracking-wider">Criar Pré-Cadastro Institucional</div>
@@ -967,10 +946,248 @@
 
   <script>
     /* ==========================================================================
-       4. HOSPEDAGEM DE MÍDIAS EM ALTA RESOLUÇÃO (COLEÇÃO `midias` + CACHE)
+       1. CONFIGURAÇÃO DO FIREBASE & CONSTANTES
+       ========================================================================== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnfi3CSLjo-BRVmrOrIlTkaoksoY5lzjg",
+      authDomain: "painel-pcesp.firebaseapp.com",
+      projectId: "painel-pcesp",
+      storageBucket: "painel-pcesp.firebasestorage.app",
+      messagingSenderId: "803594128141",
+      appId: "1:803594128141:web:9d4e3032bb7c576c37be44"
+    };
+
+    const INST_DOMAIN = "pcesp.gov.br";
+    const MASTER_ADMIN_EMAIL = "leovitorjipa@gmail.com"; // E-mail Gmail do Administrador Master
+
+    let auth = null;
+    let db = null;
+    let confirmCallback = null;
+
+    /* ==========================================================================
+       2. ESTADO GLOBAL & CATEGORIAS
+       ========================================================================== */
+    const state = {
+      currentUser: null,
+      userProfile: null,
+      allUsers: [],
+      preCadastros: [],
+      inqueritos: [],
+      activeIplId: null,
+      activeIpl: null,
+      panX: 80,
+      panY: 80,
+      zoom: 1,
+      theme: "tactical",
+      tool: "select",
+      annoColor: "#ef4444",
+      annoWidth: 3,
+      quickWireColor: "#ef4444",
+      connectMode: false,
+      connectSourceId: null,
+      searchQuery: "",
+      modalPhotos: [],
+      cardCarouselIndex: {},
+      lightboxPhotos: [],
+      lightboxIndex: 0,
+      lightboxTitle: "",
+      renderedLaserIds: new Set(),
+      unsubUsers: null,
+      unsubPre: null,
+      unsubIpls: null,
+      unsubActiveIpl: null,
+      unsubPresence: null,
+      unsubLasers: null,
+      presenceTimer: null
+    };
+
+    const CATEGORIES = {
+      suspeito:     { label: "Suspeito",     icon: "fa-user-secret",       color: "#ef4444", bg: "bg-red-500/15",     text: "text-red-300",     border: "border-red-500/40" },
+      investigado:  { label: "Investigado",  icon: "fa-magnifying-glass",  color: "#f97316", bg: "bg-orange-500/15",  text: "text-orange-300",  border: "border-orange-500/40" },
+      informante:   { label: "Informante",   icon: "fa-ear-listen",        color: "#06b6d4", bg: "bg-cyan-500/15",    text: "text-cyan-300",    border: "border-cyan-500/40" },
+      indiciado:    { label: "Indiciado",    icon: "fa-handcuffs",         color: "#dc2626", bg: "bg-rose-500/15",    text: "text-rose-300",    border: "border-rose-500/40" },
+      vitima:       { label: "Vítima",       icon: "fa-user-injured",      color: "#eab308", bg: "bg-yellow-500/15",  text: "text-yellow-300",  border: "border-yellow-500/40" },
+      testemunha:   { label: "Testemunha",   icon: "fa-eye",               color: "#38bdf8", bg: "bg-sky-500/15",     text: "text-sky-300",     border: "border-sky-500/40" },
+      local:        { label: "Local",        icon: "fa-location-dot",      color: "#10b981", bg: "bg-emerald-500/15", text: "text-emerald-300", border: "border-emerald-500/40" },
+      veiculo:      { label: "Veículo",      icon: "fa-car",               color: "#6366f1", bg: "bg-indigo-500/15",  text: "text-indigo-300",  border: "border-indigo-500/40" },
+      prova:        { label: "Prova",        icon: "fa-file-shield",       color: "#a855f7", bg: "bg-purple-500/15",  text: "text-purple-300",  border: "border-purple-500/40" },
+      organizacao:  { label: "Organização",  icon: "fa-sitemap",           color: "#ec4899", bg: "bg-pink-500/15",    text: "text-pink-300",    border: "border-pink-500/40" },
+      anotacao:     { label: "Anotação",     icon: "fa-note-sticky",       color: "#94a3b8", bg: "bg-slate-500/15",   text: "text-slate-300",   border: "border-slate-500/40" }
+    };
+
+    function normalizeCategory(cat) {
+      return CATEGORIES[cat] ? cat : "suspeito";
+    }
+
+    /* ==========================================================================
+       3. FUNÇÕES AUXILIARES & UI
+       ========================================================================== */
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function uid(prefix) {
+      return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function maskEmail(email) {
+      const parts = String(email || "").split("@");
+      if (parts.length !== 2) return email;
+      const name = parts[0];
+      const visible = name.slice(0, Math.min(2, name.length));
+      return visible + "***@" + parts[1];
+    }
+
+    function buildInstitutionalEmail(nome) {
+      const clean = String(nome || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z\s]/g, "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      if (clean.length === 0) return "";
+      if (clean.length === 1) return clean[0] + "@" + INST_DOMAIN;
+      return clean[0] + "." + clean[clean.length - 1] + "@" + INST_DOMAIN;
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast("Copiado para a área de transferência!", "success");
+        }).catch(function () {
+          legacyCopy(text);
+        });
+      } else {
+        legacyCopy(text);
+      }
+      function legacyCopy(val) {
+        const ta = document.createElement("textarea");
+        ta.value = val;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copiado para a área de transferência!", "success");
+        } catch (_) {
+          showToast("Não foi possível copiar automaticamente.", "error");
+        }
+        ta.remove();
+      }
+    }
+
+    function showToast(msg, type) {
+      const container = $("toast-container");
+      if (!container) return;
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-200",
+        error: "bg-red-950/95 border-red-500/60 text-red-200",
+        info: "bg-slate-900/95 border-sky-500/50 text-slate-200"
+      };
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        error: "fa-circle-exclamation text-red-400",
+        info: "fa-circle-info text-sky-400"
+      };
+      const t = type || "info";
+      const el = document.createElement("div");
+      el.className = "px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 backdrop-blur-md transition-all duration-200 " + (styles[t] || styles.info);
+      el.innerHTML = '<i class="fa-solid ' + (icons[t] || icons.info) + '"></i><span>' + escapeHtml(msg) + '</span>';
+      container.appendChild(el);
+      setTimeout(function () {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        setTimeout(function () { el.remove(); }, 220);
+      }, 3200);
+    }
+
+    function showAuthMessage(msg, type) {
+      const box = $("auth-message");
+      if (!box) return;
+      box.classList.remove("hidden");
+      if (type === "success") {
+        box.className = "mx-6 mt-4 px-3.5 py-2.5 rounded-lg text-xs leading-relaxed border bg-emerald-950/60 border-emerald-700 text-emerald-200";
+      } else {
+        box.className = "mx-6 mt-4 px-3.5 py-2.5 rounded-lg text-xs leading-relaxed border bg-red-950/60 border-red-700 text-red-200";
+      }
+      box.textContent = msg;
+    }
+
+    function hideAuthMessage() {
+      const box = $("auth-message");
+      if (box) box.classList.add("hidden");
+    }
+
+    function translateFirebaseError(err) {
+      const code = (err && err.code) || "";
+      const map = {
+        "auth/invalid-email": "E-mail inválido.",
+        "auth/user-not-found": "Usuário não encontrado.",
+        "auth/wrong-password": "Senha incorreta.",
+        "auth/invalid-credential": "E-mail ou senha inválidos.",
+        "auth/email-already-in-use": "Este Gmail já está cadastrado no sistema.",
+        "auth/weak-password": "A senha deve ter pelo menos 6 caracteres.",
+        "auth/too-many-requests": "Muitas tentativas. Aguarde alguns minutos.",
+        "permission-denied": "Permissão negada no Firestore. Verifique as regras de segurança."
+      };
+      return map[code] || (err && err.message) || "Erro desconhecido.";
+    }
+
+    function setSyncStatus(text, isBusy) {
+      const ind = $("sync-indicator");
+      const txt = $("sync-text");
+      if (!ind || !txt) return;
+      txt.textContent = text;
+      const dot = ind.querySelector("span");
+      if (isBusy) {
+        ind.className = "inline-flex items-center gap-1 text-amber-400";
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse";
+      } else {
+        ind.className = "inline-flex items-center gap-1 text-emerald-400";
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+      }
+    }
+
+    function isAdminUser(profile) {
+      return !!(profile && (profile.isMaster || profile.role === "admin" || profile.funcaoAdmin));
+    }
+
+    function canEditBoard() {
+      return !!(state.userProfile && state.userProfile.status === "ativo" && state.userProfile.role !== "visualizador");
+    }
+
+    function closeAllModals() {
+      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-json", "modal-confirm"].forEach(function (id) {
+        const el = $(id);
+        if (el) el.classList.add("hidden");
+      });
+    }
+
+    function openConfirm(title, text, onConfirm) {
+      $("confirm-title").textContent = title || "Confirmar Ação";
+      $("confirm-text").textContent = text || "";
+      confirmCallback = onConfirm;
+      $("modal-confirm").classList.remove("hidden");
+    }
+
+    /* ==========================================================================
+       4. HOSPEDAGEM DE MÍDIAS EM RESOLUÇÃO ORIGINAL (SEM PERDA DE QUALIDADE)
        ========================================================================== */
     const mediaCache = new Map();
     const mediaMetaCache = new Map();
+    const FIRESTORE_CHUNK_SIZE = 700000; // ~700 KB por documento (abaixo do limite de 1 MB do Firestore)
     const MEDIA_PLACEHOLDER_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><rect width="320" height="180" fill="#0f172a"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="12">Carregando imagem...</text></svg>'
     );
@@ -982,97 +1199,86 @@
       return Math.ceil((b64.length * 3) / 4);
     }
 
-    function processHighResImageFile(file) {
+    function readOriginalImageFile(file) {
       return new Promise(function (resolve, reject) {
         const reader = new FileReader();
         reader.onerror = function () { reject(new Error("Erro ao ler arquivo de imagem.")); };
         reader.onload = function (ev) {
+          const dataUrl = ev.target.result;
           const img = new Image();
           img.onerror = function () { reject(new Error("Arquivo de imagem inválido.")); };
           img.onload = function () {
-            const MAX_BYTES = 720 * 1024; // 720 KB (seguro abaixo do limite de 1 MB do Firestore)
-            const isPng = file.type === "image/png";
-
-            function renderCanvas(maxDim, mime, quality) {
-              let w = img.width;
-              let h = img.height;
-              if (w > maxDim || h > maxDim) {
-                if (w >= h) {
-                  h = Math.round((h * maxDim) / w);
-                  w = maxDim;
-                } else {
-                  w = Math.round((w * maxDim) / h);
-                  h = maxDim;
-                }
-              }
-              const canvas = document.createElement("canvas");
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext("2d");
-              ctx.imageSmoothingEnabled = true;
-              ctx.imageSmoothingQuality = "high";
-              ctx.drawImage(img, 0, 0, w, h);
-              const dataUrl = mime === "image/png"
-                ? canvas.toDataURL("image/png")
-                : canvas.toDataURL(mime, quality);
-              const bytes = estimateDataUrlBytes(dataUrl);
-              return { dataUrl: dataUrl, width: w, height: h, bytes: bytes, sizeKB: Math.max(1, Math.round(bytes / 1024)) };
-            }
-
-            // 1. Se for PNG pequeno, tenta manter transparência em até 1920px
-            if (isPng) {
-              const pngAttempt = renderCanvas(1920, "image/png", 1);
-              if (pngAttempt.bytes <= MAX_BYTES) {
-                resolve(pngAttempt);
-                return;
-              }
-            }
-
-            // 2. Preserva até 1920px com qualidade inicial 0.92; reduz apenas se passar de 720 KB
-            const steps = [
-              { dim: 1920, q: 0.92 },
-              { dim: 1920, q: 0.88 },
-              { dim: 1920, q: 0.82 },
-              { dim: 1920, q: 0.76 },
-              { dim: 1600, q: 0.82 },
-              { dim: 1600, q: 0.76 },
-              { dim: 1440, q: 0.76 }
-            ];
-
-            let result = null;
-            for (let i = 0; i < steps.length; i++) {
-              result = renderCanvas(steps[i].dim, "image/jpeg", steps[i].q);
-              if (result.bytes <= MAX_BYTES) {
-                resolve(result);
-                return;
-              }
-            }
-            resolve(result);
+            const bytes = file.size || estimateDataUrlBytes(dataUrl);
+            resolve({
+              dataUrl: dataUrl,
+              width: img.naturalWidth || img.width,
+              height: img.naturalHeight || img.height,
+              bytes: bytes,
+              sizeKB: Math.max(1, Math.round(bytes / 1024)),
+              mimeType: file.type || "image/jpeg",
+              fileName: file.name || "imagem"
+            });
           };
-          img.src = ev.target.result;
+          img.src = dataUrl;
         };
         reader.readAsDataURL(file);
       });
     }
 
     async function uploadMediaToFirestore(file) {
-      const processed = await processHighResImageFile(file);
+      // Preserva 100% da resolução e qualidade originais (sem redimensionar ou recomprimir)
+      const original = await readOriginalImageFile(file);
       const mediaId = uid("midia");
-      const docData = {
-        dataUrl: processed.dataUrl,
-        width: processed.width,
-        height: processed.height,
-        sizeKB: processed.sizeKB,
-        iplId: state.activeIplId || "",
-        createdAt: Date.now(),
-        createdBy: state.currentUser ? state.currentUser.uid : ""
-      };
-      await db.collection("midias").doc(mediaId).set(docData);
-      mediaCache.set(mediaId, processed.dataUrl);
+      const dataUrl = original.dataUrl;
+
+      if (dataUrl.length <= FIRESTORE_CHUNK_SIZE) {
+        await db.collection("midias").doc(mediaId).set({
+          chunked: false,
+          dataUrl: dataUrl,
+          width: original.width,
+          height: original.height,
+          sizeKB: original.sizeKB,
+          mimeType: original.mimeType,
+          fileName: original.fileName,
+          iplId: state.activeIplId || "",
+          createdAt: Date.now(),
+          createdBy: state.currentUser ? state.currentUser.uid : ""
+        });
+      } else {
+        const totalChunks = Math.ceil(dataUrl.length / FIRESTORE_CHUNK_SIZE);
+        const chunkPromises = [];
+        for (let i = 0; i < totalChunks; i++) {
+          const slice = dataUrl.slice(i * FIRESTORE_CHUNK_SIZE, (i + 1) * FIRESTORE_CHUNK_SIZE);
+          chunkPromises.push(
+            db.collection("midias").doc(mediaId + "__chunk_" + i).set({
+              parentId: mediaId,
+              index: i,
+              data: slice,
+              createdAt: Date.now()
+            })
+          );
+        }
+        await Promise.all(chunkPromises);
+        await db.collection("midias").doc(mediaId).set({
+          chunked: true,
+          totalChunks: totalChunks,
+          width: original.width,
+          height: original.height,
+          sizeKB: original.sizeKB,
+          mimeType: original.mimeType,
+          fileName: original.fileName,
+          iplId: state.activeIplId || "",
+          createdAt: Date.now(),
+          createdBy: state.currentUser ? state.currentUser.uid : ""
+        });
+      }
+
+      mediaCache.set(mediaId, dataUrl);
       mediaMetaCache.set(mediaId, {
-        width: processed.width,
-        height: processed.height,
-        sizeKB: processed.sizeKB
+        width: original.width,
+        height: original.height,
+        sizeKB: original.sizeKB,
+        mimeType: original.mimeType
       });
       return "midia://" + mediaId;
     }
@@ -1086,19 +1292,42 @@
         const snap = await db.collection("midias").doc(mediaId).get();
         if (!snap.exists) return "";
         const data = snap.data() || {};
-        if (data.dataUrl) {
-          mediaCache.set(mediaId, data.dataUrl);
+        let fullDataUrl = "";
+
+        if (data.chunked && data.totalChunks > 0) {
+          const chunkPromises = [];
+          for (let i = 0; i < data.totalChunks; i++) {
+            chunkPromises.push(db.collection("midias").doc(mediaId + "__chunk_" + i).get());
+          }
+          const chunkSnaps = await Promise.all(chunkPromises);
+          const parts = chunkSnaps.map(function (cs) {
+            return cs.exists && cs.data() ? (cs.data().data || "") : "";
+          });
+          fullDataUrl = parts.join("");
+        } else if (data.dataUrl) {
+          fullDataUrl = data.dataUrl;
+        }
+
+        if (fullDataUrl) {
+          mediaCache.set(mediaId, fullDataUrl);
           mediaMetaCache.set(mediaId, {
             width: data.width || 0,
             height: data.height || 0,
-            sizeKB: data.sizeKB || 0
+            sizeKB: data.sizeKB || 0,
+            mimeType: data.mimeType || ""
           });
-          return data.dataUrl;
+          return fullDataUrl;
         }
         return "";
       } catch (err) {
         return "";
       }
+    }
+
+    function formatSizeLabel(sizeKB) {
+      if (!sizeKB) return "";
+      if (sizeKB >= 1024) return (sizeKB / 1024).toFixed(1) + " MB";
+      return sizeKB + " KB";
     }
 
     function getMediaMetaLabel(src) {
@@ -1107,13 +1336,13 @@
         const mediaId = src.slice(8);
         const meta = mediaMetaCache.get(mediaId);
         if (meta && meta.width && meta.height) {
-          return meta.width + "×" + meta.height + " • " + meta.sizeKB + " KB";
+          return meta.width + "×" + meta.height + " • " + formatSizeLabel(meta.sizeKB);
         }
-        return "Alta Resolução";
+        return "Resolução Original";
       }
       if (src.indexOf("data:image/") === 0) {
         const kb = Math.max(1, Math.round(estimateDataUrlBytes(src) / 1024));
-        return "Imagem Local • " + kb + " KB";
+        return "Imagem Local • " + formatSizeLabel(kb);
       }
       return "URL Original";
     }
@@ -1242,7 +1471,6 @@
           }
         }
 
-        // Cria usuário no Firebase Auth com o Gmail real
         const cred = await auth.createUserWithEmailAndPassword(realGmail, pass);
         const userUid = cred.user.uid;
 
@@ -1401,13 +1629,11 @@
        6. SINCRONIZAÇÃO EM TEMPO REAL (FIRESTORE)
        ========================================================================== */
     function startRealtimeListeners() {
-      // 1. Usuários
       state.unsubUsers = db.collection("users").onSnapshot(function (snap) {
         state.allUsers = snap.docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); });
         renderAgentsList();
       });
 
-      // 2. Pré-cadastros (se admin)
       if (isAdminUser(state.userProfile)) {
         state.unsubPre = db.collection("pre_cadastros").onSnapshot(function (snap) {
           state.preCadastros = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
@@ -1415,7 +1641,6 @@
         });
       }
 
-      // 3. Inquéritos (IPLs)
       state.unsubIpls = db.collection("inqueritos").onSnapshot(function (snap) {
         const all = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
         state.inqueritos = all.filter(canViewIpl).sort(function (a, b) {
@@ -1460,7 +1685,6 @@
         return;
       }
 
-      // Listener do documento do IPL ativo
       state.unsubActiveIpl = db.collection("inqueritos").doc(iplId).onSnapshot(function (doc) {
         if (!doc.exists) {
           state.activeIpl = null;
@@ -1471,10 +1695,8 @@
         renderBoard();
       });
 
-      // Presença online
       startPresenceForIpl(iplId);
 
-      // Laser em tempo real
       state.unsubLasers = db.collection("inqueritos").doc(iplId).collection("lasers")
         .onSnapshot(function (snap) {
           const now = Date.now();
@@ -1737,7 +1959,6 @@
         if (idx >= photos.length) idx = 0;
         state.cardCarouselIndex[c.id] = idx;
 
-        // Busca
         let searchClass = "";
         if (q) {
           const hay = [c.title, c.subtitle, c.notes, c.localTipo, c.localEndereco, cat.label].join(" ").toLowerCase();
@@ -1746,7 +1967,6 @@
         const sourceClass = state.connectSourceId === c.id ? " connect-source" : "";
         const readonlyClass = editable ? "" : " readonly-card";
 
-        // Bloco de Foto + Carrossel
         let photoHtml = "";
         if (photos.length > 0) {
           const dots = photos.length > 1 ? (
@@ -1778,7 +1998,6 @@
             '</div>';
         }
 
-        // Bloco de Local de Interesse
         let localHtml = "";
         if (catKey === "local" && (c.localTipo || c.localEndereco)) {
           localHtml =
@@ -1821,7 +2040,6 @@
       const cardMap = {};
       cards.forEach(function (c) { cardMap[c.id] = c; });
 
-      // Defs para setas
       let defs = "<defs>";
       const usedColors = new Set();
       conns.forEach(function (cn) { usedColors.add(cn.color || "#ef4444"); });
@@ -1850,7 +2068,6 @@
         const marker = cn.arrow ? 'marker-end="url(#arrow_' + color.replace(/[^a-zA-Z0-9]/g, "") + ')"' : "";
         const d = "M " + x1 + " " + y1 + " Q " + mx + " " + my + " " + x2 + " " + y2;
 
-        // Ponto médio da curva quadrática (t=0.5)
         const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
         const ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
 
@@ -1991,11 +2208,21 @@
       if (!state.activeIpl) return;
       const card = (state.activeIpl.cards || []).find(function (c) { return c.id === cardId; });
       if (!card) return;
+      const photos = getCardPhotos(card);
+      if (!photos.length) return;
+      state.lightboxPhotos = photos.slice();
+      state.lightboxIndex = Math.min(state.cardCarouselIndex[cardId] || 0, photos.length - 1);
+      state.lightboxTitle = card.title || "Evidência";
+      $("lightbox-modal").classList.remove("hidden");
+      updateLightboxView();
+    }
+
     async function updateLightboxView() {
       const photos = state.lightboxPhotos;
       if (!photos.length) return;
       const currentRaw = photos[state.lightboxIndex];
       const imgEl = $("lightbox-img");
+      imgEl.removeAttribute("data-resolved-src");
       imgEl.src = currentRaw.indexOf("midia://") === 0 ? MEDIA_PLACEHOLDER_SVG : currentRaw;
       $("lightbox-caption").textContent = state.lightboxTitle + " (" + (state.lightboxIndex + 1) + " / " + photos.length + ")";
       $("lightbox-prev").classList.toggle("hidden", photos.length < 2);
@@ -2128,7 +2355,6 @@
       let currentStroke = null;
       let previewPath = null;
 
-      // Zoom na roda do mouse centralizado no cursor
       viewport.addEventListener("wheel", function (e) {
         e.preventDefault();
         const rect = viewport.getBoundingClientRect();
@@ -2142,7 +2368,6 @@
         updateWorldTransform();
       }, { passive: false });
 
-      // Duplo clique no fundo -> Novo Card
       viewport.addEventListener("dblclick", function (e) {
         if (e.target !== viewport && e.target !== $("world")) return;
         if (!canEditBoard() || !state.activeIpl) return;
@@ -2150,13 +2375,10 @@
         openCardModal(null, pt.x - 136, pt.y - 40);
       });
 
-      // Pointer Down
       viewport.addEventListener("pointerdown", function (e) {
         if (e.button !== 0) return;
-        // Ignora cliques em toolbars flutuantes
         if (e.target.closest("#canvas-top-toolbar") || e.target.closest("#annotation-toolbar")) return;
 
-        // Ferramenta de desenho / laser
         if (state.tool === "pen" || state.tool === "highlighter" || state.tool === "laser") {
           if (!state.activeIpl) return;
           if (state.tool !== "laser" && !canEditBoard()) return;
@@ -2181,7 +2403,6 @@
           return;
         }
 
-        // Ferramenta borracha
         if (state.tool === "eraser") {
           const strokeEl = e.target.closest(".anno-stroke");
           if (strokeEl && canEditBoard() && state.activeIpl) {
@@ -2192,10 +2413,8 @@
           return;
         }
 
-        // Ignora botões internos do card (carrossel, editar, lightbox, pino)
         if (e.target.closest(".carousel-prev, .carousel-next, .btn-edit-card, .btn-open-lightbox, .card-pin")) return;
 
-        // Arrastar Card
         const cardEl = e.target.closest(".inv-card");
         if (cardEl) {
           const cardId = cardEl.getAttribute("data-id");
@@ -2215,14 +2434,12 @@
           return;
         }
 
-        // Pan no fundo
         isPanning = true;
         panStart.x = e.clientX - state.panX;
         panStart.y = e.clientY - state.panY;
         viewport.classList.add("panning");
       });
 
-      // Pointer Move
       window.addEventListener("pointermove", function (e) {
         if (isDrawing && currentStroke && previewPath) {
           const pt = screenToWorld(e.clientX, e.clientY);
@@ -2248,7 +2465,6 @@
         }
       });
 
-      // Pointer Up
       window.addEventListener("pointerup", function () {
         if (isDrawing && currentStroke) {
           isDrawing = false;
@@ -2357,7 +2573,6 @@
        13. INICIALIZAÇÃO SEGURA (DOMContentLoaded)
        ========================================================================== */
     document.addEventListener("DOMContentLoaded", function () {
-      // 1. Inicializar Firebase com segurança
       try {
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
@@ -2369,7 +2584,6 @@
         showAuthMessage("Erro ao inicializar Firebase: " + err.message, "error");
       }
 
-      // 2. Abas e Formulários de Login
       $("tab-btn-login").addEventListener("click", function () { switchAuthTab("login"); });
       $("tab-btn-first").addEventListener("click", function () { switchAuthTab("first"); });
       $("tab-btn-reset").addEventListener("click", function () { switchAuthTab("reset"); });
@@ -2380,7 +2594,6 @@
       $("btn-logout").addEventListener("click", function () { if (auth) auth.signOut(); });
       $("btn-blocked-logout").addEventListener("click", function () { if (auth) auth.signOut(); });
 
-      // 3. Sidebar & Cabeçalho
       $("btn-toggle-sidebar").addEventListener("click", function () {
         $("sidebar").classList.toggle("collapsed");
       });
@@ -2417,7 +2630,6 @@
         if (item) selectIpl(item.getAttribute("data-id"));
       });
 
-      // Busca rápida de cards
       $("card-search-input").addEventListener("input", function (e) {
         state.searchQuery = e.target.value;
         $("btn-clear-search").classList.toggle("hidden", !state.searchQuery);
@@ -2430,7 +2642,6 @@
         renderCards();
       });
 
-      // Alternar Tema do Quadro
       $("btn-toggle-theme").addEventListener("click", function () {
         state.theme = state.theme === "tactical" ? "cork" : "tactical";
         const vp = $("viewport");
@@ -2438,7 +2649,6 @@
         vp.classList.toggle("bg-cork", state.theme === "cork");
       });
 
-      // 4. Barra Superior do Canvas
       $("btn-add-card").addEventListener("click", function () { openCardModal(null); });
       $("btn-connect-mode").addEventListener("click", function () { setConnectMode(!state.connectMode); });
       document.querySelectorAll(".wire-color-btn").forEach(function (btn) {
@@ -2452,7 +2662,6 @@
       $("btn-zoom-out").addEventListener("click", function () { state.zoom = Math.max(0.25, state.zoom * 0.85); updateWorldTransform(); });
       $("btn-zoom-fit").addEventListener("click", fitBoardToView);
 
-      // 5. Barra Vertical de Anotação
       document.querySelectorAll(".tool-btn").forEach(function (btn) {
         btn.addEventListener("click", function () { setActiveTool(btn.getAttribute("data-tool")); });
       });
@@ -2483,7 +2692,6 @@
         });
       });
 
-      // 6. Cliques delegados nos Cards e Conexões
       $("cards-layer").addEventListener("click", function (e) {
         const prevBtn = e.target.closest(".carousel-prev");
         if (prevBtn) {
@@ -2548,19 +2756,28 @@
         if (conn) openConnModal(conn);
       });
 
-      // 7. Modais: Card, Conexão, IPL, Agentes, JSON, Confirm, Lightbox
       document.querySelectorAll(".close-modal").forEach(function (btn) {
         btn.addEventListener("click", closeAllModals);
       });
       $("card-category").addEventListener("change", toggleLocalFields);
       $("form-card").addEventListener("submit", handleCardSubmit);
+
       $("btn-delete-card").addEventListener("click", function () {
         const id = $("card-id").value;
-      // Upload múltiplo de fotos em alta resolução para a coleção `midias`
+        if (!id || !state.activeIpl) return;
+        openConfirm("Excluir Card", "Deseja excluir este card e suas conexões vinculadas?", async function () {
+          const cards = (state.activeIpl.cards || []).filter(function (c) { return c.id !== id; });
+          const conns = (state.activeIpl.connections || []).filter(function (cn) { return cn.from !== id && cn.to !== id; });
+          closeAllModals();
+          await saveActiveIplPatch({ cards: cards, connections: conns });
+          showToast("Card excluído.", "info");
+        });
+      });
+
       $("card-photo-files").addEventListener("change", async function (e) {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
-        showToast("Enviando " + files.length + " foto(s) em alta resolução...", "info");
+        showToast("Enviando " + files.length + " foto(s) em resolução original...", "info");
         setSyncStatus("Enviando mídia...", true);
         let okCount = 0;
         for (let i = 0; i < files.length; i++) {
@@ -2576,7 +2793,7 @@
         setSyncStatus("Sincronizado", false);
         renderModalPhotosPreview();
         if (okCount > 0) {
-          showToast(okCount + " foto(s) hospedada(s) em alta resolução!", "success");
+          showToast(okCount + " foto(s) hospedada(s) em resolução original!", "success");
         }
       });
 
@@ -2630,7 +2847,6 @@
 
       $("form-ipl").addEventListener("submit", handleIplSubmit);
 
-      // Modal de Agentes
       $("btn-open-agents").addEventListener("click", function () {
         renderAgentsList();
         renderPreCadastrosList();
@@ -2730,7 +2946,6 @@
         }
       });
 
-      // JSON Export / Import
       $("btn-open-json").addEventListener("click", function () { $("modal-json").classList.remove("hidden"); });
       function downloadJson(obj, filename) {
         const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
@@ -2775,7 +2990,6 @@
         e.target.value = "";
       });
 
-      // Confirm Modal
       $("btn-confirm-cancel").addEventListener("click", function () {
         confirmCallback = null;
         $("modal-confirm").classList.add("hidden");
@@ -2787,15 +3001,19 @@
         if (typeof fn === "function") fn();
       });
 
-      // Lightbox
       $("lightbox-close").addEventListener("click", function () { $("lightbox-modal").classList.add("hidden"); });
       $("lightbox-download").addEventListener("click", function () {
         const src = $("lightbox-img").getAttribute("data-resolved-src") || $("lightbox-img").src;
         if (!src || src === MEDIA_PLACEHOLDER_SVG) return;
+        let ext = "jpg";
+        const mimeMatch = src.match(/^data:image\/([a-zA-Z0-9+.-]+);/);
+        if (mimeMatch && mimeMatch[1]) {
+          ext = mimeMatch[1].replace("jpeg", "jpg").replace("svg+xml", "svg");
+        }
         const a = document.createElement("a");
         a.href = src;
         a.target = "_blank";
-        a.download = (state.lightboxTitle || "foto_pcesp").replace(/\W+/g, "_") + "_" + (state.lightboxIndex + 1) + ".jpg";
+        a.download = (state.lightboxTitle || "foto_pcesp").replace(/\W+/g, "_") + "_" + (state.lightboxIndex + 1) + "." + ext;
         a.click();
       });
       $("lightbox-prev").addEventListener("click", function () {
@@ -2815,7 +3033,6 @@
         if (e.key === "ArrowRight") $("lightbox-next").click();
       });
 
-      // 8. Interações do Canvas
       initCanvasInteractions();
       updateWorldTransform();
     });
