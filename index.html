@@ -1152,7 +1152,10 @@
       unsubIpls: null,
       unsubActiveIpl: null,
       unsubPresence: null,
+      draggingCardId: null,
+      pendingBoardRender: false,
       unsubLasers: null,
+      unsubLivePositions: null,
       unsubLogs: null,
       unsubAlerts: null,
       presenceTimer: null
@@ -1781,6 +1784,7 @@
       if (state.unsubActiveIpl) { state.unsubActiveIpl(); state.unsubActiveIpl = null; }
       if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
       if (state.unsubLasers) { state.unsubLasers(); state.unsubLasers = null; }
+      if (state.unsubLivePositions) { state.unsubLivePositions(); state.unsubLivePositions = null; }
       if (state.unsubLogs) { state.unsubLogs(); state.unsubLogs = null; }
       if (state.unsubAlerts) { state.unsubAlerts(); state.unsubAlerts = null; }
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
@@ -1859,10 +1863,16 @@
       if (state.unsubActiveIpl) { state.unsubActiveIpl(); state.unsubActiveIpl = null; }
       if (state.unsubPresence) { state.unsubPresence(); state.unsubPresence = null; }
       if (state.unsubLasers) { state.unsubLasers(); state.unsubLasers = null; }
+      if (state.unsubLivePositions) { state.unsubLivePositions(); state.unsubLivePositions = null; }
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
 
       state.activeIplId = iplId;
+      state.activeIpl = null;
       state.renderedLaserIds.clear();
+      $("cards-layer").innerHTML = "";
+      $("connections-layer").innerHTML = "";
+      $("annotations-layer").innerHTML = "";
+      $("laser-layer").innerHTML = "";
       renderIplList();
 
       if (!iplId) {
@@ -1877,9 +1887,56 @@
           renderBoard();
           return;
         }
-        state.activeIpl = Object.assign({ id: doc.id }, doc.data());
+        const incoming = Object.assign({ id: doc.id }, doc.data());
+        if (state.draggingCardId && state.activeIpl) {
+          const localCard = (state.activeIpl.cards || []).find(function (c) { return c.id === state.draggingCardId; });
+          if (localCard && Array.isArray(incoming.cards)) {
+            incoming.cards = incoming.cards.map(function (c) {
+              if (c.id === state.draggingCardId) {
+                return Object.assign({}, c, { x: localCard.x, y: localCard.y });
+              }
+              const el = document.querySelector('#cards-layer .inv-card[data-id="' + c.id + '"]');
+              if (el) {
+                el.style.left = (c.x || 0) + "px";
+                el.style.top = (c.y || 0) + "px";
+              }
+              return c;
+            });
+          }
+          state.activeIpl = incoming;
+          state.pendingBoardRender = true;
+          renderConnections();
+          return;
+        }
+        state.activeIpl = incoming;
         renderBoard();
       });
+
+      state.unsubLivePositions = db.collection("inqueritos").doc(iplId).collection("live_positions")
+        .onSnapshot(function (snap) {
+          if (!state.activeIpl || !Array.isArray(state.activeIpl.cards)) return;
+          const myUid = state.currentUser ? state.currentUser.uid : "";
+          let movedAny = false;
+          snap.docChanges().forEach(function (change) {
+            if (change.type !== "added" && change.type !== "modified") return;
+            const pos = change.doc.data();
+            const cid = change.doc.id;
+            if (!pos || pos.uid === myUid || state.draggingCardId === cid) return;
+            const card = state.activeIpl.cards.find(function (c) { return c.id === cid; });
+            if (!card) return;
+            card.x = Number(pos.x) || 0;
+            card.y = Number(pos.y) || 0;
+            const el = document.querySelector('#cards-layer .inv-card[data-id="' + cid + '"]');
+            if (el) {
+              el.style.left = card.x + "px";
+              el.style.top = card.y + "px";
+            }
+            movedAny = true;
+          });
+          if (movedAny) {
+            renderConnections();
+          }
+        });
 
       startPresenceForIpl(iplId);
 
@@ -1928,11 +1985,12 @@
       });
     }
 
-    async function saveActiveIplPatch(patch) {
-      if (!state.activeIplId || !canEditBoard()) return;
+    async function saveActiveIplPatch(patch, targetIplId) {
+      const iplId = targetIplId || state.activeIplId;
+      if (!iplId || !canEditBoard()) return;
       setSyncStatus("Salvando...", true);
       try {
-        await db.collection("inqueritos").doc(state.activeIplId).set(
+        await db.collection("inqueritos").doc(iplId).set(
           Object.assign({}, patch, { updatedAt: Date.now() }),
           { merge: true }
         );
@@ -2365,8 +2423,14 @@
 
     function renderAnnotations() {
       const svg = $("annotations-layer");
-      if (!svg || !state.activeIpl) return;
-      const annos = Array.isArray(state.activeIpl.annotations) ? state.activeIpl.annotations : [];
+      if (!svg) return;
+      if (!state.activeIpl) {
+        svg.innerHTML = "";
+        return;
+      }
+      const currentId = state.activeIpl.id || state.activeIplId;
+      const annos = (Array.isArray(state.activeIpl.annotations) ? state.activeIpl.annotations : [])
+        .filter(function (a) { return !a.iplId || a.iplId === currentId; });
       svg.classList.toggle("eraser-active", state.tool === "eraser");
       svg.innerHTML = annos.map(function (a) {
         if (!Array.isArray(a.points) || a.points.length < 2) return "";
@@ -2895,6 +2959,7 @@
       let draggingCard = null;
       let dragOffset = { x: 0, y: 0 };
       let dragMoved = false;
+      let lastLiveSyncAt = 0;
 
       let isDrawing = false;
       let currentStroke = null;
@@ -2931,6 +2996,7 @@
           const pt = screenToWorld(e.clientX, e.clientY);
           currentStroke = {
             id: uid("anno"),
+            iplId: state.activeIplId,
             type: state.tool,
             color: state.annoColor,
             width: state.annoWidth,
@@ -2971,10 +3037,12 @@
           const card = (state.activeIpl.cards || []).find(function (c) { return c.id === cardId; });
           if (!card) return;
           draggingCard = { el: cardEl, card: card };
+          state.draggingCardId = card.id;
           const pt = screenToWorld(e.clientX, e.clientY);
           dragOffset.x = pt.x - (card.x || 0);
           dragOffset.y = pt.y - (card.y || 0);
           dragMoved = false;
+          lastLiveSyncAt = 0;
           cardEl.classList.add("dragging");
           return;
         }
@@ -3001,6 +3069,18 @@
           draggingCard.el.style.top = draggingCard.card.y + "px";
           dragMoved = true;
           renderConnections();
+          const now = Date.now();
+          if (state.activeIplId && now - lastLiveSyncAt >= 65) {
+            lastLiveSyncAt = now;
+            db.collection("inqueritos").doc(state.activeIplId)
+              .collection("live_positions").doc(draggingCard.card.id)
+              .set({
+                x: draggingCard.card.x,
+                y: draggingCard.card.y,
+                uid: state.currentUser ? state.currentUser.uid : "",
+                ts: now
+              }).catch(function () {});
+          }
           return;
         }
         if (isPanning) {
@@ -3015,28 +3095,43 @@
           isDrawing = false;
           if (previewPath) { previewPath.remove(); previewPath = null; }
           if (currentStroke.points.length >= 2 && state.activeIplId) {
+            const targetId = currentStroke.iplId || state.activeIplId;
             if (currentStroke.type === "laser") {
               renderLaserStroke(currentStroke.points, currentStroke.color);
-              db.collection("inqueritos").doc(state.activeIplId).collection("lasers").add({
+              db.collection("inqueritos").doc(targetId).collection("lasers").add({
                 points: currentStroke.points,
                 color: currentStroke.color,
                 ts: Date.now(),
                 uid: state.currentUser ? state.currentUser.uid : ""
               }).catch(function () {});
-            } else {
+            } else if (state.activeIpl && targetId === state.activeIplId) {
               const annos = Array.isArray(state.activeIpl.annotations) ? state.activeIpl.annotations.slice() : [];
               annos.push(currentStroke);
-              saveActiveIplPatch({ annotations: annos });
+              saveActiveIplPatch({ annotations: annos }, targetId);
             }
           }
           currentStroke = null;
         }
         if (draggingCard) {
+          const finishedCard = draggingCard.card;
           draggingCard.el.classList.remove("dragging");
-          if (dragMoved && state.activeIpl) {
+          draggingCard = null;
+          state.draggingCardId = null;
+          if (dragMoved && state.activeIpl && state.activeIplId) {
+            db.collection("inqueritos").doc(state.activeIplId)
+              .collection("live_positions").doc(finishedCard.id)
+              .set({
+                x: finishedCard.x,
+                y: finishedCard.y,
+                uid: state.currentUser ? state.currentUser.uid : "",
+                ts: Date.now()
+              }).catch(function () {});
             saveActiveIplPatch({ cards: state.activeIpl.cards });
           }
-          draggingCard = null;
+          if (state.pendingBoardRender) {
+            state.pendingBoardRender = false;
+            renderBoard();
+          }
         }
         if (isPanning) {
           isPanning = false;
