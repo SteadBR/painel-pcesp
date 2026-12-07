@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Investigativo Tático — Gestão de Inquéritos e Equipes</title>
+  <title>Painel Investigativo Tático — PCESP</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -93,7 +93,7 @@
       will-change: transform;
     }
 
-    /* Camada SVG */
+    /* Camada SVG de Conexões */
     #connections-layer {
       position: absolute;
       top: 0;
@@ -124,10 +124,8 @@
     .conn-label-group { cursor: pointer; pointer-events: all; }
     .conn-label-group:hover rect { stroke-width: 1.8; filter: brightness(1.18); }
 
-    /* Cards */
+    /* Camadas de Cards, Anotações e Laser */
     #cards-layer { position: absolute; top: 0; left: 0; z-index: 20; }
-
-    /* Camadas de Anotação e Laser (World Space - acompanham Pan & Zoom) */
     #annotations-layer {
       position: absolute;
       top: 0;
@@ -231,7 +229,7 @@
 </head>
 <body class="h-screen w-screen overflow-hidden bg-slate-950 text-slate-200">
 
-  <!-- ==================== TELA 1: LOGIN / CADASTRO ==================== -->
+  <!-- ==================== TELA 1: LOGIN / PRIMEIRO ACESSO ==================== -->
   <section id="auth-screen" class="fixed inset-0 z-50 bg-tactical flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md">
       <!-- Cabeçalho Tático -->
@@ -240,44 +238,20 @@
           <i class="fa-solid fa-shield-halved text-xl"></i>
         </div>
         <h1 class="text-lg font-bold text-slate-100 tracking-tight">Painel Investigativo Tático</h1>
-        <p class="text-xs text-slate-400 mt-1">Acesso restrito a agentes credenciados</p>
+        <p class="text-xs text-slate-400 mt-1">Polícia Civil — Acesso Institucional (<span class="font-mono text-sky-400">@pcesp.gov.br</span>)</p>
       </div>
 
-      <!-- Aviso de Modo Demonstração (quando Firebase não configurado) -->
-      <div id="demo-mode-banner" class="hidden mx-5 mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-2.5">
-        <div class="flex items-start gap-2">
-          <i class="fa-solid fa-flask text-amber-400 mt-0.5 shrink-0"></i>
-          <div>
-            <p class="font-semibold text-amber-300">Firebase ainda não configurado</p>
-            <p class="text-[11px] text-amber-200/80 mt-0.5">
-              Cole seu <code class="font-mono bg-slate-950/60 px-1 rounded">firebaseConfig</code> no código para operar em nuvem, ou teste agora no Modo Demonstração Local:
-            </p>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 gap-1.5">
-          <button type="button" data-demo-role="admin" class="btn-demo-login w-full py-1.5 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-100 text-[11px] font-semibold flex items-center justify-between transition cursor-pointer">
-            <span><i class="fa-solid fa-crown text-amber-400 mr-1.5"></i>Entrar como Administrador</span>
-            <span class="font-mono text-[10px] opacity-80">ID 001</span>
-          </button>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-demo-role="investigador" class="btn-demo-login py-1.5 px-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-medium transition cursor-pointer">
-              <i class="fa-solid fa-magnifying-glass text-sky-400 mr-1"></i>Investigador
-            </button>
-            <button type="button" data-demo-role="visualizador" class="btn-demo-login py-1.5 px-2.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-medium transition cursor-pointer">
-              <i class="fa-solid fa-eye text-slate-400 mr-1"></i>Visualizador
-            </button>
-          </div>
-        </div>
-      </div>
+      <!-- Caixa de Mensagens Inline (Erro / Sucesso / Info) -->
+      <div id="auth-feedback" class="hidden mx-6 mt-4 p-3 rounded-xl border text-xs leading-relaxed"></div>
 
-      <!-- Abas Entrar / Solicitar Cadastro -->
+      <!-- Abas Entrar / Primeiro Acesso -->
       <div class="px-6 pt-5">
         <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
           <button id="tab-login" type="button" class="py-2 rounded-lg text-xs font-semibold transition bg-sky-600 text-white cursor-pointer">
-            Entrar
+            <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Entrar
           </button>
-          <button id="tab-register" type="button" class="py-2 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-slate-200 cursor-pointer">
-            Solicitar Cadastro
+          <button id="tab-first-access" type="button" class="py-2 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-slate-200 cursor-pointer">
+            <i class="fa-solid fa-key mr-1.5"></i>Primeiro Acesso
           </button>
         </div>
       </div>
@@ -285,75 +259,101 @@
       <!-- Formulário: ENTRAR -->
       <form id="login-form" class="p-6 pt-4 space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Funcional</label>
-          <input id="login-email" type="email" required placeholder="agente@policia.gov.br" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Institucional ou Pessoal</label>
+          <input id="login-email" type="email" required placeholder="nome.sobrenome@pcesp.gov.br" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-medium text-slate-300">Senha</label>
-            <button id="btn-forgot-password" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer">
+            <button id="btn-open-reset-modal" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer">
               Esqueci minha senha
             </button>
           </div>
           <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg transition cursor-pointer">
-          <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Acessar Painel
+        <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i><span>Acessar Painel</span>
         </button>
       </form>
 
-      <!-- Formulário: SOLICITAR CADASTRO -->
-      <form id="register-form" class="hidden p-6 pt-4 space-y-3">
+      <!-- Formulário: PRIMEIRO ACESSO -->
+      <form id="first-access-form" class="hidden p-6 pt-4 space-y-3">
+        <div class="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/25 text-[11px] text-sky-200 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-sky-400 mr-1"></i>
+          Informe o <strong>E-mail Institucional</strong> criado pelo administrador e vincule um <strong>Gmail real</strong> para recuperação de senha.
+        </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Nome Completo *</label>
-          <input id="reg-name" type="text" required placeholder="Ex: Ricardo Mendes" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Institucional *</label>
+          <input id="fa-inst-email" type="email" required placeholder="nome.sobrenome@pcesp.gov.br" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Pessoal / Recuperação (Gmail) *</label>
+          <input id="fa-recovery-email" type="email" required placeholder="seunome@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+          <p class="text-[10px] text-slate-500 mt-1">Usado exclusivamente para autenticação segura e envio do link de redefinição de senha.</p>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">ID Funcional *</label>
-            <input id="reg-func-id" type="text" required placeholder="Ex: MAT-4021" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Criar Senha (mín. 6) *</label>
+            <input id="fa-password" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Cargo *</label>
-            <input id="reg-role" type="text" required placeholder="Ex: Investigador" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Confirmar Senha *</label>
+            <input id="fa-password-confirm" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail *</label>
-          <input id="reg-email" type="email" required placeholder="agente@policia.gov.br" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Senha (mín. 6 caracteres) *</label>
-          <input id="reg-password" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg transition cursor-pointer">
-          <i class="fa-solid fa-user-plus mr-1.5"></i>Enviar Solicitação
+        <button id="btn-fa-submit" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-check"></i><span>Ativar Minha Conta</span>
         </button>
       </form>
     </div>
   </section>
 
-  <!-- ==================== TELA 2: AGUARDANDO APROVAÇÃO / BLOQUEADO ==================== -->
-  <section id="pending-screen" class="hidden fixed inset-0 z-50 bg-tactical flex items-center justify-center p-4">
+  <!-- ==================== MODAL: RECUPERAÇÃO DE SENHA ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-envelope-open-text text-sky-400"></i> Recuperar Senha
+        </h2>
+        <button id="btn-close-reset-modal" type="button" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="reset-form" class="p-5 space-y-4">
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Informe seu <strong class="text-slate-200">E-mail Institucional</strong> (<span class="font-mono text-sky-400">@pcesp.gov.br</span>) ou o <strong class="text-slate-200">Gmail de recuperação</strong> vinculado à sua conta. Enviaremos o link de redefinição para o Gmail cadastrado.
+        </p>
+        <div id="reset-feedback" class="hidden p-3 rounded-xl border text-xs leading-relaxed"></div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Institucional ou Gmail *</label>
+          <input id="reset-email-input" type="email" required placeholder="nome.sobrenome@pcesp.gov.br" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 cursor-pointer">Fechar</button>
+          <button id="btn-reset-submit" type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i>Enviar Link
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TELA 2: CONTA BLOQUEADA / PENDENTE ==================== -->
+  <section id="blocked-screen" class="hidden fixed inset-0 z-50 bg-tactical flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-2xl shadow-2xl p-6 text-center space-y-4">
-      <div id="pending-icon-box" class="w-14 h-14 mx-auto rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
-        <i class="fa-solid fa-clock text-2xl"></i>
+      <div id="blocked-icon-box" class="w-14 h-14 mx-auto rounded-full bg-red-500/15 border border-red-500/40 flex items-center justify-center text-red-400">
+        <i class="fa-solid fa-ban text-2xl"></i>
       </div>
       <div>
-        <h2 id="pending-title" class="text-base font-bold text-slate-100">Aguardando Aprovação do Administrador</h2>
-        <p id="pending-desc" class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-          Seu cadastro foi recebido e está pendente de liberação por um administrador ou gestor credenciado.
+        <h2 id="blocked-title" class="text-base font-bold text-slate-100">Acesso Bloqueado</h2>
+        <p id="blocked-desc" class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+          Sua conta está suspensa ou ainda não foi liberada. Entre em contato com um administrador do sistema.
         </p>
       </div>
-      <div id="pending-user-card" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-left text-xs space-y-1"></div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btn-pending-refresh" class="w-full py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition cursor-pointer">
-          <i class="fa-solid fa-rotate mr-1.5"></i>Verificar Novamente
-        </button>
-        <button id="btn-pending-logout" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-          <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Sair da Conta
-        </button>
-      </div>
+      <div id="blocked-user-card" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-left text-xs space-y-1"></div>
+      <button id="btn-blocked-logout" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+        <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Sair da Conta
+      </button>
     </div>
   </section>
 
@@ -364,7 +364,7 @@
     <header class="h-14 bg-slate-950/95 border-b border-slate-800 px-3 flex items-center justify-between gap-2 z-40 shrink-0 backdrop-blur-md">
       <!-- Esquerda: Botão Sidebar + Identificação do Inquérito Ativo -->
       <div class="flex items-center gap-2 min-w-0">
-        <button id="btn-toggle-sidebar" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-sky-400 transition shrink-0 cursor-pointer" title="Abrir/Recolher Lista de Inquéritos">
+        <button id="btn-toggle-sidebar" type="button" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-sky-400 transition shrink-0 cursor-pointer" title="Abrir/Recolher Lista de Inquéritos">
           <i class="fa-solid fa-bars-staggered text-sm"></i>
         </button>
 
@@ -377,18 +377,17 @@
           </h1>
           <span id="header-ipl-visibility" class="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0"></span>
           <span id="header-ipl-status" class="hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0"></span>
-          <!-- Equipe do Inquérito -->
-          <button id="btn-header-team" class="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition shrink-0 cursor-pointer" title="Ver/Gerenciar Equipe e Metadados do Inquérito">
+          <button id="btn-header-team" type="button" class="hidden lg:inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition shrink-0 cursor-pointer" title="Ver/Gerenciar Equipe e Metadados do Inquérito">
             <i class="fa-solid fa-users text-sky-400"></i>
             <span id="header-team-count">1</span>
           </button>
-          <!-- Presença em Tempo Real (Agentes Online no Inquérito) -->
+          <!-- Presença em Tempo Real -->
           <div id="online-presence-bar" class="hidden md:flex items-center gap-1 bg-slate-900/90 border border-emerald-500/30 rounded-lg px-2 py-1 shrink-0" title="Agentes online neste inquérito">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
             <div id="online-presence-list" class="flex items-center -space-x-1.5"></div>
             <span id="online-presence-count" class="text-[10px] font-mono text-emerald-300 ml-1">1</span>
           </div>
-          <span id="save-indicator" class="hidden 2xl:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded shrink-0 transition-opacity">
+          <span id="save-indicator" class="hidden 2xl:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded shrink-0">
             <i class="fa-solid fa-cloud-check"></i> Sincronizado
           </span>
         </div>
@@ -396,61 +395,56 @@
 
       <!-- Centro: Ações do Canvas + Busca de Cards -->
       <div class="flex items-center gap-1.5">
-        <button id="btn-new-card" class="edit-only flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Criar novo card">
+        <button id="btn-new-card" type="button" class="edit-only flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shadow transition cursor-pointer" title="Criar novo card">
           <i class="fa-solid fa-plus"></i>
           <span class="hidden sm:inline">Novo Card</span>
         </button>
 
-        <button id="btn-connect-mode" class="edit-only flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Conectar cards">
+        <button id="btn-connect-mode" type="button" class="edit-only flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Conectar cards">
           <i class="fa-solid fa-link"></i>
           <span class="hidden md:inline">Conectar</span>
         </button>
 
-        <!-- Seletor Rápido de Cor -->
         <div class="edit-only hidden xl:flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1" title="Cor padrão do fio">
           <div id="quick-color-picker" class="flex items-center gap-1"></div>
         </div>
 
-        <!-- Busca de Cards -->
         <div class="relative hidden sm:block">
           <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input id="search-card-input" type="text" placeholder="Buscar card..." class="bg-slate-900 border border-slate-700/80 text-slate-200 placeholder-slate-500 text-xs rounded-lg pl-7 pr-6 py-1.5 w-24 md:w-36 focus:outline-none focus:border-sky-500 transition" />
-          <button id="btn-clear-card-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs">
+          <button id="btn-clear-card-search" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs cursor-pointer">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- Direita: Zoom, Fundo, Backup, Perfil do Agente & Gestão -->
+      <!-- Direita: Zoom, Fundo, Backup, Gestão de Agentes & Perfil -->
       <div class="flex items-center gap-1.5">
-        <!-- Zoom -->
         <div class="hidden md:flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
-          <button id="btn-zoom-out" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-[11px]" title="Diminuir Zoom"><i class="fa-solid fa-minus"></i></button>
-          <button id="btn-zoom-reset" class="px-1 h-6 text-[10px] font-mono text-slate-300 hover:bg-slate-800 rounded min-w-[38px]" title="Resetar Zoom">100%</button>
-          <button id="btn-zoom-in" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-[11px]" title="Aumentar Zoom"><i class="fa-solid fa-plus"></i></button>
-          <button id="btn-center-view" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-[11px] border-l border-slate-800 ml-0.5" title="Enquadrar"><i class="fa-solid fa-crosshairs"></i></button>
+          <button id="btn-zoom-out" type="button" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-[11px] cursor-pointer" title="Diminuir Zoom"><i class="fa-solid fa-minus"></i></button>
+          <button id="btn-zoom-reset" type="button" class="px-1 h-6 text-[10px] font-mono text-slate-300 hover:bg-slate-800 rounded min-w-[38px] cursor-pointer" title="Resetar Zoom">100%</button>
+          <button id="btn-zoom-in" type="button" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-[11px] cursor-pointer" title="Aumentar Zoom"><i class="fa-solid fa-plus"></i></button>
+          <button id="btn-center-view" type="button" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:bg-slate-800 rounded text-[11px] border-l border-slate-800 ml-0.5 cursor-pointer" title="Enquadrar"><i class="fa-solid fa-crosshairs"></i></button>
         </div>
 
-        <!-- Tema Fundo -->
-        <button id="btn-toggle-bg" class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 rounded-lg text-xs transition" title="Alternar Grade / Cortiça">
+        <button id="btn-toggle-bg" type="button" class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-400 rounded-lg text-xs transition cursor-pointer" title="Alternar Grade / Cortiça">
           <i class="fa-solid fa-border-all"></i>
         </button>
 
-        <!-- Exportar / Importar -->
         <div class="relative">
-          <button id="btn-export-menu" class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-sky-400 rounded-lg text-xs transition" title="Exportar / Importar JSON">
+          <button id="btn-export-menu" type="button" class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-sky-400 rounded-lg text-xs transition cursor-pointer" title="Exportar / Importar JSON">
             <i class="fa-solid fa-download"></i>
           </button>
           <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs">
-            <button id="btn-export-current" class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5">
+            <button id="btn-export-current" type="button" class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 cursor-pointer">
               <i class="fa-solid fa-file-export text-sky-400 w-4"></i>
               <span>Exportar Inquérito Atual</span>
             </button>
-            <button id="btn-export-all" class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 border-t border-slate-800">
+            <button id="btn-export-all" type="button" class="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 border-t border-slate-800 cursor-pointer">
               <i class="fa-solid fa-database text-emerald-400 w-4"></i>
               <span>Backup Completo (Visíveis)</span>
             </button>
-            <button id="btn-import" class="edit-only w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 border-t border-slate-800">
+            <button id="btn-import" type="button" class="edit-only w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5 border-t border-slate-800 cursor-pointer">
               <i class="fa-solid fa-upload text-amber-400 w-4"></i>
               <span>Importar JSON</span>
             </button>
@@ -458,14 +452,12 @@
           <input id="file-import-input" type="file" accept=".json,application/json" class="hidden" />
         </div>
 
-        <!-- Divisor -->
         <div class="h-6 w-px bg-slate-800 mx-0.5 hidden sm:block"></div>
 
-        <!-- Botão Gestão de Agentes (Apenas Admin / Função Administrativa) -->
-        <button id="btn-open-agents" class="hidden relative flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Gestão de Agentes e Permissões">
+        <!-- Botão Gestão de Agentes (Admin / Função Administrativa) -->
+        <button id="btn-open-agents" type="button" class="hidden relative flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Gestão de Agentes e Pré-Cadastros">
           <i class="fa-solid fa-users-gear"></i>
           <span class="hidden lg:inline">Agentes</span>
-          <span id="pending-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full shadow">0</span>
         </button>
 
         <!-- Perfil do Usuário Logado -->
@@ -482,8 +474,7 @@
           </div>
         </div>
 
-        <!-- Botão Sair -->
-        <button id="btn-logout" class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-red-950/70 border border-slate-800 hover:border-red-500/40 text-slate-400 hover:text-red-400 rounded-lg text-xs transition cursor-pointer" title="Sair do Sistema">
+        <button id="btn-logout" type="button" class="w-8 h-8 flex items-center justify-center bg-slate-900 hover:bg-red-950/70 border border-slate-800 hover:border-red-500/40 text-slate-400 hover:text-red-400 rounded-lg text-xs transition cursor-pointer" title="Sair do Sistema">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
@@ -492,7 +483,7 @@
     <!-- ==================== CORPO (SIDEBAR + CANVAS) ==================== -->
     <div class="flex flex-1 min-h-0 relative overflow-hidden">
 
-      <!-- ==================== BARRA LATERAL: INQUÉRITOS ==================== -->
+      <!-- BARRA LATERAL: INQUÉRITOS -->
       <aside id="sidebar" class="w-80 bg-slate-950/95 border-r border-slate-800 flex flex-col shrink-0 z-30 h-full">
         <div class="p-3 border-b border-slate-800 space-y-2.5 shrink-0">
           <div class="flex items-center justify-between">
@@ -500,56 +491,44 @@
               <i class="fa-solid fa-folder-open text-sky-400"></i> Inquéritos
               <span id="sidebar-count" class="bg-slate-800 text-slate-300 font-mono text-[10px] px-1.5 py-0.5 rounded-full">0</span>
             </h2>
-            <button id="btn-new-inquiry" class="edit-only bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition cursor-pointer">
+            <button id="btn-new-inquiry" type="button" class="edit-only bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition cursor-pointer">
               <i class="fa-solid fa-plus"></i> Novo IPL
             </button>
           </div>
 
-          <!-- Busca de Inquéritos -->
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input id="search-inquiry-input" type="text" placeholder="Buscar por nº IPL, operação, responsável..." class="w-full bg-slate-900 border border-slate-800 text-slate-200 placeholder-slate-500 text-xs rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-sky-500 transition" />
           </div>
 
-          <!-- Filtro por Visibilidade (Todos / Abertos / Sigilosos) -->
           <div class="grid grid-cols-3 gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
-            <button data-vis="todos" class="vis-filter-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer">Todos</button>
-            <button data-vis="aberto" class="vis-filter-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer"><i class="fa-solid fa-lock-open mr-1"></i>Abertos</button>
-            <button data-vis="sigiloso" class="vis-filter-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer"><i class="fa-solid fa-lock mr-1"></i>Sigilosos</button>
+            <button type="button" data-vis="todos" class="vis-filter-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer">Todos</button>
+            <button type="button" data-vis="aberto" class="vis-filter-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer"><i class="fa-solid fa-lock-open mr-1"></i>Abertos</button>
+            <button type="button" data-vis="sigiloso" class="vis-filter-btn py-1 rounded-md text-[10px] font-semibold transition cursor-pointer"><i class="fa-solid fa-lock mr-1"></i>Sigilosos</button>
           </div>
 
-          <!-- Filtro por Status -->
           <div class="flex flex-wrap gap-1">
-            <button data-status="todos" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Todos</button>
-            <button data-status="em_andamento" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Em Andamento</button>
-            <button data-status="concluido" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Concluído</button>
-            <button data-status="arquivado" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Arquivado</button>
+            <button type="button" data-status="todos" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Todos</button>
+            <button type="button" data-status="em_andamento" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Em Andamento</button>
+            <button type="button" data-status="concluido" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Concluído</button>
+            <button type="button" data-status="arquivado" class="status-filter-btn px-2 py-1 rounded-md text-[10px] font-medium transition cursor-pointer">Arquivado</button>
           </div>
         </div>
 
-        <!-- Lista de Inquéritos -->
         <div id="inquiry-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
-
-        <!-- Banner Modo Demo na Sidebar (se ativo) -->
-        <div id="sidebar-demo-badge" class="hidden px-3 py-2 border-t border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-300 flex items-center justify-between shrink-0">
-          <span><i class="fa-solid fa-flask mr-1"></i>Modo Demonstração Local</span>
-          <button id="btn-switch-demo-user" class="underline hover:text-amber-200 cursor-pointer">Trocar perfil</button>
-        </div>
       </aside>
 
-      <!-- ==================== CANVAS INTERATIVO ==================== -->
+      <!-- CANVAS INTERATIVO -->
       <main id="viewport" class="bg-tactical relative">
-        <!-- Banner Somente Leitura (Visualizador) -->
         <div id="readonly-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 border border-slate-700 text-slate-300 px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs backdrop-blur-md">
           <i class="fa-solid fa-eye text-sky-400"></i>
           <span>Modo Visualização (somente leitura)</span>
         </div>
 
-        <!-- Banner Modo Conexão -->
         <div id="connect-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-40 bg-sky-950/95 border border-sky-500/60 text-sky-100 px-4 py-2 rounded-full shadow-xl flex items-center gap-3 text-xs sm:text-sm backdrop-blur-md">
           <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
           <span id="connect-banner-text">Selecione o card de <strong>origem</strong>.</span>
-          <button id="btn-cancel-connect" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-0.5 rounded-full text-xs border border-slate-600">Cancelar (ESC)</button>
+          <button id="btn-cancel-connect" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-0.5 rounded-full text-xs border border-slate-600 cursor-pointer">Cancelar (ESC)</button>
         </div>
 
         <div id="world">
@@ -561,50 +540,44 @@
 
         <!-- Barra Flutuante de Ferramentas de Anotação e Apresentação -->
         <div id="annotation-toolbar" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 bg-slate-950/95 border border-slate-700/90 rounded-2xl shadow-2xl px-2.5 py-1.5 backdrop-blur-md flex items-center gap-1.5">
-          <!-- Ferramentas -->
-          <button data-tool="select" class="anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer bg-sky-600 text-white" title="Selecionar / Mover Quadro e Cards (V)">
+          <button type="button" data-tool="select" class="anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer bg-sky-600 text-white" title="Selecionar / Mover (V)">
             <i class="fa-solid fa-arrow-pointer"></i>
           </button>
-          <button data-tool="pen" class="edit-only anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Caneta — Traço Sólido (P)">
+          <button type="button" data-tool="pen" class="edit-only anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Caneta (P)">
             <i class="fa-solid fa-pen"></i>
           </button>
-          <button data-tool="highlighter" class="edit-only anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Marca-texto — Destaque Semitransparente (M)">
+          <button type="button" data-tool="highlighter" class="edit-only anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Marca-texto (M)">
             <i class="fa-solid fa-highlighter"></i>
           </button>
-          <button data-tool="laser" class="anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Ponteiro Laser em Tempo Real (L)">
+          <button type="button" data-tool="laser" class="anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Laser em Tempo Real (L)">
             <i class="fa-solid fa-wand-magic-sparkles text-red-400"></i>
           </button>
-          <button data-tool="eraser" class="edit-only anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Borracha — Apagar traço individual (E)">
+          <button type="button" data-tool="eraser" class="edit-only anno-tool-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer text-slate-300 hover:bg-slate-800" title="Borracha (E)">
             <i class="fa-solid fa-eraser"></i>
           </button>
 
           <div class="edit-only h-5 w-px bg-slate-800 mx-0.5"></div>
-
-          <!-- Cores da Anotação -->
           <div id="anno-color-picker" class="edit-only flex items-center gap-1"></div>
-
           <div class="edit-only h-5 w-px bg-slate-800 mx-0.5"></div>
 
-          <!-- Espessura -->
           <div class="edit-only flex items-center gap-0.5 bg-slate-900 rounded-lg p-0.5 border border-slate-800">
-            <button data-width="3" class="anno-width-btn w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer" title="Fino">
+            <button type="button" data-width="3" class="anno-width-btn w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer" title="Fino">
               <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
             </button>
-            <button data-width="6" class="anno-width-btn w-6 h-6 rounded flex items-center justify-center bg-slate-700 text-white cursor-pointer" title="Médio">
+            <button type="button" data-width="6" class="anno-width-btn w-6 h-6 rounded flex items-center justify-center bg-slate-700 text-white cursor-pointer" title="Médio">
               <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
             </button>
-            <button data-width="12" class="anno-width-btn w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer" title="Grosso">
+            <button type="button" data-width="12" class="anno-width-btn w-6 h-6 rounded flex items-center justify-center text-slate-300 hover:bg-slate-800 cursor-pointer" title="Grosso">
               <span class="w-3.5 h-3.5 rounded-full bg-current"></span>
             </button>
           </div>
 
           <div class="edit-only h-5 w-px bg-slate-800 mx-0.5"></div>
 
-          <!-- Desfazer & Limpar Marcações -->
-          <button id="btn-anno-undo" class="edit-only w-8 h-8 rounded-xl flex items-center justify-center text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition cursor-pointer" title="Desfazer último traço">
+          <button id="btn-anno-undo" type="button" class="edit-only w-8 h-8 rounded-xl flex items-center justify-center text-xs text-slate-300 hover:bg-slate-800 hover:text-amber-400 transition cursor-pointer" title="Desfazer último traço">
             <i class="fa-solid fa-rotate-left"></i>
           </button>
-          <button id="btn-anno-clear" class="edit-only px-2.5 h-8 rounded-xl flex items-center gap-1.5 text-[11px] font-medium text-red-400 hover:bg-red-950/70 border border-transparent hover:border-red-500/30 transition cursor-pointer" title="Limpar todas as marcações do quadro">
+          <button id="btn-anno-clear" type="button" class="edit-only px-2.5 h-8 rounded-xl flex items-center gap-1.5 text-[11px] font-medium text-red-400 hover:bg-red-950/70 border border-transparent hover:border-red-500/30 transition cursor-pointer" title="Limpar todas as marcações">
             <i class="fa-solid fa-broom"></i>
             <span class="hidden md:inline">Limpar Marcações</span>
           </button>
@@ -619,7 +592,7 @@
 
         <!-- Legenda Recolhível -->
         <aside id="legend-panel" class="absolute bottom-4 left-4 z-30 bg-slate-950/90 border border-slate-800 rounded-xl shadow-2xl backdrop-blur-md w-60 overflow-hidden">
-          <button id="btn-toggle-legend" class="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-200 hover:bg-slate-900/70 transition">
+          <button id="btn-toggle-legend" type="button" class="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-slate-200 hover:bg-slate-900/70 transition cursor-pointer">
             <span class="flex items-center gap-2"><i class="fa-solid fa-circle-info text-sky-400"></i>Legenda & Atalhos</span>
             <i id="legend-chevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform rotate-180"></i>
           </button>
@@ -645,32 +618,104 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: GESTÃO DE AGENTES (ADMIN) ==================== -->
+  <!-- ==================== MODAL: GESTÃO DE AGENTES & PRÉ-CADASTRO ==================== -->
   <div id="agents-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
         <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
-          <i class="fa-solid fa-users-gear text-amber-400"></i> Gestão de Agentes e Permissões
+          <i class="fa-solid fa-users-gear text-amber-400"></i> Gestão de Agentes e Pré-Cadastros
         </h2>
-        <button id="btn-close-agents-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+        <button id="btn-close-agents-modal" type="button" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between bg-slate-950/50">
-        <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="search-agents-input" type="text" placeholder="Buscar por Nome, ID, Cargo ou E-mail..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
-        </div>
-        <div class="flex flex-wrap gap-1">
-          <button data-agent-status="todos" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Todos</button>
-          <button data-agent-status="pendente" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Pendentes</button>
-          <button data-agent-status="ativo" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Ativos</button>
-          <button data-agent-status="bloqueado" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Bloqueados</button>
-        </div>
+      <!-- Abas do Modal Agentes -->
+      <div class="px-5 pt-3 border-b border-slate-800 flex items-center gap-2 bg-slate-950/60">
+        <button id="agents-tab-active" type="button" class="agents-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-sky-500 text-sky-400 cursor-pointer">
+          Agentes Ativos / Cadastrados
+        </button>
+        <button id="agents-tab-pre" type="button" class="agents-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 cursor-pointer">
+          Novo Agente (Pré-Cadastro)
+        </button>
       </div>
 
-      <div id="agents-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <!-- Painel 1: Lista de Agentes Ativos -->
+      <div id="agents-panel-active" class="flex-1 flex flex-col min-h-0">
+        <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between bg-slate-950/40">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-agents-input" type="text" placeholder="Buscar por Nome, ID, Cargo ou E-mail..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" data-agent-status="todos" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Todos</button>
+            <button type="button" data-agent-status="ativo" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Ativos</button>
+            <button type="button" data-agent-status="bloqueado" class="agent-filter-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer">Bloqueados</button>
+          </div>
+        </div>
+        <div id="agents-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      </div>
+
+      <!-- Painel 2: Pré-Cadastro de Novos Agentes -->
+      <div id="agents-panel-pre" class="hidden flex-1 overflow-y-auto p-5 space-y-5">
+        <form id="pre-register-form" class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus"></i> Criar Pré-Cadastro Institucional
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">Domínio: @pcesp.gov.br</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Nome Completo *</label>
+              <input id="pre-name" type="text" required placeholder="Ex: Carlos Eduardo Silva" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Institucional (gerado automaticamente) *</label>
+              <input id="pre-email" type="email" required placeholder="carlos.silva@pcesp.gov.br" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-sky-300 focus:outline-none focus:border-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">ID Funcional *</label>
+              <input id="pre-func-id" type="text" required placeholder="Ex: MAT-4021" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Cargo *</label>
+              <input id="pre-cargo" type="text" required placeholder="Ex: Investigador" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Nível de Acesso</label>
+              <select id="pre-nivel" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+                <option value="investigador">Investigador</option>
+                <option value="admin">Administrador</option>
+                <option value="visualizador">Visualizador</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
+            <input id="pre-funcao-admin" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+            <div>
+              <p class="text-xs font-semibold text-amber-300">Função Administrativa</p>
+              <p class="text-[10px] text-slate-400">Permite criar pré-cadastros e editar perfis de outros agentes.</p>
+            </div>
+          </label>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition cursor-pointer">
+              <i class="fa-solid fa-plus mr-1.5"></i>Salvar Pré-Cadastro
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Pré-Cadastros Pendentes de Primeiro Acesso</h4>
+          <div id="pre-register-list" class="space-y-2"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -681,7 +726,7 @@
         <h3 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
           <i class="fa-solid fa-user-pen text-sky-400"></i> Personalizar Perfil do Agente
         </h3>
-        <button id="btn-close-edit-agent" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+        <button id="btn-close-edit-agent" type="button" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -690,6 +735,11 @@
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Nome Completo *</label>
           <input id="edit-agent-name" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">E-mail Institucional (@pcesp.gov.br)</label>
+          <input id="edit-agent-inst-email" type="email" placeholder="nome.sobrenome@pcesp.gov.br" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-sky-300 focus:outline-none focus:border-sky-500" />
+          <p class="text-[10px] text-slate-500 mt-0.5">Atualiza automaticamente o vínculo de login institucional.</p>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -706,7 +756,6 @@
             <label class="block text-xs font-medium text-slate-300 mb-1">Nível de Acesso</label>
             <select id="edit-agent-nivel" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
               <option value="admin">Administrador</option>
-              <option value="administrativo">Administrativo / Gestor</option>
               <option value="investigador">Investigador</option>
               <option value="visualizador">Visualizador</option>
             </select>
@@ -715,7 +764,6 @@
             <label class="block text-xs font-medium text-slate-300 mb-1">Status da Conta</label>
             <select id="edit-agent-status" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
               <option value="ativo">Ativo</option>
-              <option value="pendente">Pendente</option>
               <option value="bloqueado">Bloqueado</option>
             </select>
           </div>
@@ -724,12 +772,12 @@
           <input id="edit-agent-funcao-admin" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
           <div>
             <p class="text-xs font-semibold text-amber-300">Função Administrativa</p>
-            <p class="text-[10px] text-slate-400">Permite aprovar contas e editar Nome, ID, Cargo e nível de outros agentes.</p>
+            <p class="text-[10px] text-slate-400">Permite gerenciar pré-cadastros e editar outros agentes.</p>
           </div>
         </label>
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-800">
-          <button type="button" id="btn-cancel-edit-agent" class="px-4 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Salvar Alterações</button>
+          <button type="button" id="btn-cancel-edit-agent" class="px-4 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">Salvar Alterações</button>
         </div>
       </form>
     </div>
@@ -742,14 +790,13 @@
         <h2 id="inquiry-modal-title" class="text-sm font-semibold text-slate-100 flex items-center gap-2">
           <i class="fa-solid fa-folder-plus text-sky-400"></i> Novo Inquérito Policial
         </h2>
-        <button id="btn-close-inquiry-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+        <button id="btn-close-inquiry-modal" type="button" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <form id="inquiry-form" class="p-5 space-y-3.5 overflow-y-auto">
         <input type="hidden" id="inq-id" />
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Número do IPL *</label>
@@ -770,7 +817,6 @@
           <input id="inq-title" type="text" required placeholder="Ex: Operação Rota Oculta" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
         </div>
 
-        <!-- Nível de Sigilo (Aberto vs. Sigiloso) -->
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Nível de Sigilo</label>
           <div class="grid grid-cols-2 gap-2">
@@ -789,13 +835,11 @@
           </div>
         </div>
 
-        <!-- Responsável Principal -->
         <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
           <p class="text-[10px] uppercase font-mono text-slate-400">Responsável Principal</p>
           <p id="inq-owner-display" class="text-xs font-semibold text-sky-300 mt-0.5">---</p>
         </div>
 
-        <!-- Equipe / Outros Responsáveis -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-xs font-medium text-slate-300">Equipe / Outros Responsáveis</label>
@@ -811,8 +855,8 @@
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-800">
-          <button type="button" id="btn-cancel-inquiry" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition">
+          <button type="button" id="btn-cancel-inquiry" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition cursor-pointer">
             <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Inquérito
           </button>
         </div>
@@ -827,7 +871,7 @@
         <h2 id="card-modal-title" class="text-base font-semibold text-slate-100 flex items-center gap-2">
           <i class="fa-solid fa-id-badge text-sky-400"></i> Novo Card Investigativo
         </h2>
-        <button id="btn-close-card-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+        <button id="btn-close-card-modal" type="button" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -853,7 +897,7 @@
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-medium text-slate-300">Foto / Evidência Visual</label>
-            <button type="button" id="btn-remove-photo" class="hidden text-[11px] text-red-400 hover:text-red-300">
+            <button type="button" id="btn-remove-photo" class="hidden text-[11px] text-red-400 hover:text-red-300 cursor-pointer">
               <i class="fa-solid fa-trash-can mr-1"></i>Remover foto
             </button>
           </div>
@@ -875,8 +919,8 @@
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-800">
-          <button type="button" id="btn-cancel-card" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition">
+          <button type="button" id="btn-cancel-card" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow transition cursor-pointer">
             <i class="fa-solid fa-floppy-disk mr-1.5"></i>Salvar Card
           </button>
         </div>
@@ -891,7 +935,7 @@
         <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
           <i class="fa-solid fa-link text-red-400"></i> Configurar Vínculo
         </h2>
-        <button id="btn-close-conn-modal" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800">
+        <button id="btn-close-conn-modal" type="button" class="text-slate-400 hover:text-slate-200 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-800 cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -909,24 +953,24 @@
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1.5">Estilo do Fio</label>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-style="solid" class="conn-style-btn px-2 py-2 rounded-lg border text-[11px] font-medium">Sólida</button>
-              <button type="button" data-style="dashed" class="conn-style-btn px-2 py-2 rounded-lg border text-[11px] font-medium">Tracejada</button>
+              <button type="button" data-style="solid" class="conn-style-btn px-2 py-2 rounded-lg border text-[11px] font-medium cursor-pointer">Sólida</button>
+              <button type="button" data-style="dashed" class="conn-style-btn px-2 py-2 rounded-lg border text-[11px] font-medium cursor-pointer">Tracejada</button>
             </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1.5">Direção</label>
-            <button type="button" id="btn-toggle-arrow" class="w-full px-3 py-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-2">
+            <button type="button" id="btn-toggle-arrow" class="w-full px-3 py-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-arrow-right-long"></i><span id="arrow-btn-label">Com Seta</span>
             </button>
           </div>
         </div>
         <div class="pt-2 flex items-center justify-between border-t border-slate-800">
-          <button type="button" id="btn-delete-conn" class="px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:bg-red-950/60">
+          <button type="button" id="btn-delete-conn" class="px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:bg-red-950/60 cursor-pointer">
             <i class="fa-solid fa-trash-can mr-1"></i>Excluir
           </button>
           <div class="flex items-center gap-2">
-            <button type="button" id="btn-cancel-conn" class="px-3.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Salvar Vínculo</button>
+            <button type="button" id="btn-cancel-conn" class="px-3.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">Salvar Vínculo</button>
           </div>
         </div>
       </form>
@@ -946,8 +990,8 @@
         </div>
       </div>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="btn-confirm-cancel" class="px-3.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800">Cancelar</button>
-        <button id="btn-confirm-ok" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white">Confirmar</button>
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800 cursor-pointer">Cancelar</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white cursor-pointer">Confirmar</button>
       </div>
     </div>
   </div>
@@ -957,11 +1001,11 @@
 
   <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
   <script>
-    (() => {
+    document.addEventListener('DOMContentLoaded', () => {
       'use strict';
 
       // =========================================================================
-      // 1. CONFIGURAÇÃO DO FIREBASE (COLE SUAS CHAVES DO CONSOLE FIREBASE AQUI)
+      // 1. CONFIGURAÇÃO DO FIREBASE (PROJETO: painel-pcesp)
       // =========================================================================
       const firebaseConfig = {
         apiKey: "AIzaSyAnfi3CSLjo-BRVmrOrIlTkaoksoY5lzjg",
@@ -973,10 +1017,68 @@
       };
 
       const MASTER_ADMIN_EMAIL = 'leovitorjipa@gmail.com';
-      const IS_DEMO_MODE = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE_SUA');
-// ... existing code ... -->
-      // Listeners Firestore (para limpar ao fazer logout)
+      const INST_DOMAIN = 'pcesp.gov.br';
+
+      let fbAuth = null;
+      let fbDb = null;
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+      } catch (err) {
+        console.error('Erro ao inicializar Firebase:', err);
+      }
+
+      // =========================================================================
+      // 2. CONSTANTES DE DOMÍNIO (CATEGORIAS, CORES, STATUS)
+      // =========================================================================
+      const CATEGORIES = [
+        { id: 'suspeito',     label: 'Suspeito',          icon: 'fa-user-secret',    color: '#ef4444', badgeBg: 'bg-red-500/15 text-red-400 border-red-500/40' },
+        { id: 'vitima',       label: 'Vítima/Testemunha', icon: 'fa-user-shield',    color: '#38bdf8', badgeBg: 'bg-sky-500/15 text-sky-400 border-sky-500/40' },
+        { id: 'local',        label: 'Local',             icon: 'fa-location-dot',   color: '#10b981', badgeBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40' },
+        { id: 'veiculo',      label: 'Veículo',           icon: 'fa-car',            color: '#f97316', badgeBg: 'bg-orange-500/15 text-orange-400 border-orange-500/40' },
+        { id: 'prova',        label: 'Prova/Documento',   icon: 'fa-file-lines',     color: '#facc15', badgeBg: 'bg-yellow-500/15 text-yellow-300 border-yellow-500/40' },
+        { id: 'organizacao',  label: 'Organização',       icon: 'fa-sitemap',        color: '#a855f7', badgeBg: 'bg-purple-500/15 text-purple-400 border-purple-500/40' },
+        { id: 'anotacao',     label: 'Anotação',          icon: 'fa-note-sticky',    color: '#94a3b8', badgeBg: 'bg-slate-500/15 text-slate-300 border-slate-500/40' },
+      ];
+
+      const LINK_COLORS = [
+        { hex: '#ef4444', name: 'Cumplicidade / Crime' },
+        { hex: '#38bdf8', name: 'Comunicação / Contato' },
+        { hex: '#facc15', name: 'Financeiro / Prova' },
+        { hex: '#10b981', name: 'Localização / Rota' },
+        { hex: '#a855f7', name: 'Hierarquia / Facção' },
+        { hex: '#f97316', name: 'Veículo / Logística' },
+      ];
+
+      const INQ_STATUS = {
+        em_andamento: { label: 'Em Andamento', cls: 'bg-sky-500/15 text-sky-400 border-sky-500/30' },
+        concluido:    { label: 'Concluído',    cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+        arquivado:    { label: 'Arquivado',    cls: 'bg-slate-500/15 text-slate-400 border-slate-500/30' },
+      };
+
+      const LEVEL_BADGES = {
+        admin:        { label: 'Admin',        cls: 'bg-amber-500/15 text-amber-400 border-amber-500/40' },
+        investigador: { label: 'Investigador', cls: 'bg-sky-500/15 text-sky-400 border-sky-500/40' },
+        visualizador: { label: 'Visualizador', cls: 'bg-slate-500/15 text-slate-300 border-slate-500/40' },
+      };
+
+      // =========================================================================
+      // 3. ESTADO GLOBAL
+      // =========================================================================
+      let currentUser = null;
+      let allUsers = [];
+      let allPreCadastros = [];
+      let allInquiries = [];
+      let activeInquiryId = null;
+      let bgMode = 'tactical';
+
+      // Listeners Firestore
       let unsubUsers = null;
+      let unsubPre = null;
       let unsubInquiries = null;
       let unsubPresence = null;
       let unsubLasers = null;
@@ -984,14 +1086,14 @@
       let currentPresenceInqId = null;
       let onlineAgentsInInq = [];
 
-      // Ferramentas de Anotação & Laser em Tempo Real
-      let activeTool = 'select'; // 'select' | 'pen' | 'highlighter' | 'laser' | 'eraser'
+      // Ferramentas de Anotação & Laser
+      let activeTool = 'select';
       let annoColor = '#ef4444';
       let annoWidth = 6;
       let isDrawing = false;
       let currentStroke = null;
       let isErasingDrag = false;
-      let laserTrails = {}; // { uid: { name, color, points: [{x, y, t}] } }
+      let laserTrails = {};
       let lastLaserSync = 0;
 
       // Filtros
@@ -1001,7 +1103,7 @@
       let agentStatusFilter = 'todos';
       let agentSearchQuery = '';
 
-      // Interação Canvas
+      // Canvas
       const MIN_ZOOM = 0.25;
       const MAX_ZOOM = 2.5;
       let isPanning = false;
@@ -1024,13 +1126,24 @@
       let selectedInqVisibility = 'aberto';
       let selectedInqTeam = [];
       let confirmCallback = null;
+      let preEmailManuallyEdited = false;
 
       // =========================================================================
       // 4. REFERÊNCIAS DO DOM
       // =========================================================================
       const authScreen = document.getElementById('auth-screen');
-      const pendingScreen = document.getElementById('pending-screen');
+      const blockedScreen = document.getElementById('blocked-screen');
       const appShell = document.getElementById('app-shell');
+      const authFeedback = document.getElementById('auth-feedback');
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabFirstAccess = document.getElementById('tab-first-access');
+      const loginForm = document.getElementById('login-form');
+      const firstAccessForm = document.getElementById('first-access-form');
+
+      const resetModal = document.getElementById('reset-modal');
+      const resetForm = document.getElementById('reset-form');
+      const resetFeedback = document.getElementById('reset-feedback');
 
       const sidebar = document.getElementById('sidebar');
       const inquiryListEl = document.getElementById('inquiry-list');
@@ -1042,17 +1155,449 @@
       const annotationsLayer = document.getElementById('annotations-layer');
       const laserLayer = document.getElementById('laser-layer');
       const emptyState = document.getElementById('empty-state');
-// ... existing code ... -->
-      function startFirestoreListeners(uid) {
+
+      const agentsModal = document.getElementById('agents-modal');
+      const editAgentModal = document.getElementById('edit-agent-modal');
+      const inquiryModal = document.getElementById('inquiry-modal');
+      const cardModal = document.getElementById('card-modal');
+      const connModal = document.getElementById('conn-modal');
+      const confirmModal = document.getElementById('confirm-modal');
+
+      const searchCardInput = document.getElementById('search-card-input');
+      const connectBanner = document.getElementById('connect-banner');
+      const connectBannerText = document.getElementById('connect-banner-text');
+      const btnConnectMode = document.getElementById('btn-connect-mode');
+
+      // =========================================================================
+      // 5. UTILITÁRIOS
+      // =========================================================================
+      function generateId(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeEmail(email) {
+        return String(email || '').trim().toLowerCase();
+      }
+
+      function generateInstEmailFromName(fullName) {
+        const clean = String(fullName || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z\s]/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+        if (clean.length === 0) return '';
+        if (clean.length === 1) return `${clean[0]}@${INST_DOMAIN}`;
+        return `${clean[0]}.${clean[clean.length - 1]}@${INST_DOMAIN}`;
+      }
+
+      function maskEmail(email) {
+        const parts = String(email || '').split('@');
+        if (parts.length !== 2) return email;
+        const user = parts[0];
+        const visible = user.length <= 2 ? user[0] : user.slice(0, 2);
+        return `${visible}***@${parts[1]}`;
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copiado: ${text}`, 'success');
+        } catch (_) {
+          showToast('Não foi possível copiar automaticamente.', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function showFeedback(el, msg, type = 'error') {
+        el.classList.remove('hidden', 'bg-red-500/15', 'border-red-500/40', 'text-red-200', 'bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-200', 'bg-sky-500/15', 'border-sky-500/40', 'text-sky-200');
+        if (type === 'success') {
+          el.classList.add('bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-200');
+        } else if (type === 'info') {
+          el.classList.add('bg-sky-500/15', 'border-sky-500/40', 'text-sky-200');
+        } else {
+          el.classList.add('bg-red-500/15', 'border-red-500/40', 'text-red-200');
+        }
+        el.innerHTML = msg;
+      }
+
+      function clearFeedback(el) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+          error:   'bg-red-950/95 border-red-500/50 text-red-200',
+          info:    'bg-slate-900/95 border-sky-500/50 text-sky-100',
+        };
+        const icons = {
+          success: 'fa-circle-check text-emerald-400',
+          error:   'fa-circle-exclamation text-red-400',
+          info:    'fa-circle-info text-sky-400',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-2xl text-xs backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(16px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      function translateFirebaseError(err) {
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          return 'E-mail ou senha incorretos. Verifique seus dados ou use "Esqueci minha senha".';
+        }
+        if (code === 'auth/email-already-in-use') {
+          return 'Este Gmail já está cadastrado no sistema. Tente entrar pela aba "Entrar" ou recupere a senha.';
+        }
+        if (code === 'auth/weak-password') {
+          return 'A senha deve ter no mínimo 6 caracteres.';
+        }
+        if (code === 'auth/invalid-email') {
+          return 'Formato de e-mail inválido.';
+        }
+        if (code === 'auth/unauthorized-domain') {
+          return 'Domínio não autorizado no Firebase. Adicione seu domínio do GitHub em Authentication > Settings > Domínios autorizados.';
+        }
+        if (code === 'permission-denied') {
+          return 'Permissão negada no Firestore. Verifique as regras de segurança do banco de dados.';
+        }
+        return (err && err.message) ? err.message : 'Ocorreu um erro inesperado.';
+      }
+
+      function isAdminUser(u = currentUser) {
+        return Boolean(u && (u.nivel === 'admin' || u.funcaoAdmin === true || u.isMaster === true));
+      }
+
+      function isReadOnlyUser(u = currentUser) {
+        return Boolean(u && u.nivel === 'visualizador');
+      }
+
+      function isMasterProfile(u) {
+        if (!u) return false;
+        return Boolean(
+          u.isMaster ||
+          normalizeEmail(u.emailRecuperacao) === MASTER_ADMIN_EMAIL ||
+          normalizeEmail(u.email) === MASTER_ADMIN_EMAIL
+        );
+      }
+
+      function getAgentByUid(uid) {
+        return allUsers.find((u) => u.uid === uid) || null;
+      }
+
+      function showScreen(name) {
+        authScreen.classList.toggle('hidden', name !== 'auth');
+        blockedScreen.classList.toggle('hidden', name !== 'blocked');
+        appShell.classList.toggle('hidden', name !== 'app');
+      }
+
+      // =========================================================================
+      // 6. TELA DE LOGIN, PRIMEIRO ACESSO E RECUPERAÇÃO VIA GMAIL
+      // =========================================================================
+      function switchAuthTab(mode) {
+        clearFeedback(authFeedback);
+        const isLogin = mode === 'login';
+        loginForm.classList.toggle('hidden', !isLogin);
+        firstAccessForm.classList.toggle('hidden', isLogin);
+
+        tabLogin.classList.toggle('bg-sky-600', isLogin);
+        tabLogin.classList.toggle('text-white', isLogin);
+        tabLogin.classList.toggle('text-slate-400', !isLogin);
+
+        tabFirstAccess.classList.toggle('bg-sky-600', !isLogin);
+        tabFirstAccess.classList.toggle('text-white', !isLogin);
+        tabFirstAccess.classList.toggle('text-slate-400', isLogin);
+      }
+
+      tabLogin.addEventListener('click', () => switchAuthTab('login'));
+      tabFirstAccess.addEventListener('click', () => switchAuthTab('first-access'));
+
+      // Submissão: ENTRAR
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearFeedback(authFeedback);
+        const rawEmail = normalizeEmail(document.getElementById('login-email').value);
+        const password = document.getElementById('login-password').value;
+        const btn = document.getElementById('btn-login-submit');
+
+        if (!rawEmail || !password) {
+          showFeedback(authFeedback, 'Preencha o e-mail e a senha.', 'error');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Autenticando...</span>';
+
+        try {
+          let emailForAuth = rawEmail;
+
+          // Verifica vínculo institucional em login_lookup
+          const lookupDoc = await fbDb.collection('login_lookup').doc(rawEmail).get();
+          if (lookupDoc.exists && lookupDoc.data().authEmail) {
+            emailForAuth = normalizeEmail(lookupDoc.data().authEmail);
+          }
+
+          await fbAuth.signInWithEmailAndPassword(emailForAuth, password);
+        } catch (err) {
+          console.error('Erro no login:', err);
+          showFeedback(authFeedback, translateFirebaseError(err), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Acessar Painel</span>';
+        }
+      });
+
+      // Submissão: PRIMEIRO ACESSO
+      firstAccessForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearFeedback(authFeedback);
+
+        const instEmail = normalizeEmail(document.getElementById('fa-inst-email').value);
+        const recoveryEmail = normalizeEmail(document.getElementById('fa-recovery-email').value);
+        const password = document.getElementById('fa-password').value;
+        const passwordConfirm = document.getElementById('fa-password-confirm').value;
+        const btn = document.getElementById('btn-fa-submit');
+
+        if (password.length < 6) {
+          showFeedback(authFeedback, 'A senha deve ter no mínimo 6 caracteres.', 'error');
+          return;
+        }
+        if (password !== passwordConfirm) {
+          showFeedback(authFeedback, 'As senhas não coincidem.', 'error');
+          return;
+        }
+        if (!recoveryEmail.includes('@') || recoveryEmail.endsWith(`@${INST_DOMAIN}`)) {
+          showFeedback(authFeedback, `O E-mail Pessoal / Recuperação deve ser um e-mail real (ex: Gmail) e diferente de @${INST_DOMAIN}.`, 'error');
+          return;
+        }
+
+        const isMasterFlow = (recoveryEmail === MASTER_ADMIN_EMAIL || instEmail === MASTER_ADMIN_EMAIL);
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Ativando conta...</span>';
+
+        try {
+          let profileData = null;
+
+          if (isMasterFlow) {
+            const masterInst = instEmail.endsWith(`@${INST_DOMAIN}`) ? instEmail : '';
+            profileData = {
+              nome: 'Administrador Master',
+              idFuncional: 'ADM-001',
+              cargo: 'Administrador Geral',
+              nivel: 'admin',
+              funcaoAdmin: true,
+              isMaster: true,
+              status: 'ativo',
+              emailInstitucional: masterInst,
+              emailRecuperacao: MASTER_ADMIN_EMAIL,
+            };
+          } else {
+            // Valida pré-cadastro institucional
+            const preRef = fbDb.collection('pre_cadastros').doc(instEmail);
+            const preDoc = await preRef.get();
+            if (!preDoc.exists) {
+              throw new Error(`E-mail institucional "${instEmail}" não encontrado nos pré-cadastros. Solicite ao administrador.`);
+            }
+            const pre = preDoc.data();
+            if (pre.usado) {
+              throw new Error('Este pré-cadastro já foi ativado. Acesse pela aba "Entrar" ou use "Esqueci minha senha".');
+            }
+            profileData = {
+              nome: pre.nome || 'Agente',
+              idFuncional: pre.idFuncional || '---',
+              cargo: pre.cargo || 'Investigador',
+              nivel: pre.nivel || 'investigador',
+              funcaoAdmin: Boolean(pre.funcaoAdmin),
+              isMaster: false,
+              status: 'ativo',
+              emailInstitucional: instEmail,
+              emailRecuperacao: recoveryEmail,
+            };
+          }
+
+          // Cria a conta no Firebase Auth usando o Gmail de recuperação
+          const authEmailToCreate = isMasterFlow ? MASTER_ADMIN_EMAIL : recoveryEmail;
+          const cred = await fbAuth.createUserWithEmailAndPassword(authEmailToCreate, password);
+          const uid = cred.user.uid;
+
+          // Grava perfil em usuarios/{uid}
+          await fbDb.collection('usuarios').doc(uid).set({
+            uid,
+            ...profileData,
+            criadoEm: Date.now(),
+          });
+
+          // Cria vínculo em login_lookup/{emailInstitucional}
+          if (profileData.emailInstitucional) {
+            await fbDb.collection('login_lookup').doc(profileData.emailInstitucional).set({
+              authEmail: authEmailToCreate,
+              uid,
+              emailInstitucional: profileData.emailInstitucional,
+              atualizadoEm: Date.now(),
+            });
+          }
+
+          // Marca pré-cadastro como usado
+          if (!isMasterFlow) {
+            await fbDb.collection('pre_cadastros').doc(instEmail).update({
+              usado: true,
+              usadoPorUid: uid,
+              usadoEm: Date.now(),
+            });
+          }
+
+          showToast('Conta ativada com sucesso!', 'success');
+        } catch (err) {
+          console.error('Erro no Primeiro Acesso:', err);
+          showFeedback(authFeedback, translateFirebaseError(err), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-user-check"></i><span>Ativar Minha Conta</span>';
+        }
+      });
+
+      // Modal Recuperação de Senha
+      function openResetModal() {
+        clearFeedback(resetFeedback);
+        document.getElementById('reset-email-input').value = document.getElementById('login-email').value.trim();
+        resetModal.classList.remove('hidden');
+      }
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+      }
+
+      document.getElementById('btn-open-reset-modal').addEventListener('click', openResetModal);
+      document.getElementById('btn-close-reset-modal').addEventListener('click', closeResetModal);
+      document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+
+      resetForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearFeedback(resetFeedback);
+        const inputEmail = normalizeEmail(document.getElementById('reset-email-input').value);
+        const btn = document.getElementById('btn-reset-submit');
+
+        if (!inputEmail) return;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Enviando...';
+
+        try {
+          let targetGmail = inputEmail;
+
+          if (inputEmail.endsWith(`@${INST_DOMAIN}`)) {
+            const lookup = await fbDb.collection('login_lookup').doc(inputEmail).get();
+            if (!lookup.exists || !lookup.data().authEmail) {
+              throw new Error(`Nenhum Gmail de recuperação vinculado ao e-mail institucional "${inputEmail}".`);
+            }
+            targetGmail = normalizeEmail(lookup.data().authEmail);
+          }
+
+          await fbAuth.sendPasswordResetEmail(targetGmail);
+          showFeedback(
+            resetFeedback,
+            `<strong>Link enviado!</strong> Verifique a caixa de entrada e a pasta de spam de <span class="font-mono text-emerald-300">${escapeHtml(maskEmail(targetGmail))}</span>.`,
+            'success'
+          );
+        } catch (err) {
+          console.error('Erro na recuperação de senha:', err);
+          showFeedback(resetFeedback, translateFirebaseError(err), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i>Enviar Link';
+        }
+      });
+
+      // =========================================================================
+      // 7. SESSÃO FIREBASE & LISTENERS EM TEMPO REAL
+      // =========================================================================
+      async function doLogout() {
+        toggleConnectMode(false);
+        setActiveTool('select');
+        await stopInquiryRealtimeChannels();
+        currentUser = null;
+        activeInquiryId = null;
+        if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+        if (unsubPre) { unsubPre(); unsubPre = null; }
+        if (unsubInquiries) { unsubInquiries(); unsubInquiries = null; }
+        if (fbAuth) await fbAuth.signOut();
+        showScreen('auth');
+      }
+
+      document.getElementById('btn-logout').addEventListener('click', doLogout);
+      document.getElementById('btn-blocked-logout').addEventListener('click', doLogout);
+
+      function enterAppWithProfile(profile) {
+        currentUser = profile;
+
+        if (profile.status !== 'ativo') {
+          document.getElementById('blocked-user-card').innerHTML = `
+            <p><span class="text-slate-500">Agente:</span> <strong class="text-slate-200">${escapeHtml(profile.nome)}</strong></p>
+            <p><span class="text-slate-500">ID:</span> <span class="font-mono text-sky-400">${escapeHtml(profile.idFuncional)}</span></p>
+            <p><span class="text-slate-500">Institucional:</span> <span class="font-mono text-slate-300">${escapeHtml(profile.emailInstitucional || '---')}</span></p>
+          `;
+          showScreen('blocked');
+          return;
+        }
+
+        // Atualiza cabeçalho com dados do agente
+        document.getElementById('user-display-name').textContent = profile.nome || 'Agente';
+        document.getElementById('user-display-id').textContent = `[${profile.idFuncional || '---'}]`;
+        document.getElementById('user-display-cargo').textContent = profile.cargo || '';
+        const lvBadge = LEVEL_BADGES[profile.nivel] || LEVEL_BADGES.investigador;
+        const lvEl = document.getElementById('user-display-level');
+        lvEl.textContent = lvBadge.label;
+        lvEl.className = `text-[9px] font-bold uppercase px-1.5 rounded border ${lvBadge.cls}`;
+
+        // Botão Gestão de Agentes (Admin / Função Administrativa)
+        document.getElementById('btn-open-agents').classList.toggle('hidden', !isAdminUser(profile));
+
+        // Controle Somente Leitura (Visualizador)
+        const ro = isReadOnlyUser(profile);
+        document.getElementById('readonly-banner').classList.toggle('hidden', !ro);
+        document.querySelectorAll('.edit-only').forEach((el) => el.classList.toggle('hidden', ro));
+
+        showScreen('app');
+        renderAll();
+      }
+
+      function startFirestoreListeners(fbUser) {
         if (unsubUsers) unsubUsers();
+        if (unsubPre) unsubPre();
         if (unsubInquiries) unsubInquiries();
 
-        unsubUsers = fbDb.collection('users').onSnapshot(async (snap) => {
+        const uid = fbUser.uid;
+        const authEmail = normalizeEmail(fbUser.email);
+
+        unsubUsers = fbDb.collection('usuarios').onSnapshot(async (snap) => {
           allUsers = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
           let me = allUsers.find((u) => u.uid === uid);
 
-          // Garante que o e-mail Administrador Master fixo esteja sempre ativo e protegido
-          const authEmail = (fbAuth.currentUser && fbAuth.currentUser.email) ? fbAuth.currentUser.email.toLowerCase() : '';
+          // Garante proteção e ativação automática do Administrador Master
           if (authEmail === MASTER_ADMIN_EMAIL) {
             if (!me || me.nivel !== 'admin' || me.status !== 'ativo' || !me.funcaoAdmin || !me.isMaster) {
               const masterProfile = {
@@ -1060,25 +1605,31 @@
                 nome: (me && me.nome) || 'Administrador Master',
                 idFuncional: (me && me.idFuncional) || 'ADM-001',
                 cargo: (me && me.cargo) || 'Administrador Geral',
-                email: authEmail,
+                emailInstitucional: (me && me.emailInstitucional) || '',
+                emailRecuperacao: MASTER_ADMIN_EMAIL,
                 nivel: 'admin',
                 funcaoAdmin: true,
                 isMaster: true,
                 status: 'ativo',
               };
-              await fbDb.collection('users').doc(uid).set(masterProfile, { merge: true });
+              await fbDb.collection('usuarios').doc(uid).set(masterProfile, { merge: true });
               me = masterProfile;
             }
           }
 
           if (me) {
             enterAppWithProfile(me);
-            renderAgentsModalIfOpen();
+            if (!agentsModal.classList.contains('hidden')) renderAgentsList();
           }
         }, (err) => {
-          console.error('Erro Firestore users:', err);
-          showToast('Erro de permissão no Firestore (users). Verifique as regras.', 'error');
+          console.error('Erro Firestore usuarios:', err);
+          showToast('Erro de permissão ao ler usuários.', 'error');
         });
+
+        unsubPre = fbDb.collection('pre_cadastros').onSnapshot((snap) => {
+          allPreCadastros = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (!agentsModal.classList.contains('hidden')) renderPreCadastrosList();
+        }, () => {});
 
         unsubInquiries = fbDb.collection('inquiries').onSnapshot((snap) => {
           allInquiries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1091,93 +1642,417 @@
           }
         }, (err) => {
           console.error('Erro Firestore inquiries:', err);
-          showToast('Erro de permissão no Firestore (inquiries).', 'error');
+          showToast('Erro de permissão ao ler inquéritos.', 'error');
         });
       }
-// ... existing code ... -->
-        try {
-          const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
-          const isMasterEmail = email === MASTER_ADMIN_EMAIL;
-          const existingSnap = await fbDb.collection('users').limit(1).get();
-          const isAutoAdmin = isMasterEmail || existingSnap.empty;
 
-          const profile = {
-            uid: cred.user.uid,
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged((user) => {
+          if (user) {
+            startFirestoreListeners(user);
+          } else {
+            showScreen('auth');
+          }
+        });
+      }
+
+      // =========================================================================
+      // 8. GESTÃO DE AGENTES & PRÉ-CADASTROS
+      // =========================================================================
+      const agentsTabActive = document.getElementById('agents-tab-active');
+      const agentsTabPre = document.getElementById('agents-tab-pre');
+      const agentsPanelActive = document.getElementById('agents-panel-active');
+      const agentsPanelPre = document.getElementById('agents-panel-pre');
+
+      function switchAgentsTab(tab) {
+        const isActive = tab === 'active';
+        agentsPanelActive.classList.toggle('hidden', !isActive);
+        agentsPanelPre.classList.toggle('hidden', isActive);
+
+        agentsTabActive.classList.toggle('border-sky-500', isActive);
+        agentsTabActive.classList.toggle('text-sky-400', isActive);
+        agentsTabActive.classList.toggle('border-transparent', !isActive);
+        agentsTabActive.classList.toggle('text-slate-400', !isActive);
+
+        agentsTabPre.classList.toggle('border-sky-500', !isActive);
+        agentsTabPre.classList.toggle('text-sky-400', !isActive);
+        agentsTabPre.classList.toggle('border-transparent', isActive);
+        agentsTabPre.classList.toggle('text-slate-400', isActive);
+
+        if (isActive) renderAgentsList();
+        else renderPreCadastrosList();
+      }
+
+      agentsTabActive.addEventListener('click', () => switchAgentsTab('active'));
+      agentsTabPre.addEventListener('click', () => switchAgentsTab('pre'));
+
+      document.getElementById('btn-open-agents').addEventListener('click', () => {
+        if (!isAdminUser()) return;
+        agentsModal.classList.remove('hidden');
+        switchAgentsTab('active');
+      });
+      document.getElementById('btn-close-agents-modal').addEventListener('click', () => agentsModal.classList.add('hidden'));
+
+      // Geração automática de e-mail institucional ao digitar Nome Completo no pré-cadastro
+      const preNameInput = document.getElementById('pre-name');
+      const preEmailInput = document.getElementById('pre-email');
+
+      preNameInput.addEventListener('input', () => {
+        if (!preEmailManuallyEdited) {
+          preEmailInput.value = generateInstEmailFromName(preNameInput.value);
+        }
+      });
+      preEmailInput.addEventListener('input', () => {
+        preEmailManuallyEdited = preEmailInput.value.trim().length > 0;
+      });
+
+      // Salvar Pré-Cadastro
+      document.getElementById('pre-register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nome = preNameInput.value.trim();
+        const emailInstitucional = normalizeEmail(preEmailInput.value);
+        const idFuncional = document.getElementById('pre-func-id').value.trim();
+        const cargo = document.getElementById('pre-cargo').value.trim();
+        const nivel = document.getElementById('pre-nivel').value;
+        const funcaoAdmin = document.getElementById('pre-funcao-admin').checked;
+
+        if (!emailInstitucional.endsWith(`@${INST_DOMAIN}`)) {
+          showToast(`O e-mail institucional deve terminar com @${INST_DOMAIN}`, 'error');
+          return;
+        }
+
+        try {
+          await fbDb.collection('pre_cadastros').doc(emailInstitucional).set({
             nome,
+            emailInstitucional,
             idFuncional,
             cargo,
-            email,
-            nivel: isAutoAdmin ? 'admin' : 'investigador',
-            funcaoAdmin: isAutoAdmin,
-            isMaster: isAutoAdmin,
-            status: isAutoAdmin ? 'ativo' : 'pendente',
-          };
-          await fbDb.collection('users').doc(cred.user.uid).set(profile);
-          showToast(isAutoAdmin ? 'Conta Administrador Master criada!' : 'Cadastro enviado para aprovação.', 'success');
+            nivel,
+            funcaoAdmin,
+            usado: false,
+            criadoPor: currentUser.uid,
+            criadoEm: Date.now(),
+          });
+          e.target.reset();
+          preEmailManuallyEdited = false;
+          showToast('Pré-cadastro salvo! Copie o e-mail e envie ao agente.', 'success');
         } catch (err) {
-          showToast(err.message || 'Erro ao criar conta.', 'error');
+          showToast(translateFirebaseError(err), 'error');
         }
       });
 
-      // Logout
-      async function doLogout() {
-        toggleConnectMode(false);
-        setActiveTool('select');
-        await stopInquiryRealtimeChannels();
-        currentUser = null;
-        activeInquiryId = null;
-        if (unsubUsers) { unsubUsers(); unsubUsers = null; }
-        if (unsubInquiries) { unsubInquiries(); unsubInquiries = null; }
-        if (!IS_DEMO_MODE && fbAuth) {
-          await fbAuth.signOut();
+      function renderPreCadastrosList() {
+        const list = document.getElementById('pre-register-list');
+        const pending = allPreCadastros.filter((p) => !p.usado);
+        list.innerHTML = '';
+
+        if (pending.length === 0) {
+          list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Nenhum pré-cadastro pendente.</p>';
+          return;
         }
-        showScreen('auth');
+
+        pending.forEach((p) => {
+          const card = document.createElement('div');
+          card.className = 'bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold text-slate-100">${escapeHtml(p.nome)}</span>
+                <span class="font-mono text-[10px] text-sky-400">[${escapeHtml(p.idFuncional)}]</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(p.cargo)}</span>
+              </div>
+              <p class="font-mono text-xs text-emerald-400 mt-0.5 truncate">${escapeHtml(p.emailInstitucional)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="btn-copy-pre px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-[11px] font-medium cursor-pointer">
+                <i class="fa-regular fa-copy mr-1"></i>Copiar E-mail
+              </button>
+              <button type="button" class="btn-del-pre w-7 h-7 rounded-lg bg-slate-900 hover:bg-red-950/70 border border-slate-800 text-slate-400 hover:text-red-400 flex items-center justify-center cursor-pointer" title="Excluir Pré-Cadastro">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          `;
+          card.querySelector('.btn-copy-pre').addEventListener('click', () => copyToClipboard(p.emailInstitucional));
+          card.querySelector('.btn-del-pre').addEventListener('click', () => {
+            openConfirmModal('Excluir Pré-Cadastro', `Remover o pré-cadastro de ${p.nome}?`, async () => {
+              await fbDb.collection('pre_cadastros').doc(p.id).delete();
+              showToast('Pré-cadastro removido.', 'info');
+            });
+          });
+          list.appendChild(card);
+        });
       }
-// ... existing code ... -->
-          const canEditThis = !((u.isMaster || (u.email && u.email.toLowerCase() === MASTER_ADMIN_EMAIL)) && currentUser.uid !== u.uid);
-// ... existing code ... -->
+
+      // Filtros da lista de agentes ativos
+      document.getElementById('search-agents-input').addEventListener('input', (e) => {
+        agentSearchQuery = e.target.value.trim().toLowerCase();
+        renderAgentsList();
+      });
+
+      document.querySelectorAll('.agent-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          agentStatusFilter = btn.dataset.agentStatus;
+          renderAgentsList();
+        });
+      });
+
+      function renderAgentsList() {
+        document.querySelectorAll('.agent-filter-btn').forEach((b) => {
+          const active = b.dataset.agentStatus === agentStatusFilter;
+          b.classList.toggle('bg-sky-600', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-slate-900', !active);
+          b.classList.toggle('text-slate-400', !active);
+        });
+
+        const container = document.getElementById('agents-list');
+        container.innerHTML = '';
+
+        const filtered = allUsers.filter((u) => {
+          if (agentStatusFilter !== 'todos' && u.status !== agentStatusFilter) return false;
+          if (agentSearchQuery) {
+            const hay = `${u.nome} ${u.idFuncional} ${u.cargo} ${u.emailInstitucional} ${u.emailRecuperacao}`.toLowerCase();
+            if (!hay.includes(agentSearchQuery)) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum agente encontrado.</p>';
+          return;
+        }
+
+        filtered.forEach((u) => {
+          const isMaster = isMasterProfile(u);
+          const lv = LEVEL_BADGES[u.nivel] || LEVEL_BADGES.investigador;
+          const statusCls = u.status === 'ativo' ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : 'text-red-400 bg-red-500/10 border-red-500/30';
+          const canEditThis = !(isMaster && currentUser.uid !== u.uid);
+
+          const card = document.createElement('div');
+          card.className = 'bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          card.innerHTML = `
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold text-slate-100">${escapeHtml(u.nome)}</span>
+                <span class="font-mono text-[10px] text-sky-400">[${escapeHtml(u.idFuncional || '---')}]</span>
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${lv.cls}">${lv.label}</span>
+                ${isMaster ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40"><i class="fa-solid fa-crown mr-1"></i>Master</span>' : ''}
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${statusCls}">${u.status || 'ativo'}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span><i class="fa-solid fa-briefcase mr-1 text-slate-500"></i>${escapeHtml(u.cargo || '---')}</span>
+                <span class="font-mono text-sky-300"><i class="fa-solid fa-building-shield mr-1 text-slate-500"></i>${escapeHtml(u.emailInstitucional || 'Sem e-mail institucional')}</span>
+                <span class="text-slate-500"><i class="fa-solid fa-envelope mr-1"></i>${escapeHtml(maskEmail(u.emailRecuperacao || u.email || ''))}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${u.emailInstitucional ? `<button type="button" class="btn-copy-inst px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] cursor-pointer" title="Copiar E-mail Institucional"><i class="fa-regular fa-copy"></i></button>` : ''}
+              ${canEditThis ? `<button type="button" class="btn-edit-agent px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-[11px] font-medium cursor-pointer"><i class="fa-solid fa-pen mr-1"></i>Editar</button>` : ''}
+            </div>
+          `;
+
+          const copyBtn = card.querySelector('.btn-copy-inst');
+          if (copyBtn) copyBtn.addEventListener('click', () => copyToClipboard(u.emailInstitucional));
+
+          const editBtn = card.querySelector('.btn-edit-agent');
+          if (editBtn) editBtn.addEventListener('click', () => openEditAgentModal(u));
+
+          container.appendChild(card);
+        });
+      }
+
+      // Modal Editar Perfil de Agente
       function openEditAgentModal(u) {
-        const isProtectedMaster = Boolean(u.isMaster || (u.email && u.email.toLowerCase() === MASTER_ADMIN_EMAIL));
+        const isProtectedMaster = isMasterProfile(u);
         document.getElementById('edit-agent-uid').value = u.uid;
         document.getElementById('edit-agent-name').value = u.nome || '';
+        document.getElementById('edit-agent-inst-email').value = u.emailInstitucional || '';
         document.getElementById('edit-agent-func-id').value = u.idFuncional || '';
         document.getElementById('edit-agent-cargo').value = u.cargo || '';
         document.getElementById('edit-agent-nivel').value = u.nivel || 'investigador';
         document.getElementById('edit-agent-status').value = u.status || 'ativo';
         document.getElementById('edit-agent-funcao-admin').checked = Boolean(u.funcaoAdmin);
 
-        // Protege rebaixamento do Admin Master
-        const nivelSelect = document.getElementById('edit-agent-nivel');
-        const statusSelect = document.getElementById('edit-agent-status');
-        nivelSelect.disabled = isProtectedMaster;
-        statusSelect.disabled = isProtectedMaster;
+        document.getElementById('edit-agent-nivel').disabled = isProtectedMaster;
+        document.getElementById('edit-agent-status').disabled = isProtectedMaster;
+        document.getElementById('edit-agent-funcao-admin').disabled = isProtectedMaster;
 
         editAgentModal.classList.remove('hidden');
       }
+
+      document.getElementById('btn-close-edit-agent').addEventListener('click', () => editAgentModal.classList.add('hidden'));
+      document.getElementById('btn-cancel-edit-agent').addEventListener('click', () => editAgentModal.classList.add('hidden'));
 
       document.getElementById('edit-agent-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const uid = document.getElementById('edit-agent-uid').value;
         const orig = getAgentByUid(uid);
         if (!orig) return;
-        const isProtectedMaster = Boolean(orig.isMaster || (orig.email && orig.email.toLowerCase() === MASTER_ADMIN_EMAIL));
+
+        const isProtectedMaster = isMasterProfile(orig);
+        const newInstEmail = normalizeEmail(document.getElementById('edit-agent-inst-email').value);
+        const oldInstEmail = normalizeEmail(orig.emailInstitucional);
+
+        if (newInstEmail && !newInstEmail.endsWith(`@${INST_DOMAIN}`)) {
+          showToast(`O e-mail institucional deve terminar com @${INST_DOMAIN}`, 'error');
+          return;
+        }
 
         const updated = {
           ...orig,
           nome: document.getElementById('edit-agent-name').value.trim(),
+          emailInstitucional: newInstEmail,
           idFuncional: document.getElementById('edit-agent-func-id').value.trim(),
           cargo: document.getElementById('edit-agent-cargo').value.trim(),
           nivel: isProtectedMaster ? 'admin' : document.getElementById('edit-agent-nivel').value,
           status: isProtectedMaster ? 'ativo' : document.getElementById('edit-agent-status').value,
           funcaoAdmin: isProtectedMaster ? true : document.getElementById('edit-agent-funcao-admin').checked,
         };
-// ... existing code ... -->
+
+        try {
+          await fbDb.collection('usuarios').doc(uid).set(updated, { merge: true });
+
+          // Atualiza login_lookup se o e-mail institucional foi criado ou alterado
+          if (oldInstEmail && oldInstEmail !== newInstEmail) {
+            await fbDb.collection('login_lookup').doc(oldInstEmail).delete().catch(() => {});
+          }
+          if (newInstEmail) {
+            const authEmail = normalizeEmail(orig.emailRecuperacao || orig.email || (isProtectedMaster ? MASTER_ADMIN_EMAIL : ''));
+            if (authEmail) {
+              await fbDb.collection('login_lookup').doc(newInstEmail).set({
+                authEmail,
+                uid,
+                emailInstitucional: newInstEmail,
+                atualizadoEm: Date.now(),
+              });
+            }
+          }
+
+          editAgentModal.classList.add('hidden');
+          showToast('Perfil do agente atualizado!', 'success');
+        } catch (err) {
+          showToast(translateFirebaseError(err), 'error');
+        }
+      });
+
+      // =========================================================================
+      // 9. INQUÉRITOS (PERSISTÊNCIA, VISIBILIDADE, EQUIPE)
+      // =========================================================================
+      function canViewInquiry(inq) {
+        if (!currentUser) return false;
+        if (inq.visibility !== 'sigiloso') return true;
+        if (isAdminUser()) return true;
+        if (inq.ownerUid === currentUser.uid) return true;
+        if (Array.isArray(inq.teamUids) && inq.teamUids.includes(currentUser.uid)) return true;
+        return false;
+      }
+
+      function getVisibleInquiries() {
+        return allInquiries.filter(canViewInquiry);
+      }
+
+      function getActiveInquiry() {
+        const visible = getVisibleInquiries();
+        if (!visible.length) return null;
+        let found = visible.find((i) => i.id === activeInquiryId);
+        if (!found) {
+          found = visible[0];
+          activeInquiryId = found.id;
+        }
+        return found;
+      }
+
+      async function persistInquiry(inq) {
+        if (!inq || !inq.id) return;
+        const ind = document.getElementById('save-indicator');
+        ind.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+        try {
+          inq.updatedAt = Date.now();
+          await fbDb.collection('inquiries').doc(inq.id).set(inq);
+          ind.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Sincronizado';
+        } catch (err) {
+          ind.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-400"></i> Erro';
+          showToast(translateFirebaseError(err), 'error');
+        }
+      }
+
+      // Sidebar & Filtros de Inquéritos
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+      document.getElementById('search-inquiry-input').addEventListener('input', (e) => {
+        inquirySearchQuery = e.target.value.trim().toLowerCase();
+        renderSidebar();
+      });
+      document.querySelectorAll('.vis-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { visFilter = btn.dataset.vis; renderSidebar(); });
+      });
+      document.querySelectorAll('.status-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { statusFilter = btn.dataset.status; renderSidebar(); });
+      });
+
+      function renderSidebar() {
+        document.querySelectorAll('.vis-filter-btn').forEach((b) => {
+          const a = b.dataset.vis === visFilter;
+          b.classList.toggle('bg-sky-600', a);
+          b.classList.toggle('text-white', a);
+          b.classList.toggle('text-slate-400', !a);
+        });
+        document.querySelectorAll('.status-filter-btn').forEach((b) => {
+          const a = b.dataset.status === statusFilter;
+          b.classList.toggle('bg-sky-600', a);
+          b.classList.toggle('text-white', a);
+          b.classList.toggle('bg-slate-900', !a);
+          b.classList.toggle('text-slate-400', !a);
+        });
+
+        const visible = getVisibleInquiries();
+        const filtered = visible.filter((inq) => {
+          if (visFilter !== 'todos' && (inq.visibility || 'aberto') !== visFilter) return false;
+          if (statusFilter !== 'todos' && (inq.status || 'em_andamento') !== statusFilter) return false;
+          if (inquirySearchQuery) {
+            const owner = getAgentByUid(inq.ownerUid);
+            const hay = `${inq.number} ${inq.title} ${inq.summary || ''} ${owner ? owner.nome : ''}`.toLowerCase();
+            if (!hay.includes(inquirySearchQuery)) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        sidebarCountEl.textContent = filtered.length;
+        inquiryListEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          inquiryListEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Nenhum inquérito encontrado.</p>';
+          return;
+        }
+
+        filtered.forEach((inq) => {
+          const isActive = inq.id === activeInquiryId;
+          const st = INQ_STATUS[inq.status] || INQ_STATUS.em_andamento;
+          const isSigiloso = inq.visibility === 'sigiloso';
+          const canEditMeta = !isReadOnlyUser() && (isAdminUser() || inq.ownerUid === currentUser.uid);
+
+          const item = document.createElement('div');
+          item.className = `group p-2.5 rounded-xl border transition cursor-pointer ${isActive ? 'bg-sky-950/50 border-sky-500/60 shadow-lg' : 'bg-slate-900/70 border-slate-800/90 hover:border-slate-700'}`;
+          item.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[10px] font-bold text-sky-400">${escapeHtml(inq.number)}</span>
+                  <span class="text-[9px] font-semibold px-1.5 py-0.2 rounded-full border ${isSigiloso ? 'bg-red-500/15 text-red-400 border-red-500/40' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'}">
+                    <i class="fa-solid ${isSigiloso ? 'fa-lock' : 'fa-lock-open'} mr-0.5"></i>${isSigiloso ? 'Sigiloso' : 'Aberto'}
+                  </span>
+                </div>
+                <p class="text-xs font-semibold text-slate-100 truncate mt-1">${escapeHtml(inq.title)}</p>
+              </div>
               ${canEditMeta ? `
-              <div class="flex items-center gap-1 opacity-75 group-hover:opacity-100">
-                <button class="btn-inq-dup w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center" title="Duplicar IPL"><i class="fa-regular fa-copy"></i></button>
-                <button class="btn-inq-edit w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-400 flex items-center justify-center" title="Editar / Equipe"><i class="fa-solid fa-pen"></i></button>
-                <button class="btn-inq-del w-6 h-6 rounded hover:bg-red-950/70 text-slate-400 hover:text-red-400 flex items-center justify-center" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
+              <div class="flex items-center gap-0.5 opacity-70 group-hover:opacity-100 shrink-0">
+                <button type="button" class="btn-inq-dup w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center cursor-pointer" title="Duplicar IPL"><i class="fa-regular fa-copy text-[11px]"></i></button>
+                <button type="button" class="btn-inq-edit w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-400 flex items-center justify-center cursor-pointer" title="Editar / Equipe"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                <button type="button" class="btn-inq-del w-6 h-6 rounded hover:bg-red-950/70 text-slate-400 hover:text-red-400 flex items-center justify-center cursor-pointer" title="Excluir"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
               </div>` : ''}
+            </div>
+            <div class="flex items-center justify-between mt-2 text-[10px] text-slate-400">
+              <span class="px-1.5 py-0.5 rounded border ${st.cls}">${st.label}</span>
+              <span class="font-mono">${(inq.cards || []).length} cards</span>
             </div>
           `;
 
@@ -1203,9 +2078,470 @@
               showToast('Inquérito duplicado!', 'success');
             });
           }
-
           const btnEdit = item.querySelector('.btn-inq-edit');
-// ... existing code ... -->
+          if (btnEdit) {
+            btnEdit.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openInquiryModal(inq);
+            });
+          }
+          const btnDel = item.querySelector('.btn-inq-del');
+          if (btnDel) {
+            btnDel.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openConfirmModal('Excluir Inquérito', `Apagar permanentemente "${inq.number} — ${inq.title}"?`, async () => {
+                await fbDb.collection('inquiries').doc(inq.id).delete();
+                if (activeInquiryId === inq.id) activeInquiryId = null;
+                showToast('Inquérito excluído.', 'info');
+              });
+            });
+          }
+
+          inquiryListEl.appendChild(item);
+        });
+      }
+
+      // Modal Criar / Editar Inquérito
+      function updateInqVisButtons() {
+        document.querySelectorAll('.inq-vis-btn').forEach((btn) => {
+          const a = btn.dataset.visibility === selectedInqVisibility;
+          btn.classList.toggle('border-sky-500', a);
+          btn.classList.toggle('bg-sky-500/10', a);
+          btn.classList.toggle('border-slate-800', !a);
+          btn.classList.toggle('bg-slate-950/60', !a);
+        });
+      }
+
+      document.querySelectorAll('.inq-vis-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedInqVisibility = btn.dataset.visibility;
+          updateInqVisButtons();
+        });
+      });
+
+      function renderInqTeamSelector(ownerUid) {
+        const q = document.getElementById('inq-team-search').value.trim().toLowerCase();
+        const container = document.getElementById('inq-team-selector');
+        container.innerHTML = '';
+        const candidates = allUsers.filter((u) => u.status === 'ativo' && u.uid !== ownerUid);
+        const filtered = candidates.filter((u) => !q || `${u.nome} ${u.idFuncional} ${u.cargo}`.toLowerCase().includes(q));
+
+        document.getElementById('inq-team-selected-count').textContent = `${selectedInqTeam.length} selecionados`;
+
+        if (filtered.length === 0) {
+          container.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-2">Nenhum outro agente ativo.</p>';
+          return;
+        }
+
+        filtered.forEach((u) => {
+          const checked = selectedInqTeam.includes(u.uid);
+          const row = document.createElement('label');
+          row.className = 'flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-900 cursor-pointer text-xs';
+          row.innerHTML = `
+            <input type="checkbox" ${checked ? 'checked' : ''} class="accent-sky-500 rounded" />
+            <span class="text-slate-200 font-medium truncate">${escapeHtml(u.nome)}</span>
+            <span class="font-mono text-[10px] text-sky-400">[${escapeHtml(u.idFuncional || '---')}]</span>
+            <span class="text-[10px] text-slate-500 truncate ml-auto">${escapeHtml(u.cargo || '')}</span>
+          `;
+          row.querySelector('input').addEventListener('change', (e) => {
+            if (e.target.checked) {
+              if (!selectedInqTeam.includes(u.uid)) selectedInqTeam.push(u.uid);
+            } else {
+              selectedInqTeam = selectedInqTeam.filter((id) => id !== u.uid);
+            }
+            document.getElementById('inq-team-selected-count').textContent = `${selectedInqTeam.length} selecionados`;
+          });
+          container.appendChild(row);
+        });
+      }
+
+      document.getElementById('inq-team-search').addEventListener('input', () => {
+        const id = document.getElementById('inq-id').value;
+        const inq = allInquiries.find((x) => x.id === id);
+        renderInqTeamSelector(inq ? inq.ownerUid : currentUser.uid);
+      });
+
+      function openInquiryModal(inq = null) {
+        document.getElementById('inquiry-modal-title').innerHTML = inq
+          ? '<i class="fa-solid fa-pen-to-square text-sky-400"></i> Editar Inquérito & Equipe'
+          : '<i class="fa-solid fa-folder-plus text-sky-400"></i> Novo Inquérito Policial';
+        document.getElementById('inq-id').value = inq ? inq.id : '';
+        document.getElementById('inq-number').value = inq ? inq.number : '';
+        document.getElementById('inq-title').value = inq ? inq.title : '';
+        document.getElementById('inq-status').value = inq ? (inq.status || 'em_andamento') : 'em_andamento';
+        document.getElementById('inq-summary').value = inq ? (inq.summary || '') : '';
+
+        const ownerUid = inq ? inq.ownerUid : currentUser.uid;
+        const owner = getAgentByUid(ownerUid) || currentUser;
+        document.getElementById('inq-owner-display').textContent = `${owner.nome} [${owner.idFuncional || '---'}]`;
+
+        selectedInqVisibility = inq ? (inq.visibility || 'aberto') : 'aberto';
+        selectedInqTeam = inq && Array.isArray(inq.teamUids) ? [...inq.teamUids] : [];
+        document.getElementById('inq-team-search').value = '';
+
+        updateInqVisButtons();
+        renderInqTeamSelector(ownerUid);
+        inquiryModal.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-new-inquiry').addEventListener('click', () => openInquiryModal(null));
+      document.getElementById('btn-header-team').addEventListener('click', () => {
+        const inq = getActiveInquiry();
+        if (inq && !isReadOnlyUser()) openInquiryModal(inq);
+      });
+      document.getElementById('btn-close-inquiry-modal').addEventListener('click', () => inquiryModal.classList.add('hidden'));
+      document.getElementById('btn-cancel-inquiry').addEventListener('click', () => inquiryModal.classList.add('hidden'));
+
+      document.getElementById('inquiry-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('inq-id').value;
+        const existing = allInquiries.find((x) => x.id === id);
+
+        const inqData = existing ? { ...existing } : {
+          id: generateId('ipl'),
+          ownerUid: currentUser.uid,
+          cards: [],
+          connections: [],
+          annotations: [],
+          camera: { x: 80, y: 60, zoom: 1 },
+          createdAt: Date.now(),
+        };
+
+        inqData.number = document.getElementById('inq-number').value.trim();
+        inqData.title = document.getElementById('inq-title').value.trim();
+        inqData.status = document.getElementById('inq-status').value;
+        inqData.visibility = selectedInqVisibility;
+        inqData.teamUids = [...selectedInqTeam];
+        inqData.summary = document.getElementById('inq-summary').value.trim();
+
+        await persistInquiry(inqData);
+        activeInquiryId = inqData.id;
+        inquiryModal.classList.add('hidden');
+        showToast(existing ? 'Inquérito atualizado!' : 'Inquérito criado!', 'success');
+      });
+
+      // =========================================================================
+      // 10. RENDERIZAÇÃO DO HEADER, CARDS E CONEXÕES
+      // =========================================================================
+      function applyBackgroundMode() {
+        viewport.classList.toggle('bg-tactical', bgMode === 'tactical');
+        viewport.classList.toggle('bg-cork', bgMode === 'cork');
+      }
+
+      function applyCameraTransform() {
+        const inq = getActiveInquiry();
+        const cam = (inq && inq.camera) ? inq.camera : { x: 80, y: 60, zoom: 1 };
+        world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})`;
+        document.getElementById('btn-zoom-reset').textContent = `${Math.round(cam.zoom * 100)}%`;
+      }
+
+      function screenToWorld(clientX, clientY) {
+        const rect = viewport.getBoundingClientRect();
+        const inq = getActiveInquiry();
+        const cam = (inq && inq.camera) ? inq.camera : { x: 80, y: 60, zoom: 1 };
+        return {
+          x: (clientX - rect.left - cam.x) / cam.zoom,
+          y: (clientY - rect.top - cam.y) / cam.zoom,
+        };
+      }
+
+      function getCardAnchor(cardId) {
+        const inq = getActiveInquiry();
+        if (!inq || !inq.cards) return null;
+        const c = inq.cards.find((x) => x.id === cardId);
+        if (!c) return null;
+        return { x: c.x + 134, y: c.y + 4 };
+      }
+
+      function renderHeader() {
+        const inq = getActiveInquiry();
+        if (!inq) {
+          document.getElementById('header-ipl-number').textContent = 'IPL ---';
+          document.getElementById('header-ipl-title').textContent = 'Crie seu primeiro inquérito';
+          document.getElementById('header-ipl-visibility').classList.add('hidden');
+          document.getElementById('header-ipl-status').classList.add('hidden');
+          document.getElementById('header-team-count').textContent = '0';
+          return;
+        }
+        document.getElementById('header-ipl-number').textContent = inq.number;
+        document.getElementById('header-ipl-title').textContent = inq.title;
+
+        const visEl = document.getElementById('header-ipl-visibility');
+        const isSig = inq.visibility === 'sigiloso';
+        visEl.classList.remove('hidden');
+        visEl.className = `hidden md:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${isSig ? 'bg-red-500/15 text-red-400 border-red-500/40' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'}`;
+        visEl.innerHTML = `<i class="fa-solid ${isSig ? 'fa-lock' : 'fa-lock-open'}"></i> ${isSig ? 'Sigiloso' : 'Aberto'}`;
+
+        const st = INQ_STATUS[inq.status] || INQ_STATUS.em_andamento;
+        const stEl = document.getElementById('header-ipl-status');
+        stEl.className = `hidden xl:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${st.cls}`;
+        stEl.textContent = st.label;
+
+        const teamCount = 1 + (Array.isArray(inq.teamUids) ? inq.teamUids.length : 0);
+        document.getElementById('header-team-count').textContent = teamCount;
+      }
+
+      function renderCards() {
+        const inq = getActiveInquiry();
+        cardsLayer.innerHTML = '';
+        if (!inq || !Array.isArray(inq.cards) || inq.cards.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        const ro = isReadOnlyUser();
+
+        inq.cards.forEach((card) => {
+          const cat = CATEGORIES.find((c) => c.id === card.category) || CATEGORIES[0];
+          const el = document.createElement('div');
+          el.className = `inv-card ${ro ? 'readonly-card' : ''} ${connectMode && connectSourceId === card.id ? 'connect-source' : ''}`;
+          el.dataset.id = card.id;
+          el.style.left = `${card.x}px`;
+          el.style.top = `${card.y}px`;
+          el.style.zIndex = card.z || 20;
+
+          el.innerHTML = `
+            <div class="card-pin" style="background:${cat.color};" title="Clique para conectar"></div>
+            <div class="p-3 pt-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md border ${cat.badgeBg}">
+                  <i class="fa-solid ${cat.icon}"></i>${cat.label}
+                </span>
+                ${!ro ? `
+                <div class="flex items-center gap-0.5">
+                  <button type="button" class="btn-card-connect w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-400 flex items-center justify-center cursor-pointer" title="Conectar"><i class="fa-solid fa-link text-[11px]"></i></button>
+                  <button type="button" class="btn-card-edit w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-amber-400 flex items-center justify-center cursor-pointer" title="Editar"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                  <button type="button" class="btn-card-del w-6 h-6 rounded hover:bg-red-950/70 text-slate-400 hover:text-red-400 flex items-center justify-center cursor-pointer" title="Excluir"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                </div>` : ''}
+              </div>
+              ${card.photo ? `
+              <div class="rounded-lg overflow-hidden border border-slate-800 bg-slate-950 max-h-36">
+                <img src="${escapeHtml(card.photo)}" alt="${escapeHtml(card.title)}" class="w-full h-36 object-cover" onerror="this.style.display='none'" />
+              </div>` : ''}
+              <div>
+                <h3 class="text-sm font-bold text-slate-100 leading-snug break-words">${escapeHtml(card.title)}</h3>
+                ${card.subtitle ? `<p class="text-[11px] font-mono text-sky-400 mt-0.5 break-words">${escapeHtml(card.subtitle)}</p>` : ''}
+              </div>
+              ${card.notes ? `<p class="text-xs text-slate-300/90 leading-relaxed whitespace-pre-wrap break-words border-t border-slate-800/80 pt-2">${escapeHtml(card.notes)}</p>` : ''}
+            </div>
+          `;
+
+          // Pino / Conectar
+          const pin = el.querySelector('.card-pin');
+          pin.addEventListener('pointerdown', (e) => {
+            if (ro) return;
+            e.stopPropagation();
+            if (connectMode && connectSourceId && connectSourceId !== card.id) {
+              finishConnectToCard(card.id);
+            } else {
+              startConnectFromCard(card.id);
+            }
+          });
+
+          if (!ro) {
+            el.querySelector('.btn-card-connect').addEventListener('click', (e) => {
+              e.stopPropagation();
+              startConnectFromCard(card.id);
+            });
+            el.querySelector('.btn-card-edit').addEventListener('click', (e) => {
+              e.stopPropagation();
+              openCardModal(card);
+            });
+            el.querySelector('.btn-card-del').addEventListener('click', (e) => {
+              e.stopPropagation();
+              openConfirmModal('Excluir Card', `Remover "${card.title}" e seus vínculos?`, async () => {
+                const cur = getActiveInquiry();
+                if (!cur) return;
+                cur.cards = cur.cards.filter((x) => x.id !== card.id);
+                cur.connections = (cur.connections || []).filter((c) => c.from !== card.id && c.to !== card.id);
+                await persistInquiry(cur);
+              });
+            });
+          }
+
+          // Clique em modo conexão ou arrastar card
+          el.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button') || e.target.closest('.card-pin')) return;
+            if (activeTool !== 'select') return;
+            e.stopPropagation();
+
+            if (connectMode && !ro) {
+              if (!connectSourceId) startConnectFromCard(card.id);
+              else if (connectSourceId !== card.id) finishConnectToCard(card.id);
+              return;
+            }
+            if (ro) return;
+
+            draggingCard = card;
+            highestZ += 1;
+            card.z = highestZ;
+            el.style.zIndex = highestZ;
+            el.classList.add('dragging');
+            const pos = screenToWorld(e.clientX, e.clientY);
+            dragOffset = { x: pos.x - card.x, y: pos.y - card.y };
+            el.setPointerCapture(e.pointerId);
+          });
+
+          el.addEventListener('pointermove', (e) => {
+            if (!draggingCard || draggingCard.id !== card.id) return;
+            const pos = screenToWorld(e.clientX, e.clientY);
+            card.x = Math.round(pos.x - dragOffset.x);
+            card.y = Math.round(pos.y - dragOffset.y);
+            el.style.left = `${card.x}px`;
+            el.style.top = `${card.y}px`;
+            renderConnections();
+          });
+
+          el.addEventListener('pointerup', async (e) => {
+            if (!draggingCard || draggingCard.id !== card.id) return;
+            el.classList.remove('dragging');
+            try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+            draggingCard = null;
+            await persistInquiry(getActiveInquiry());
+          });
+
+          cardsLayer.appendChild(el);
+        });
+      }
+
+      function renderConnections() {
+        const inq = getActiveInquiry();
+        const svgNS = 'http://www.w3.org/2000/svg';
+        connectionsLayer.innerHTML = '';
+
+        // Defs para setas direcionais
+        const defs = document.createElementNS(svgNS, 'defs');
+        LINK_COLORS.forEach((c) => {
+          const marker = document.createElementNS(svgNS, 'marker');
+          marker.setAttribute('id', `arrow-${c.hex.replace('#', '')}`);
+          marker.setAttribute('viewBox', '0 0 10 10');
+          marker.setAttribute('refX', '8');
+          marker.setAttribute('refY', '5');
+          marker.setAttribute('markerWidth', '6');
+          marker.setAttribute('markerHeight', '6');
+          marker.setAttribute('orient', 'auto-start-reverse');
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
+          path.setAttribute('fill', c.hex);
+          marker.appendChild(path);
+          defs.appendChild(marker);
+        });
+        connectionsLayer.appendChild(defs);
+
+        const conns = (inq && Array.isArray(inq.connections)) ? inq.connections : [];
+        conns.forEach((conn) => {
+          const p1 = getCardAnchor(conn.from);
+          const p2 = getCardAnchor(conn.to);
+          if (!p1 || !p2) return;
+
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2 + Math.min(70, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.14);
+          const d = `M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}`;
+
+          const g = document.createElementNS(svgNS, 'g');
+          g.setAttribute('class', 'conn-group');
+
+          const hit = document.createElementNS(svgNS, 'path');
+          hit.setAttribute('d', d);
+          hit.setAttribute('class', 'conn-hit-area');
+          if (!isReadOnlyUser()) hit.addEventListener('click', () => openConnModal(conn));
+
+          const line = document.createElementNS(svgNS, 'path');
+          line.setAttribute('d', d);
+          line.setAttribute('class', 'conn-line');
+          line.setAttribute('stroke', conn.color || '#ef4444');
+          line.setAttribute('stroke-width', '2.8');
+          if (conn.style === 'dashed') line.setAttribute('stroke-dasharray', '8 6');
+          if (conn.arrow) line.setAttribute('marker-end', `url(#arrow-${(conn.color || '#ef4444').replace('#', '')})`);
+
+          g.appendChild(hit);
+          g.appendChild(line);
+
+          if (conn.label) {
+            const lx = 0.25 * p1.x + 0.5 * mx + 0.25 * p2.x;
+            const ly = 0.25 * p1.y + 0.5 * my + 0.25 * p2.y;
+            const w = Math.max(54, conn.label.length * 6.8 + 16);
+            const lg = document.createElementNS(svgNS, 'g');
+            lg.setAttribute('class', 'conn-label-group');
+            if (!isReadOnlyUser()) lg.addEventListener('click', () => openConnModal(conn));
+
+            const rect = document.createElementNS(svgNS, 'rect');
+            rect.setAttribute('x', lx - w / 2);
+            rect.setAttribute('y', ly - 11);
+            rect.setAttribute('width', w);
+            rect.setAttribute('height', 22);
+            rect.setAttribute('rx', 6);
+            rect.setAttribute('fill', '#0f172a');
+            rect.setAttribute('stroke', conn.color || '#ef4444');
+            rect.setAttribute('stroke-width', '1.2');
+
+            const text = document.createElementNS(svgNS, 'text');
+            text.setAttribute('x', lx);
+            text.setAttribute('y', ly + 4);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', '#f1f5f9');
+            text.setAttribute('font-size', '11');
+            text.setAttribute('font-weight', '600');
+            text.textContent = conn.label;
+
+            lg.appendChild(rect);
+            lg.appendChild(text);
+            g.appendChild(lg);
+          }
+
+          connectionsLayer.appendChild(g);
+        });
+
+        // Linha temporária em modo conexão
+        if (connectMode && connectSourceId) {
+          const p1 = getCardAnchor(connectSourceId);
+          if (p1) {
+            const temp = document.createElementNS(svgNS, 'line');
+            temp.setAttribute('x1', p1.x);
+            temp.setAttribute('y1', p1.y);
+            temp.setAttribute('x2', mouseWorldPos.x);
+            temp.setAttribute('y2', mouseWorldPos.y);
+            temp.setAttribute('stroke', activeLinkColor);
+            temp.setAttribute('stroke-width', '2.5');
+            temp.setAttribute('stroke-dasharray', '6 6');
+            connectionsLayer.appendChild(temp);
+          }
+        }
+      }
+
+      function updateStats() {
+        const inq = getActiveInquiry();
+        document.getElementById('stat-cards').textContent = (inq && inq.cards) ? inq.cards.length : 0;
+        document.getElementById('stat-links').textContent = (inq && inq.connections) ? inq.connections.length : 0;
+      }
+
+      function applyCardSearchFilter() {
+        const q = searchCardInput.value.trim().toLowerCase();
+        document.getElementById('btn-clear-card-search').classList.toggle('hidden', !q);
+        const inq = getActiveInquiry();
+        if (!inq || !inq.cards) return;
+        document.querySelectorAll('.inv-card').forEach((el) => {
+          const c = inq.cards.find((x) => x.id === el.dataset.id);
+          if (!q || !c) {
+            el.classList.remove('search-match', 'search-dimmed');
+            return;
+          }
+          const match = `${c.title} ${c.subtitle || ''} ${c.notes || ''}`.toLowerCase().includes(q);
+          el.classList.toggle('search-match', match);
+          el.classList.toggle('search-dimmed', !match);
+        });
+      }
+
+      searchCardInput.addEventListener('input', applyCardSearchFilter);
+      document.getElementById('btn-clear-card-search').addEventListener('click', () => {
+        searchCardInput.value = '';
+        applyCardSearchFilter();
+      });
+
+      function renderAll() {
+        const inq = getActiveInquiry();
+        renderHeader();
         applyBackgroundMode();
         applyCameraTransform();
         renderSidebar();
@@ -1216,15 +2552,15 @@
         applyCardSearchFilter();
         syncInquiryRealtimeChannels(inq ? inq.id : null);
       }
-// ... existing code ... -->
+
       // =========================================================================
-      // 12. MODO CONEXÃO, ANOTAÇÃO, LASER, PRESENÇA, PAN E ZOOM
+      // 11. PRESENÇA ONLINE, LASER, ANOTAÇÕES, PAN & ZOOM
       // =========================================================================
       async function stopInquiryRealtimeChannels() {
         if (presenceHeartbeat) { clearInterval(presenceHeartbeat); presenceHeartbeat = null; }
         if (unsubPresence) { unsubPresence(); unsubPresence = null; }
         if (unsubLasers) { unsubLasers(); unsubLasers = null; }
-        if (!IS_DEMO_MODE && fbDb && currentPresenceInqId && currentUser) {
+        if (fbDb && currentPresenceInqId && currentUser) {
           try {
             await fbDb.collection('inquiries').doc(currentPresenceInqId).collection('presence').doc(currentUser.uid).delete();
           } catch (_) {}
@@ -1238,14 +2574,8 @@
       function syncInquiryRealtimeChannels(inqId) {
         if (inqId === currentPresenceInqId) return;
         stopInquiryRealtimeChannels().then(() => {
-          if (!inqId || !currentUser) return;
+          if (!inqId || !currentUser || !fbDb) return;
           currentPresenceInqId = inqId;
-
-          if (IS_DEMO_MODE) {
-            onlineAgentsInInq = [{ uid: currentUser.uid, nome: currentUser.nome, idFuncional: currentUser.idFuncional }];
-            renderPresenceUI();
-            return;
-          }
 
           const presRef = fbDb.collection('inquiries').doc(inqId).collection('presence').doc(currentUser.uid);
           const sendBeat = () => {
@@ -1261,9 +2591,7 @@
 
           unsubPresence = fbDb.collection('inquiries').doc(inqId).collection('presence').onSnapshot((snap) => {
             const now = Date.now();
-            onlineAgentsInInq = snap.docs
-              .map((d) => d.data())
-              .filter((p) => p && (now - (p.lastSeen || 0)) < 45000);
+            onlineAgentsInInq = snap.docs.map((d) => d.data()).filter((p) => p && (now - (p.lastSeen || 0)) < 45000);
             renderPresenceUI();
           }, () => {});
 
@@ -1288,10 +2616,7 @@
         const bar = document.getElementById('online-presence-bar');
         const list = document.getElementById('online-presence-list');
         const countEl = document.getElementById('online-presence-count');
-        if (!onlineAgentsInInq.length) {
-          bar.classList.add('hidden');
-          return;
-        }
+        if (!onlineAgentsInInq.length) { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
         countEl.textContent = onlineAgentsInInq.length;
         list.innerHTML = '';
@@ -1312,35 +2637,11 @@
         viewport.classList.remove('tool-pen', 'tool-highlighter', 'tool-laser', 'tool-eraser');
         if (tool !== 'select') viewport.classList.add(`tool-${tool}`);
         annotationsLayer.classList.toggle('eraser-active', tool === 'eraser');
-
         document.querySelectorAll('.anno-tool-btn').forEach((btn) => {
           const a = btn.dataset.tool === tool;
           btn.classList.toggle('bg-sky-600', a);
           btn.classList.toggle('text-white', a);
           btn.classList.toggle('text-slate-300', !a);
-        });
-      }
-
-      function buildAnnotationColorPicker() {
-        const container = document.getElementById('anno-color-picker');
-        container.innerHTML = '';
-        LINK_COLORS.forEach((c) => {
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.dataset.hex = c.hex;
-          dot.title = c.name;
-          dot.className = `anno-color-btn w-4 h-4 rounded-full transition-transform hover:scale-125 cursor-pointer ${c.hex === annoColor ? 'ring-2 ring-white scale-110' : ''}`;
-          dot.style.backgroundColor = c.hex;
-          dot.addEventListener('click', () => {
-            annoColor = c.hex;
-            document.querySelectorAll('.anno-color-btn').forEach((b) => {
-              const a = b.dataset.hex === annoColor;
-              b.classList.toggle('ring-2', a);
-              b.classList.toggle('ring-white', a);
-              b.classList.toggle('scale-110', a);
-            });
-          });
-          container.appendChild(dot);
         });
       }
 
@@ -1363,7 +2664,6 @@
           path.setAttribute('stroke-linejoin', 'round');
           path.setAttribute('opacity', st.type === 'highlighter' ? '0.35' : '0.95');
           path.setAttribute('class', 'anno-stroke');
-          path.dataset.strokeId = st.id;
 
           const eraseThis = async () => {
             if (activeTool !== 'eraser' || isReadOnlyUser()) return;
@@ -1373,12 +2673,8 @@
             renderAnnotations();
             await persistInquiry(cur);
           };
-          path.addEventListener('pointerdown', (e) => {
-            if (activeTool === 'eraser') { e.stopPropagation(); eraseThis(); }
-          });
-          path.addEventListener('pointerenter', () => {
-            if (activeTool === 'eraser' && isErasingDrag) eraseThis();
-          });
+          path.addEventListener('pointerdown', (e) => { if (activeTool === 'eraser') { e.stopPropagation(); eraseThis(); } });
+          path.addEventListener('pointerenter', () => { if (activeTool === 'eraser' && isErasingDrag) eraseThis(); });
           annotationsLayer.appendChild(path);
         });
       }
@@ -1387,25 +2683,18 @@
         const svgNS = 'http://www.w3.org/2000/svg';
         const now = Date.now();
         const MAX_AGE = 2000;
-        let hasActive = false;
-
         laserLayer.innerHTML = '';
+
         Object.entries(laserTrails).forEach(([uid, trail]) => {
           trail.points = trail.points.filter((pt) => (now - pt.t) < MAX_AGE);
-          if (trail.points.length === 0) {
-            delete laserTrails[uid];
-            return;
-          }
-          hasActive = true;
+          if (trail.points.length === 0) { delete laserTrails[uid]; return; }
+
           for (let i = 1; i < trail.points.length; i++) {
-            const p0 = trail.points[i - 1];
-            const p1 = trail.points[i];
+            const p0 = trail.points[i - 1], p1 = trail.points[i];
             const alpha = Math.max(0, 1 - (now - p1.t) / MAX_AGE);
             const seg = document.createElementNS(svgNS, 'line');
-            seg.setAttribute('x1', p0.x);
-            seg.setAttribute('y1', p0.y);
-            seg.setAttribute('x2', p1.x);
-            seg.setAttribute('y2', p1.y);
+            seg.setAttribute('x1', p0.x); seg.setAttribute('y1', p0.y);
+            seg.setAttribute('x2', p1.x); seg.setAttribute('y2', p1.y);
             seg.setAttribute('stroke', trail.color || '#ef4444');
             seg.setAttribute('stroke-width', (5 * alpha + 1.5).toFixed(1));
             seg.setAttribute('stroke-linecap', 'round');
@@ -1416,27 +2705,18 @@
           const head = trail.points[trail.points.length - 1];
           const headAlpha = Math.max(0, 1 - (now - head.t) / MAX_AGE);
           const dot = document.createElementNS(svgNS, 'circle');
-          dot.setAttribute('cx', head.x);
-          dot.setAttribute('cy', head.y);
-          dot.setAttribute('r', '6');
-          dot.setAttribute('fill', '#ffffff');
-          dot.setAttribute('stroke', trail.color || '#ef4444');
-          dot.setAttribute('stroke-width', '3');
-          dot.setAttribute('opacity', headAlpha.toFixed(2));
-          dot.style.filter = `drop-shadow(0 0 12px ${trail.color || '#ef4444'})`;
+          dot.setAttribute('cx', head.x); dot.setAttribute('cy', head.y); dot.setAttribute('r', '6');
+          dot.setAttribute('fill', '#ffffff'); dot.setAttribute('stroke', trail.color || '#ef4444');
+          dot.setAttribute('stroke-width', '3'); dot.setAttribute('opacity', headAlpha.toFixed(2));
           laserLayer.appendChild(dot);
 
           const label = document.createElementNS(svgNS, 'text');
-          label.setAttribute('x', head.x + 12);
-          label.setAttribute('y', head.y + 4);
-          label.setAttribute('fill', '#f8fafc');
-          label.setAttribute('font-size', '11');
-          label.setAttribute('font-weight', '600');
+          label.setAttribute('x', head.x + 12); label.setAttribute('y', head.y + 4);
+          label.setAttribute('fill', '#f8fafc'); label.setAttribute('font-size', '11'); label.setAttribute('font-weight', '600');
           label.setAttribute('opacity', headAlpha.toFixed(2));
           label.textContent = trail.name || '';
           laserLayer.appendChild(label);
         });
-
         requestAnimationFrame(renderLasersLoop);
       }
 
@@ -1470,58 +2750,41 @@
         const inq = getActiveInquiry();
         if (!inq || !connectSourceId || connectSourceId === targetId) return;
         if (!inq.connections) inq.connections = [];
-
         const exists = inq.connections.find((c) => (c.from === connectSourceId && c.to === targetId) || (c.from === targetId && c.to === connectSourceId));
-        if (exists) {
-          toggleConnectMode(false);
-          openConnModal(exists);
-          return;
-        }
+        if (exists) { toggleConnectMode(false); openConnModal(exists); return; }
         const newConn = { id: generateId('conn'), from: connectSourceId, to: targetId, color: activeLinkColor, style: 'solid', arrow: true, label: '' };
         inq.connections.push(newConn);
         await persistInquiry(inq);
         toggleConnectMode(false);
-        renderAll();
         openConnModal(newConn);
       }
 
+      btnConnectMode.addEventListener('click', () => {
+        if (activeTool !== 'select') setActiveTool('select');
+        toggleConnectMode();
+      });
+      document.getElementById('btn-cancel-connect').addEventListener('click', () => toggleConnectMode(false));
+
+      // Eventos do Viewport (Pan, Desenho, Laser, Duplo Clique, Zoom)
       viewport.addEventListener('pointerdown', (e) => {
         if (e.target.closest('#legend-panel') || e.target.closest('#annotation-toolbar')) return;
         const inq = getActiveInquiry();
         if (!inq) return;
 
-        // Ferramenta Borracha (arrastar sobre traços)
-        if (activeTool === 'eraser') {
-          isErasingDrag = true;
-          return;
-        }
-
-        // Ferramentas de Desenho (Caneta / Marca-texto)
+        if (activeTool === 'eraser') { isErasingDrag = true; return; }
         if (activeTool === 'pen' || activeTool === 'highlighter') {
           const pos = screenToWorld(e.clientX, e.clientY);
           isDrawing = true;
-          currentStroke = {
-            id: generateId('st'),
-            type: activeTool,
-            color: annoColor,
-            width: annoWidth,
-            points: [[Math.round(pos.x), Math.round(pos.y)]],
-          };
+          currentStroke = { id: generateId('st'), type: activeTool, color: annoColor, width: annoWidth, points: [[Math.round(pos.x), Math.round(pos.y)]] };
           viewport.setPointerCapture(e.pointerId);
           renderAnnotations();
           return;
         }
-
-        // Ferramenta Laser em Tempo Real
         if (activeTool === 'laser') {
           const pos = screenToWorld(e.clientX, e.clientY);
           isDrawing = true;
           const uid = currentUser ? currentUser.uid : 'local';
-          laserTrails[uid] = {
-            name: currentUser ? currentUser.nome.split(' ')[0] : 'Laser',
-            color: annoColor,
-            points: [{ x: Math.round(pos.x), y: Math.round(pos.y), t: Date.now() }],
-          };
+          laserTrails[uid] = { name: currentUser ? currentUser.nome.split(' ')[0] : 'Laser', color: annoColor, points: [{ x: Math.round(pos.x), y: Math.round(pos.y), t: Date.now() }] };
           viewport.setPointerCapture(e.pointerId);
           return;
         }
@@ -1541,10 +2804,9 @@
         }
         if (isDrawing && (activeTool === 'pen' || activeTool === 'highlighter') && currentStroke) {
           const pos = screenToWorld(e.clientX, e.clientY);
-          const pts = currentStroke.points;
-          const last = pts[pts.length - 1];
+          const last = currentStroke.points[currentStroke.points.length - 1];
           if (!last || Math.hypot(pos.x - last[0], pos.y - last[1]) >= 3) {
-            pts.push([Math.round(pos.x), Math.round(pos.y)]);
+            currentStroke.points.push([Math.round(pos.x), Math.round(pos.y)]);
             renderAnnotations();
           }
           return;
@@ -1553,15 +2815,11 @@
           const pos = screenToWorld(e.clientX, e.clientY);
           const uid = currentUser ? currentUser.uid : 'local';
           const now = Date.now();
-          if (!laserTrails[uid]) {
-            laserTrails[uid] = { name: currentUser ? currentUser.nome.split(' ')[0] : 'Laser', color: annoColor, points: [] };
-          }
+          if (!laserTrails[uid]) laserTrails[uid] = { name: currentUser ? currentUser.nome.split(' ')[0] : 'Laser', color: annoColor, points: [] };
           laserTrails[uid].points.push({ x: Math.round(pos.x), y: Math.round(pos.y), t: now });
           if (laserTrails[uid].points.length > 45) laserTrails[uid].points.shift();
-
-          // Sincroniza laser com Firestore (throttled ~120ms)
           const inq = getActiveInquiry();
-          if (!IS_DEMO_MODE && fbDb && inq && currentUser && (now - lastLaserSync) > 120) {
+          if (fbDb && inq && currentUser && (now - lastLaserSync) > 120) {
             lastLaserSync = now;
             fbDb.collection('inquiries').doc(inq.id).collection('lasers').doc(currentUser.uid).set({
               name: currentUser.nome.split(' ')[0],
@@ -1605,8 +2863,98 @@
         viewport.classList.remove('panning');
         try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
       });
-// ... existing code ... -->
-      function handleLocalImageUpload(file) {
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        if (!inq.camera) inq.camera = { x: 80, y: 60, zoom: 1 };
+        const rect = viewport.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const oldZoom = inq.camera.zoom;
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, oldZoom * factor));
+        inq.camera.x = mx - ((mx - inq.camera.x) / oldZoom) * newZoom;
+        inq.camera.y = my - ((my - inq.camera.y) / oldZoom) * newZoom;
+        inq.camera.zoom = newZoom;
+        applyCameraTransform();
+      }, { passive: false });
+
+      viewport.addEventListener('dblclick', (e) => {
+        if (isReadOnlyUser() || activeTool !== 'select' || e.target.closest('.inv-card') || e.target.closest('#legend-panel') || e.target.closest('#annotation-toolbar')) return;
+        const inq = getActiveInquiry();
+        if (!inq) { showToast('Crie um inquérito primeiro.', 'info'); return; }
+        const pos = screenToWorld(e.clientX, e.clientY);
+        pendingNewCardPos = { x: Math.round(pos.x - 134), y: Math.round(pos.y - 40) };
+        openCardModal(null);
+      });
+
+      // Controles de Zoom e Fundo
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        const inq = getActiveInquiry(); if (!inq) return;
+        inq.camera = inq.camera || { x: 80, y: 60, zoom: 1 };
+        inq.camera.zoom = Math.min(MAX_ZOOM, inq.camera.zoom * 1.15);
+        applyCameraTransform();
+      });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        const inq = getActiveInquiry(); if (!inq) return;
+        inq.camera = inq.camera || { x: 80, y: 60, zoom: 1 };
+        inq.camera.zoom = Math.max(MIN_ZOOM, inq.camera.zoom / 1.15);
+        applyCameraTransform();
+      });
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        const inq = getActiveInquiry(); if (!inq) return;
+        inq.camera = { x: 80, y: 60, zoom: 1 };
+        applyCameraTransform();
+      });
+      document.getElementById('btn-center-view').addEventListener('click', () => {
+        const inq = getActiveInquiry();
+        if (!inq || !inq.cards || !inq.cards.length) return;
+        const xs = inq.cards.map((c) => c.x), ys = inq.cards.map((c) => c.y);
+        const minX = Math.min(...xs), maxX = Math.max(...xs) + 270;
+        const minY = Math.min(...ys), maxY = Math.max(...ys) + 200;
+        const rect = viewport.getBoundingClientRect();
+        const zoom = Math.min(1.1, Math.max(MIN_ZOOM, Math.min((rect.width - 80) / (maxX - minX || 1), (rect.height - 80) / (maxY - minY || 1))));
+        inq.camera = {
+          x: (rect.width - (maxX - minX) * zoom) / 2 - minX * zoom,
+          y: (rect.height - (maxY - minY) * zoom) / 2 - minY * zoom,
+          zoom,
+        };
+        applyCameraTransform();
+      });
+      document.getElementById('btn-toggle-bg').addEventListener('click', () => {
+        bgMode = bgMode === 'tactical' ? 'cork' : 'tactical';
+        applyBackgroundMode();
+      });
+
+      // =========================================================================
+      // 12. MODAIS DE CARD, CONEXÃO, EXPORTAÇÃO E CONFIRMAÇÃO
+      // =========================================================================
+      function updatePhotoPreview(src) {
+        currentModalPhoto = src || '';
+        const wrap = document.getElementById('photo-preview-wrapper');
+        const img = document.getElementById('photo-preview-img');
+        const btnRem = document.getElementById('btn-remove-photo');
+        if (currentModalPhoto) {
+          img.src = currentModalPhoto;
+          wrap.classList.remove('hidden');
+          btnRem.classList.remove('hidden');
+        } else {
+          img.src = '';
+          wrap.classList.add('hidden');
+          btnRem.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('card-photo-url').addEventListener('input', (e) => updatePhotoPreview(e.target.value.trim()));
+      document.getElementById('btn-remove-photo').addEventListener('click', () => {
+        document.getElementById('card-photo-url').value = '';
+        document.getElementById('card-photo-file').value = '';
+        updatePhotoPreview('');
+      });
+      document.getElementById('card-photo-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
         if (!file || !file.type.startsWith('image/')) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -1624,14 +2972,203 @@
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
-      }
-// ... existing code ... -->
-      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-        if (confirmCallback) confirmCallback();
-        document.getElementById('confirm-modal').classList.add('hidden');
       });
 
-      // Listeners da Barra de Anotação e Apresentação
+      function openCardModal(card = null) {
+        document.getElementById('card-modal-title').innerHTML = card
+          ? '<i class="fa-solid fa-pen text-sky-400"></i> Editar Card'
+          : '<i class="fa-solid fa-id-badge text-sky-400"></i> Novo Card Investigativo';
+        document.getElementById('card-id').value = card ? card.id : '';
+        document.getElementById('card-title').value = card ? card.title : '';
+        document.getElementById('card-subtitle').value = card ? (card.subtitle || '') : '';
+        document.getElementById('card-notes').value = card ? (card.notes || '') : '';
+        document.getElementById('card-photo-url').value = (card && card.photo && !card.photo.startsWith('data:')) ? card.photo : '';
+        updatePhotoPreview(card ? (card.photo || '') : '');
+        selectedCategory = card ? (card.category || 'suspeito') : 'suspeito';
+        updateCategoryButtons();
+        cardModal.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-new-card').addEventListener('click', () => {
+        if (!getActiveInquiry()) { showToast('Crie um inquérito primeiro.', 'info'); return; }
+        pendingNewCardPos = null;
+        openCardModal(null);
+      });
+      document.getElementById('btn-close-card-modal').addEventListener('click', () => cardModal.classList.add('hidden'));
+      document.getElementById('btn-cancel-card').addEventListener('click', () => cardModal.classList.add('hidden'));
+
+      document.getElementById('card-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        if (!Array.isArray(inq.cards)) inq.cards = [];
+
+        const id = document.getElementById('card-id').value;
+        const existing = inq.cards.find((c) => c.id === id);
+
+        if (existing) {
+          existing.title = document.getElementById('card-title').value.trim();
+          existing.subtitle = document.getElementById('card-subtitle').value.trim();
+          existing.category = selectedCategory;
+          existing.photo = currentModalPhoto;
+          existing.notes = document.getElementById('card-notes').value.trim();
+        } else {
+          const rect = viewport.getBoundingClientRect();
+          const center = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          const pos = pendingNewCardPos || { x: Math.round(center.x - 134), y: Math.round(center.y - 80) };
+          inq.cards.push({
+            id: generateId('card'),
+            title: document.getElementById('card-title').value.trim(),
+            subtitle: document.getElementById('card-subtitle').value.trim(),
+            category: selectedCategory,
+            photo: currentModalPhoto,
+            notes: document.getElementById('card-notes').value.trim(),
+            x: pos.x,
+            y: pos.y,
+            z: ++highestZ,
+          });
+        }
+        cardModal.classList.add('hidden');
+        await persistInquiry(inq);
+      });
+
+      // Modal Conexão
+      function openConnModal(conn) {
+        document.getElementById('conn-id').value = conn.id;
+        document.getElementById('conn-label').value = conn.label || '';
+        selectedConnColor = conn.color || '#ef4444';
+        selectedConnStyle = conn.style || 'solid';
+        selectedConnArrow = conn.arrow !== false;
+        updateConnModalUI();
+        connModal.classList.remove('hidden');
+      }
+
+      function updateConnModalUI() {
+        document.querySelectorAll('.conn-color-opt').forEach((b) => {
+          const a = b.dataset.hex === selectedConnColor;
+          b.classList.toggle('border-white', a);
+          b.classList.toggle('bg-slate-800', a);
+          b.classList.toggle('border-slate-800', !a);
+        });
+        document.querySelectorAll('.conn-style-btn').forEach((b) => {
+          const a = b.dataset.style === selectedConnStyle;
+          b.classList.toggle('border-sky-500', a);
+          b.classList.toggle('bg-sky-500/15', a);
+          b.classList.toggle('text-sky-300', a);
+          b.classList.toggle('border-slate-700', !a);
+          b.classList.toggle('text-slate-400', !a);
+        });
+        const arrowBtn = document.getElementById('btn-toggle-arrow');
+        arrowBtn.classList.toggle('border-sky-500', selectedConnArrow);
+        arrowBtn.classList.toggle('bg-sky-500/15', selectedConnArrow);
+        arrowBtn.classList.toggle('text-sky-300', selectedConnArrow);
+        arrowBtn.classList.toggle('border-slate-700', !selectedConnArrow);
+        arrowBtn.classList.toggle('text-slate-400', !selectedConnArrow);
+        document.getElementById('arrow-btn-label').textContent = selectedConnArrow ? 'Com Seta' : 'Sem Seta';
+      }
+
+      document.querySelectorAll('.conn-style-btn').forEach((b) => {
+        b.addEventListener('click', () => { selectedConnStyle = b.dataset.style; updateConnModalUI(); });
+      });
+      document.getElementById('btn-toggle-arrow').addEventListener('click', () => {
+        selectedConnArrow = !selectedConnArrow;
+        updateConnModalUI();
+      });
+      document.getElementById('btn-close-conn-modal').addEventListener('click', () => connModal.classList.add('hidden'));
+      document.getElementById('btn-cancel-conn').addEventListener('click', () => connModal.classList.add('hidden'));
+
+      document.getElementById('conn-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const id = document.getElementById('conn-id').value;
+        const conn = (inq.connections || []).find((c) => c.id === id);
+        if (conn) {
+          conn.label = document.getElementById('conn-label').value.trim();
+          conn.color = selectedConnColor;
+          conn.style = selectedConnStyle;
+          conn.arrow = selectedConnArrow;
+          await persistInquiry(inq);
+        }
+        connModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-delete-conn').addEventListener('click', async () => {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        const id = document.getElementById('conn-id').value;
+        inq.connections = (inq.connections || []).filter((c) => c.id !== id);
+        connModal.classList.add('hidden');
+        await persistInquiry(inq);
+      });
+
+      // Exportação / Importação JSON
+      const exportDropdown = document.getElementById('export-dropdown');
+      document.getElementById('btn-export-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => exportDropdown.classList.add('hidden'));
+
+      function downloadJson(data, filename) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-export-current').addEventListener('click', () => {
+        const inq = getActiveInquiry();
+        if (!inq) return;
+        downloadJson(inq, `${(inq.number || 'inquerito').replace(/\W+/g, '_')}.json`);
+      });
+      document.getElementById('btn-export-all').addEventListener('click', () => {
+        downloadJson({ exportedAt: new Date().toISOString(), inquiries: getVisibleInquiries() }, 'backup_painel_pcesp.json');
+      });
+      document.getElementById('btn-import').addEventListener('click', () => document.getElementById('file-import-input').click());
+      document.getElementById('file-import-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const list = Array.isArray(parsed.inquiries) ? parsed.inquiries : [parsed];
+            for (const item of list) {
+              if (!item.title) continue;
+              item.id = generateId('ipl');
+              item.ownerUid = currentUser.uid;
+              await persistInquiry(item);
+            }
+            showToast('Importação concluída!', 'success');
+          } catch (_) {
+            showToast('Arquivo JSON inválido.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Modal Confirmação
+      function openConfirmModal(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        confirmModal.classList.remove('hidden');
+      }
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => confirmModal.classList.add('hidden'));
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        if (confirmCallback) confirmCallback();
+        confirmModal.classList.add('hidden');
+      });
+
+      // Legenda & Ferramentas de Anotação
+      document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+        document.getElementById('legend-body').classList.toggle('hidden');
+        document.getElementById('legend-chevron').classList.toggle('rotate-180');
+      });
+
       document.querySelectorAll('.anno-tool-btn').forEach((btn) => {
         btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
       });
@@ -1648,18 +3185,18 @@
       });
       document.getElementById('btn-anno-undo').addEventListener('click', async () => {
         const inq = getActiveInquiry();
-        if (!inq || !Array.isArray(inq.annotations) || inq.annotations.length === 0) return;
+        if (!inq || !Array.isArray(inq.annotations) || !inq.annotations.length) return;
         inq.annotations.pop();
         renderAnnotations();
         await persistInquiry(inq);
       });
       document.getElementById('btn-anno-clear').addEventListener('click', () => {
         const inq = getActiveInquiry();
-        if (!inq || !Array.isArray(inq.annotations) || inq.annotations.length === 0) {
+        if (!inq || !Array.isArray(inq.annotations) || !inq.annotations.length) {
           showToast('Não há marcações para limpar.', 'info');
           return;
         }
-        openConfirmModal('Limpar Marcações', 'Apagar todos os desenhos de caneta e marca-texto deste quadro para todos os agentes?', async () => {
+        openConfirmModal('Limpar Marcações', 'Apagar todos os desenhos deste quadro para todos os agentes?', async () => {
           inq.annotations = [];
           renderAnnotations();
           await persistInquiry(inq);
@@ -1667,28 +3204,104 @@
         });
       });
 
+      // =========================================================================
+      // 13. CONSTRUTORES DE UI & ATALHOS DE TECLADO
+      // =========================================================================
+      function updateCategoryButtons() {
+        document.querySelectorAll('.cat-opt-btn').forEach((b) => {
+          const a = b.dataset.cat === selectedCategory;
+          b.classList.toggle('border-sky-500', a);
+          b.classList.toggle('bg-sky-500/15', a);
+          b.classList.toggle('border-slate-800', !a);
+          b.classList.toggle('bg-slate-950', !a);
+        });
+      }
+
+      function buildStaticUI() {
+        // Categorias no modal de Card
+        const catSel = document.getElementById('category-selector');
+        CATEGORIES.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.cat = c.id;
+          btn.className = 'cat-opt-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs text-slate-200 transition cursor-pointer';
+          btn.innerHTML = `<i class="fa-solid ${c.icon}" style="color:${c.color}"></i><span class="truncate">${c.label}</span>`;
+          btn.addEventListener('click', () => { selectedCategory = c.id; updateCategoryButtons(); });
+          catSel.appendChild(btn);
+        });
+
+        // Cores de Conexão no modal + Quick Picker + Legenda + Anotações
+        const connOpts = document.getElementById('conn-color-options');
+        const quickPicker = document.getElementById('quick-color-picker');
+        const legendList = document.getElementById('legend-colors-list');
+        const annoPicker = document.getElementById('anno-color-picker');
+
+        LINK_COLORS.forEach((c) => {
+          // Modal Conexão
+          const opt = document.createElement('button');
+          opt.type = 'button';
+          opt.dataset.hex = c.hex;
+          opt.className = 'conn-color-opt flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs text-slate-200 cursor-pointer';
+          opt.innerHTML = `<span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex}"></span><span class="truncate">${c.name}</span>`;
+          opt.addEventListener('click', () => { selectedConnColor = c.hex; updateConnModalUI(); });
+          connOpts.appendChild(opt);
+
+          // Quick Picker
+          const qp = document.createElement('button');
+          qp.type = 'button';
+          qp.title = c.name;
+          qp.className = `w-4 h-4 rounded-full transition-transform hover:scale-125 cursor-pointer ${c.hex === activeLinkColor ? 'ring-2 ring-white scale-110' : ''}`;
+          qp.style.backgroundColor = c.hex;
+          qp.addEventListener('click', () => {
+            activeLinkColor = c.hex;
+            quickPicker.querySelectorAll('button').forEach((b) => {
+              const a = b.style.backgroundColor === qp.style.backgroundColor;
+              b.classList.toggle('ring-2', a); b.classList.toggle('ring-white', a); b.classList.toggle('scale-110', a);
+            });
+          });
+          quickPicker.appendChild(qp);
+
+          // Legenda
+          const leg = document.createElement('div');
+          leg.className = 'flex items-center gap-2 text-slate-300';
+          leg.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.hex}"></span><span>${c.name}</span>`;
+          legendList.appendChild(leg);
+
+          // Anotações
+          const ap = document.createElement('button');
+          ap.type = 'button';
+          ap.dataset.hex = c.hex;
+          ap.title = c.name;
+          ap.className = `anno-color-btn w-4 h-4 rounded-full transition-transform hover:scale-125 cursor-pointer ${c.hex === annoColor ? 'ring-2 ring-white scale-110' : ''}`;
+          ap.style.backgroundColor = c.hex;
+          ap.addEventListener('click', () => {
+            annoColor = c.hex;
+            annoPicker.querySelectorAll('.anno-color-btn').forEach((b) => {
+              const a = b.dataset.hex === annoColor;
+              b.classList.toggle('ring-2', a); b.classList.toggle('ring-white', a); b.classList.toggle('scale-110', a);
+            });
+          });
+          annoPicker.appendChild(ap);
+        });
+      }
+
       window.addEventListener('beforeunload', () => {
-        if (!IS_DEMO_MODE && fbDb && currentPresenceInqId && currentUser) {
+        if (fbDb && currentPresenceInqId && currentUser) {
           fbDb.collection('inquiries').doc(currentPresenceInqId).collection('presence').doc(currentUser.uid).delete().catch(() => {});
         }
       });
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          [inquiryModal, cardModal, connModal, agentsModal, editAgentModal, document.getElementById('confirm-modal')].forEach((m) => m.classList.add('hidden'));
+          [resetModal, inquiryModal, cardModal, connModal, agentsModal, editAgentModal, confirmModal].forEach((m) => m.classList.add('hidden'));
           if (connectMode) toggleConnectMode(false);
           if (activeTool !== 'select') setActiveTool('select');
         }
       });
 
-      // =========================================================================
-      // 17. INICIALIZAÇÃO
-      // =========================================================================
-      buildCategorySelector();
-      buildConnColorOptions();
-      buildQuickColorPickerAndLegend();
-      buildAnnotationColorPicker();
+      buildStaticUI();
       renderLasersLoop();
-
-      if (IS_DEMO_MODE) {
-// ... existing code ... -->
+    });
+  </script>
+</body>
+</html>
