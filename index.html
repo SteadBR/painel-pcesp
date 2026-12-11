@@ -477,6 +477,10 @@
         <i class="fa-solid fa-users-viewfinder text-[11px]"></i>
         <span>Suspeitos</span>
       </button>
+      <button type="button" id="btn-view-autos" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-book-open text-[11px]"></i>
+        <span>Autos do IPL</span>
+      </button>
       <button type="button" id="btn-view-requests" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-file-signature text-[11px]"></i>
         <span>Solicitações</span>
@@ -833,6 +837,101 @@
           <div id="evidence-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </section>
+
+      <!-- PÁGINA DE AUTOS DO INQUÉRITO (ESTRUTURA COMPLETA DO IPL) -->
+      <section id="autos-page" class="hidden flex-1 h-full overflow-y-auto bg-tactical p-4 sm:p-6 z-10">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-lg">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-indigo-400"></i>
+                <span>Autos do Inquérito Policial (IPL)</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Estrutura completa do procedimento: Portaria, Boletim, Oitivas, Interrogatórios, Autos, Despachos, Indiciamento e Relatório Final.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="autos-search" placeholder="Buscar folha, peça ou pessoa..."
+                class="w-44 sm:w-52 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+              <select id="autos-filter-type" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                <option value="all">Todas as Peças</option>
+                <option value="Portaria / Abertura">Portaria / Abertura</option>
+                <option value="Boletim / Flagrante">Boletim / Flagrante</option>
+                <option value="Depoimento / Declarações">Depoimento / Declarações</option>
+                <option value="Interrogatório">Interrogatório</option>
+                <option value="Auto / Termo">Auto / Termo</option>
+                <option value="Despacho / Certidão">Despacho / Certidão</option>
+                <option value="Indiciamento">Indiciamento</option>
+                <option value="Relatório Final">Relatório Final</option>
+              </select>
+              <button type="button" id="btn-autos-print-dossier" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-print"></i> Dossiê Completo
+              </button>
+              <button type="button" id="btn-autos-add" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-indigo-900/30 transition">
+                <i class="fa-solid fa-plus"></i> Nova Peça / Termo
+              </button>
+            </div>
+          </div>
+
+          <!-- Capa / Metadados Oficiais do IPL -->
+          <div id="autos-cover-card" class="p-4 rounded-2xl bg-slate-900/85 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-indigo-300 flex items-center gap-2 uppercase tracking-wider">
+                <i class="fa-solid fa-folder-tree"></i>
+                <span>Autuação &amp; Capa do Inquérito</span>
+              </div>
+              <button type="button" id="btn-save-ipl-meta" class="px-3 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Salvar Dados da Autuação
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">BO / RDO de Origem</label>
+                <input type="text" id="ipl-meta-bo" placeholder="Ex: BO nº 1234/2026 - 1º DP"
+                  class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Tipificação Penal (Artigos)</label>
+                <input type="text" id="ipl-meta-crime" placeholder="Ex: Art. 157, §2º CP / Lei 12.850/13"
+                  class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Delegado(a) Presidente</label>
+                <input type="text" id="ipl-meta-delegado" placeholder="Nome do(a) Delegado(a)"
+                  class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Escrivão(ã) de Polícia</label>
+                <input type="text" id="ipl-meta-escrivao" placeholder="Nome do(a) Escrivão(ã)"
+                  class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Vara / Comarca</label>
+                <input type="text" id="ipl-meta-vara" placeholder="Ex: 1ª Vara Criminal de Cidade Paulista - SP"
+                  class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Prazo Legal / Situação</label>
+                <input type="text" id="ipl-meta-prazo" placeholder="Ex: 30 dias (Réu Solto) / Prorrogado"
+                  class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Modelos Prontos de Peças -->
+          <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800/90 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-indigo-400"></i>
+              <span>Peças &amp; Termos Prontos do Inquérito (clique para gerar)</span>
+            </div>
+            <div id="autos-templates-bar" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="autos-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="autos-list" class="space-y-3"></div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -1166,6 +1265,112 @@
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
           <button type="button" class="close-modal px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancelar</button>
           <button type="submit" id="btn-ev-submit" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white">Salvar Prova Pericial</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PEÇA DOS AUTOS DO IPL ==================== -->
+  <div id="modal-auto" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <h3 id="modal-auto-title" class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-indigo-400"></i>
+          <span>Nova Peça / Termo do Inquérito</span>
+        </h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-auto" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="auto-edit-id" />
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center gap-2">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-[11px] font-medium text-indigo-300 mb-1">Carregar Modelo Oficial de Peça</label>
+            <select id="auto-template" class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+          </div>
+          <button type="button" id="btn-apply-auto-template" class="mt-4 px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/40 text-xs font-semibold transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Aplicar Modelo
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Tipo de Peça *</label>
+            <select id="auto-type" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="Portaria / Abertura">Portaria / Abertura</option>
+              <option value="Boletim / Flagrante">Boletim / Flagrante</option>
+              <option value="Depoimento / Declarações">Depoimento / Declarações</option>
+              <option value="Interrogatório">Interrogatório</option>
+              <option value="Auto / Termo">Auto / Termo</option>
+              <option value="Despacho / Certidão">Despacho / Certidão</option>
+              <option value="Indiciamento">Indiciamento</option>
+              <option value="Relatório Final">Relatório Final</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Folhas (fls.)</label>
+            <input type="text" id="auto-folhas" placeholder="Ex: fls. 01-03"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Status</label>
+            <select id="auto-status" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="Minuta">Minuta</option>
+              <option value="Assinado">Assinado</option>
+              <option value="Juntado aos Autos">Juntado aos Autos</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Título da Peça / Termo *</label>
+          <input type="text" id="auto-title" required placeholder="Ex: Termo de Depoimento de Testemunha"
+            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Envolvido / Declarante</label>
+            <input type="text" id="auto-person" placeholder="Nome / Qualificação"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Card Vinculado</label>
+            <select id="auto-card-id" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="">Nenhum card específico</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Autoridade / Escrivão</label>
+            <input type="text" id="auto-authority" placeholder="Delegado / Escrivão"
+              class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Teor da Peça / Termo *</label>
+          <div class="rich-toolbar flex flex-wrap items-center gap-1 px-2 py-1.5 bg-slate-900 border border-b-0 border-slate-700 rounded-t-lg text-slate-300" data-target="auto-body">
+            <button type="button" data-cmd="bold" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs font-bold" title="Negrito"><i class="fa-solid fa-bold"></i></button>
+            <button type="button" data-cmd="italic" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs italic" title="Itálico"><i class="fa-solid fa-italic"></i></button>
+            <button type="button" data-cmd="underline" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs underline" title="Sublinhado"><i class="fa-solid fa-underline"></i></button>
+            <button type="button" data-cmd="strikeThrough" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs line-through" title="Tachado"><i class="fa-solid fa-strikethrough"></i></button>
+            <span class="w-px h-4 bg-slate-700 mx-0.5"></span>
+            <button type="button" data-cmd="justifyLeft" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Alinhar à Esquerda"><i class="fa-solid fa-align-left"></i></button>
+            <button type="button" data-cmd="justifyCenter" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Centralizar"><i class="fa-solid fa-align-center"></i></button>
+            <button type="button" data-cmd="justifyRight" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Alinhar à Direita"><i class="fa-solid fa-align-right"></i></button>
+            <button type="button" data-cmd="justifyFull" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Justificar"><i class="fa-solid fa-align-justify"></i></button>
+            <span class="w-px h-4 bg-slate-700 mx-0.5"></span>
+            <button type="button" data-cmd="insertUnorderedList" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Lista com Marcadores"><i class="fa-solid fa-list-ul"></i></button>
+            <button type="button" data-cmd="insertOrderedList" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Lista Numerada"><i class="fa-solid fa-list-ol"></i></button>
+            <span class="w-px h-4 bg-slate-700 mx-0.5"></span>
+            <button type="button" data-cmd="removeFormat" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-red-300 text-xs" title="Limpar Formatação"><i class="fa-solid fa-eraser"></i></button>
+          </div>
+          <div id="auto-body" contenteditable="true" data-placeholder="Redija o termo, depoimento, despacho ou relatório..."
+            class="rich-editor w-full min-h-[220px] max-h-[360px] overflow-y-auto px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-b-lg text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Salvar nos Autos</button>
         </div>
       </form>
     </div>
@@ -1944,7 +2149,7 @@
     }
 
     function closeAllModals() {
-      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-json", "modal-confirm", "modal-request", "modal-request-print", "modal-report", "modal-evidence"].forEach(function (id) {
+      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-json", "modal-confirm", "modal-request", "modal-request-print", "modal-report", "modal-evidence", "modal-auto"].forEach(function (id) {
         const el = $(id);
         if (el) el.classList.add("hidden");
       });
@@ -2972,6 +3177,7 @@
         if (state.viewMode === "requests") renderRequestsPage();
         if (state.viewMode === "reports") renderReportsPage();
         if (state.viewMode === "evidence") renderEvidencePage();
+        if (state.viewMode === "autos") renderAutosPage();
         return;
       }
 
@@ -2993,6 +3199,7 @@
       if (state.viewMode === "requests") renderRequestsPage();
       if (state.viewMode === "reports") renderReportsPage();
       if (state.viewMode === "evidence") renderEvidencePage();
+      if (state.viewMode === "autos") renderAutosPage();
     }
 
     function getCardPhotos(card) {
@@ -4043,26 +4250,30 @@
       state.viewMode = mode;
       const isBoard = mode === "board";
       const isSuspects = mode === "suspects";
+      const isAutos = mode === "autos";
       const isRequests = mode === "requests";
       const isReports = mode === "reports";
       const isEvidence = mode === "evidence";
 
       $("viewport").classList.toggle("hidden", !isBoard);
       $("suspects-page").classList.toggle("hidden", !isSuspects);
+      $("autos-page").classList.toggle("hidden", !isAutos);
       $("requests-page").classList.toggle("hidden", !isRequests);
       $("reports-page").classList.toggle("hidden", !isReports);
       $("evidence-page").classList.toggle("hidden", !isEvidence);
 
-      const activeCls = "px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition";
-      const inactiveCls = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition";
+      const activeCls = "px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition shrink-0";
+      const inactiveCls = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0";
 
       $("btn-view-board").className = isBoard ? activeCls : inactiveCls;
       $("btn-view-suspects").className = isSuspects ? activeCls : inactiveCls;
+      $("btn-view-autos").className = isAutos ? activeCls : inactiveCls;
       $("btn-view-requests").className = isRequests ? activeCls : inactiveCls;
       $("btn-view-reports").className = isReports ? activeCls : inactiveCls;
       $("btn-view-evidence").className = isEvidence ? activeCls : inactiveCls;
 
       if (isSuspects) renderSuspectsPage();
+      else if (isAutos) renderAutosPage();
       else if (isRequests) renderRequestsPage();
       else if (isReports) renderReportsPage();
       else if (isEvidence) renderEvidencePage();
@@ -5270,6 +5481,515 @@
     }
 
     /* ==========================================================================
+       12E. AUTOS DO INQUÉRITO POLICIAL (PEÇAS, OITIVAS, DESPACHOS & RELATÓRIO FINAL)
+       ========================================================================== */
+    const AUTO_TEMPLATES = [
+      {
+        id: "portaria_ipl",
+        label: "Portaria de Instauração",
+        type: "Portaria / Abertura",
+        title: "Portaria de Instauração de Inquérito Policial",
+        body:
+          "<b>PORTARIA</b><br><br>" +
+          "O(A) Delegado(a) de Polícia infra-assinado(a), no uso de suas atribuições legais conferidas pelo art. 5º e art. 6º do Código de Processo Penal e pela Lei nº 12.830/2013, tendo tomado conhecimento dos fatos narrados no Boletim de Ocorrência de origem, visando apurar a prática, em tese, do delito capitulado no(s) artigo(s) [tipificação], <b>RESOLVE</b> instaurar o presente <b>INQUÉRITO POLICIAL</b>.<br><br>" +
+          "Autue-se o expediente e, desde logo, determino ao(à) Sr.(a) Escrivão(ã) que proceda às seguintes diligências iniciais:<br>" +
+          "1. Juntada do Boletim de Ocorrência e eventuais documentos anexos;<br>" +
+          "2. Expedição de ofícios e requisições periciais pertinentes;<br>" +
+          "3. Oitiva da(s) vítima(s), testemunha(s) e interrogatório do(s) investigado(s);<br>" +
+          "4. Juntada de Folha de Antecedentes e pesquisas nos sistemas policiais.<br><br>" +
+          "Cumpra-se.<br>Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "boletim_ocorrencia",
+        label: "Boletim de Ocorrência (BO)",
+        type: "Boletim / Flagrante",
+        title: "Boletim de Ocorrência / Notícia-Crime",
+        body:
+          "<b>REGISTRO DE OCORRÊNCIA POLICIAL</b><br><br>" +
+          "<b>Data/Hora do Fato:</b> [data/hora]<br>" +
+          "<b>Local do Fato:</b> Cidade Paulista - SP<br>" +
+          "<b>Natureza:</b> [tipificação]<br>" +
+          "<b>Envolvidos:</b> Vítima(s) / Autor(es) / Testemunha(s)<br><br>" +
+          "<b>HISTÓRICO DA OCORRÊNCIA:</b><br>" +
+          "Descrever de forma objetiva e cronológica os fatos comunicados, providências iniciais adotadas pela equipe policial e bens/valores envolvidos."
+      },
+      {
+        id: "apfd_flagrante",
+        label: "Auto de Prisão em Flagrante (APFD)",
+        type: "Boletim / Flagrante",
+        title: "Auto de Prisão em Flagrante Delito (Art. 304 CPP)",
+        body:
+          "<b>AUTO DE PRISÃO EM FLAGRANTE DELITO</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, na Delegacia de Polícia, presente o(a) Delegado(a) de Polícia, comigo Escrivão(ã), compareceu o(a) Condutor(a) apresentando o(a) conduzido(a) preso(a) em situação de flagrância delitiva (art. 302 do CPP).<br><br>" +
+          "<b>1. OITIVA DO CONDUTOR:</b><br>Relato circunstanciado da abordagem e apreensão.<br><br>" +
+          "<b>2. OITIVA DAS TESTEMUNHAS:</b><br>Depoimento das testemunhas da prisão/fato.<br><br>" +
+          "<b>3. INTERROGATÓRIO DO CONDUZIDO:</b><br>Cientificado de seus direitos constitucionais (art. 5º, LXIII, CF), declarou que...<br><br>" +
+          "<b>4. DELIBERAÇÃO DA AUTORIDADE POLICIAL:</b><br>Ratificada a prisão em flagrante, expeça-se Nota de Culpa e comunique-se imediatamente ao Juízo, Ministério Público e Defensoria/Advogado."
+      },
+      {
+        id: "termo_declaracoes",
+        label: "Termo de Declarações (Vítima)",
+        type: "Depoimento / Declarações",
+        title: "Termo de Declarações da Vítima",
+        body:
+          "<b>TERMO DE DECLARAÇÕES</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, na Delegacia de Polícia, onde presente se achava o(a) Delegado(a) de Polícia, comigo Escrivão(ã), compareceu a vítima abaixo qualificada:<br>" +
+          "<b>Nome:</b> | <b>RG/CPF:</b> | <b>Filiação:</b> | <b>Endereço/Telefone:</b><br><br>" +
+          "Inquirida sobre os fatos constantes nos autos, <b>DECLAROU QUE:</b><br>" +
+          "[Inserir relato completo da vítima, horário, dinâmica, características dos autores, eventuais prejuízos e se deseja representar criminalmente, se aplicável].<br><br>" +
+          "Nada mais disse nem lhe foi perguntado. Lido e achado conforme, vai devidamente assinado."
+      },
+      {
+        id: "termo_depoimento",
+        label: "Termo de Depoimento (Testemunha)",
+        type: "Depoimento / Declarações",
+        title: "Termo de Depoimento de Testemunha (Art. 203 CPP)",
+        body:
+          "<b>TERMO DE DEPOIMENTO</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, na Delegacia de Polícia, presente o(a) Delegado(a) de Polícia, comigo Escrivão(ã), compareceu a testemunha abaixo qualificada:<br>" +
+          "<b>Nome:</b> | <b>RG/CPF:</b> | <b>Profissão:</b> | <b>Endereço:</b><br><br>" +
+          "Compromissada na forma da lei (art. 203 do CPP) e advertida das penas do art. 342 do Código Penal (falso testemunho), aos costumes disse nada lhe impedir. Inquirida, <b>RESPONDEU QUE:</b><br>" +
+          "[Inserir o depoimento detalhado da testemunha sobre os fatos presenciados ou de que teve ciência].<br><br>" +
+          "Nada mais disse. Lido e achado conforme, assina com a Autoridade Policial."
+      },
+      {
+        id: "termo_interrogatorio",
+        label: "Termo de Interrogatório (Investigado)",
+        type: "Interrogatório",
+        title: "Termo de Qualificação e Interrogatório (Art. 185 e ss. CPP)",
+        body:
+          "<b>TERMO DE QUALIFICAÇÃO E INTERROGATÓRIO</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, presente o(a) Delegado(a) de Polícia, comigo Escrivão(ã), compareceu o(a) investigado(a)/indiciado(a) abaixo qualificado(a), acompanhado(a) de seu(sua) Advogado(a) Dr.(a) [nome/OAB]:<br>" +
+          "<b>Nome:</b> | <b>RG/CPF:</b> | <b>Alcunha:</b> | <b>Filiação:</b> | <b>Endereço:</b><br><br>" +
+          "Cientificado(a) previamente de seus direitos constitucionais, inclusive do <b>direito ao silêncio</b> (art. 5º, LXIII, CF), sem que isso importe confissão ou prejuízo à defesa, passou-se ao interrogatório:<br><br>" +
+          "<b>1ª PARTE (Sobre a pessoa):</b> Estado civil, residência, meios de vida e eventuais processos anteriores.<br>" +
+          "<b>2ª PARTE (Sobre a acusação):</b> Perguntado se é verdadeira a imputação que lhe é feita, respondeu que...<br><br>" +
+          "Nada mais disse. Lido e achado conforme, segue assinado pelos presentes."
+      },
+      {
+        id: "reconhecimento_226",
+        label: "Auto de Reconhecimento (Art. 226 CPP)",
+        type: "Auto / Termo",
+        title: "Auto de Reconhecimento de Pessoa / Coisa (Art. 226 CPP)",
+        body:
+          "<b>AUTO DE RECONHECIMENTO DE PESSOA / COISA</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, observadas rigorosamente as formalidades do art. 226 do Código de Processo Penal:<br>" +
+          "1. Descrição prévia fornecida pelo reconhecedor antes da exibição;<br>" +
+          "2. Colocação da pessoa/objeto ao lado de outros semelhantes (alinhamento);<br>" +
+          "3. Resultado do reconhecimento (positivo / negativo / com dúvidas) e observações."
+      },
+      {
+        id: "auto_apreensao",
+        label: "Auto de Exibição e Apreensão",
+        type: "Auto / Termo",
+        title: "Auto de Exibição e Apreensão",
+        body:
+          "<b>AUTO DE EXIBIÇÃO E APREENSÃO</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, na presença das testemunhas instrumentárias, procedeu-se à exibição e formal apreensão dos seguintes objetos/bens relacionados à investigação:<br><br>" +
+          "<b>Item 01:</b> Descrição completa, marca, modelo, nº de série/IMEI, estado de conservação e <b>Lacre nº</b>.<br>" +
+          "<b>Item 02:</b> Descrição completa.<br><br>" +
+          "Os bens apreendidos permanecem sob custódia policial para encaminhamento pericial / depósito judicial."
+      },
+      {
+        id: "termo_restituicao",
+        label: "Termo de Restituição",
+        type: "Auto / Termo",
+        title: "Termo de Entrega e Restituição de Bem Apreendido",
+        body:
+          "<b>TERMO DE RESTITUIÇÃO</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, por determinação da Autoridade Policial (art. 120 do CPP), restituiu-se ao(à) legítimo(a) proprietário(a) / possuidor(a) [nome/RG/CPF] o bem apreendido nos autos, mediante assinatura e compromisso de apresentação quando requisitado."
+      },
+      {
+        id: "despacho_autoridade",
+        label: "Despacho / Ordem de Serviço",
+        type: "Despacho / Certidão",
+        title: "Despacho da Autoridade Policial",
+        body:
+          "<b>DESPACHO</b><br><br>" +
+          "Vistos os presentes autos.<br>" +
+          "Considerando os elementos até aqui coligidos, determino:<br>" +
+          "1. A expedição de Ordem de Serviço para diligências de campo;<br>" +
+          "2. A juntada das respostas aos ofícios e laudos pendentes;<br>" +
+          "3. O cumprimento das medidas no prazo legal.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "certidao_escrivao",
+        label: "Certidão / Termo de Juntada",
+        type: "Despacho / Certidão",
+        title: "Certidão / Termo de Juntada nos Autos",
+        body:
+          "<b>CERTIDÃO / TERMO DE JUNTADA</b><br><br>" +
+          "Certifico e dou fé que, nesta data, procedi à juntada aos presentes autos de Inquérito Policial dos documentos/peças que seguem às folhas indicadas, bem como cumpri as determinações constantes do r. despacho retro.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "indiciamento_formal",
+        label: "Despacho de Indiciamento",
+        type: "Indiciamento",
+        title: "Despacho Fundamentado de Indiciamento (Art. 2º, §6º, Lei 12.830/13)",
+        body:
+          "<b>DESPACHO DE INDICIAMENTO</b><br><br>" +
+          "A análise técnico-jurídica dos elementos informativos reunidos neste Inquérito Policial revela prova da materialidade delitiva e indícios suficientes de autoria em desfavor de <b>[Nome do Indiciado]</b>.<br><br>" +
+          "<b>1. MATERIALIDADE:</b> Laudos periciais, autos de apreensão e provas documentais.<br>" +
+          "<b>2. AUTORIA E CIRCUNSTÂNCIAS:</b> Depoimentos, extrações digitais, vínculos e demais provas.<br>" +
+          "<b>3. TIPIFICAÇÃO PENAL:</b> Incurso nas penas do(s) art.(s) [artigos].<br><br>" +
+          "Diante do exposto, <b>INDICIO FORMALMENTE</b> o(a) investigado(a) acima qualificado(a). Proceda-se à qualificação direta/indireta, identificação criminal (se cabível) e comunicações de praxe.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "relatorio_final_ipl",
+        label: "Relatório Final do IPL (Art. 10 CPP)",
+        type: "Relatório Final",
+        title: "Relatório Final de Inquérito Policial (Art. 10, §1º CPP)",
+        body:
+          "<b>RELATÓRIO FINAL</b><br><br>" +
+          "<b>MM. JUIZ(A) DE DIREITO / ILMO(A). SR(A). PROMOTOR(A) DE JUSTIÇA:</b><br><br>" +
+          "<b>1. SÍNTESE DOS FATOS:</b><br>Resumo da instauração do inquérito e do fato investigado.<br><br>" +
+          "<b>2. DILIGÊNCIAS REALIZADAS E PROVAS COLHIDAS:</b><br>" +
+          "- Oitivas de vítimas e testemunhas (fls. ...);<br>" +
+          "- Interrogatórios realizados (fls. ...);<br>" +
+          "- Apreensões e provas periciais juntadas (fls. ...);<br>" +
+          "- Laudos periciais e médico-legais anexados (fls. ...).<br><br>" +
+          "<b>3. ANÁLISE DE AUTORIA, MATERIALIDADE E INDICIAMENTO:</b><br>" +
+          "Exposição fundamentada da conclusão policial, com indicação expressa dos indiciados, tipificação penal e eventual arquivamento/diligência complementar.<br><br>" +
+          "<b>4. BENS APREENDIDOS E MEDIDAS CAUTELARES:</b><br>" +
+          "Relação de objetos apreendidos e eventuais mandados/representações em curso.<br><br>" +
+          "<b>5. ENCAMINHAMENTO:</b><br>" +
+          "Estando concluídas as investigações, remetam-se os presentes autos ao Poder Judiciário / Ministério Público, com as homenagens de estilo.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      }
+    ];
+
+    const AUTO_TYPE_BADGES = {
+      "Portaria / Abertura": "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+      "Boletim / Flagrante": "bg-rose-500/20 text-rose-300 border-rose-500/40",
+      "Depoimento / Declarações": "bg-sky-500/20 text-sky-300 border-sky-500/40",
+      "Interrogatório": "bg-orange-500/20 text-orange-300 border-orange-500/40",
+      "Auto / Termo": "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      "Despacho / Certidão": "bg-slate-700/40 text-slate-300 border-slate-600",
+      "Indiciamento": "bg-red-500/20 text-red-300 border-red-500/40",
+      "Relatório Final": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+    };
+
+    function renderAutosTemplatesBar() {
+      const bar = $("autos-templates-bar");
+      const sel = $("auto-template");
+      if (bar) {
+        bar.innerHTML = AUTO_TEMPLATES.map(function (tpl) {
+          return (
+            '<button type="button" class="btn-quick-auto-tpl px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
+              '<i class="fa-solid fa-file-contract text-indigo-400 text-[11px]"></i>' +
+              '<span>' + escapeHtml(tpl.label) + '</span>' +
+            '</button>'
+          );
+        }).join("");
+      }
+      if (sel) {
+        sel.innerHTML = '<option value="">Selecione um modelo de peça...</option>' + AUTO_TEMPLATES.map(function (tpl) {
+          return '<option value="' + tpl.id + '">' + escapeHtml(tpl.label + " (" + tpl.type + ")") + '</option>';
+        }).join("");
+      }
+    }
+
+    function applyAutoTemplateById(tplId) {
+      const tpl = AUTO_TEMPLATES.find(function (t) { return t.id === tplId; });
+      if (!tpl) return;
+      const dateStr = formatDateLongSP(Date.now());
+      const timeStr = formatDateTimeSP(Date.now());
+      $("auto-type").value = tpl.type;
+      $("auto-title").value = tpl.title;
+      const filled = tpl.body
+        .replace(/\[data\/hora\]/g, timeStr)
+        .replace(/\[data\]/g, dateStr);
+      setRichEditorValue("auto-body", filled);
+    }
+
+    function renderAutosPage() {
+      const listEl = $("autos-list");
+      const statsEl = $("autos-stats");
+      if (!listEl || !statsEl) return;
+
+      renderAutosTemplatesBar();
+
+      const metaInputs = ["ipl-meta-bo", "ipl-meta-crime", "ipl-meta-delegado", "ipl-meta-escrivao", "ipl-meta-vara", "ipl-meta-prazo"];
+      if (!state.activeIpl) {
+        metaInputs.forEach(function (id) { if ($(id)) $(id).value = ""; });
+        statsEl.innerHTML = "";
+        listEl.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Selecione ou crie um inquérito na barra lateral para gerenciar os autos, depoimentos e relatórios.</div>';
+        return;
+      }
+
+      const meta = state.activeIpl.meta || {};
+      if ($("ipl-meta-bo")) $("ipl-meta-bo").value = meta.bo || "";
+      if ($("ipl-meta-crime")) $("ipl-meta-crime").value = meta.crime || "";
+      if ($("ipl-meta-delegado")) $("ipl-meta-delegado").value = meta.delegado || "";
+      if ($("ipl-meta-escrivao")) $("ipl-meta-escrivao").value = meta.escrivao || "";
+      if ($("ipl-meta-vara")) $("ipl-meta-vara").value = meta.vara || "Cidade Paulista - SP";
+      if ($("ipl-meta-prazo")) $("ipl-meta-prazo").value = meta.prazo || "";
+
+      const allAutos = Array.isArray(state.activeIpl.autos) ? state.activeIpl.autos : [];
+      const cards = Array.isArray(state.activeIpl.cards) ? state.activeIpl.cards : [];
+      const editable = canEditBoard();
+
+      const total = allAutos.length;
+      const oitivas = allAutos.filter(function (a) { return a.type === "Depoimento / Declarações" || a.type === "Interrogatório"; }).length;
+      const termos = allAutos.filter(function (a) { return a.type === "Auto / Termo" || a.type === "Despacho / Certidão" || a.type === "Portaria / Abertura"; }).length;
+      const conclusivos = allAutos.filter(function (a) { return a.type === "Indiciamento" || a.type === "Relatório Final"; }).length;
+
+      statsEl.innerHTML =
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-slate-400">Total de Peças nos Autos</div><div class="text-xl font-bold text-white mt-0.5">' + total + '</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-sky-300">Oitivas &amp; Interrogatórios</div><div class="text-xl font-bold text-sky-300 mt-0.5">' + oitivas + '</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-indigo-300">Portarias, Autos &amp; Despachos</div><div class="text-xl font-bold text-indigo-300 mt-0.5">' + termos + '</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-emerald-300">Indiciamentos / Relatório Final</div><div class="text-xl font-bold text-emerald-300 mt-0.5">' + conclusivos + '</div></div>';
+
+      const typeFilter = $("autos-filter-type") ? $("autos-filter-type").value : "all";
+      const q = ($("autos-search") ? $("autos-search").value : "").trim().toLowerCase();
+
+      const filtered = allAutos.filter(function (a) {
+        const okType = typeFilter === "all" || a.type === typeFilter;
+        const hay = [a.title, a.folhas, a.person, a.authority, stripHtmlToText(a.body || "")].join(" ").toLowerCase();
+        const okSearch = !q || hay.includes(q);
+        return okType && okSearch;
+      }).slice().sort(function (a, b) {
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Nenhuma peça juntada aos autos ainda. Clique em um modelo acima (ex: <strong>Portaria de Instauração</strong> ou <strong>Termo de Depoimento</strong>) para iniciar.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function (item) {
+        const typeCls = AUTO_TYPE_BADGES[item.type] || AUTO_TYPE_BADGES["Despacho / Certidão"];
+        const linkedCard = item.cardId ? cards.find(function (c) { return c.id === item.cardId; }) : null;
+        const dateStr = item.createdAt ? formatDateTimeSP(item.createdAt) : "";
+
+        return (
+          '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition shadow-md space-y-3" data-auto-id="' + escapeHtml(item.id) + '">' +
+            '<div class="flex flex-wrap items-start justify-between gap-3">' +
+              '<div class="space-y-1 min-w-0 flex-1">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  (item.folhas ? '<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-950 text-indigo-200 border border-indigo-500/40">' + escapeHtml(item.folhas) + '</span>' : '') +
+                  '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ' + typeCls + '">' + escapeHtml(item.type || "Peça") + '</span>' +
+                  '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800">' + escapeHtml(item.status || "Minuta") + '</span>' +
+                  '<span class="text-[11px] text-slate-500">' + escapeHtml(dateStr) + ' (SP)</span>' +
+                '</div>' +
+                '<h3 class="text-sm font-bold text-white">' + escapeHtml(item.title || "Peça do Inquérito") + '</h3>' +
+                (item.person ? '<p class="text-xs text-slate-300"><span class="text-slate-500">Envolvido / Declarante:</span> ' + escapeHtml(item.person) + '</p>' : '') +
+                (linkedCard ? '<p class="text-xs text-sky-300"><i class="fa-solid fa-link mr-1 text-[10px]"></i>Card vinculado: <strong>' + escapeHtml(linkedCard.title || "") + '</strong></p>' : '') +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                '<button type="button" class="btn-auto-print px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-semibold border border-slate-700 flex items-center gap-1.5" title="Visualizar / Imprimir Peça">' +
+                  '<i class="fa-solid fa-print"></i><span class="hidden sm:inline">Documento</span>' +
+                '</button>' +
+                (editable ? (
+                  '<button type="button" class="btn-auto-edit px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
+                  '<button type="button" class="btn-auto-del px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs border border-slate-700" title="Excluir"><i class="fa-solid fa-trash"></i></button>'
+                ) : '') +
+              '</div>' +
+            '</div>' +
+            (item.body ? '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-300 whitespace-pre-wrap line-clamp-3">' + escapeHtml(stripHtmlToText(item.body)) + '</div>' : '') +
+            '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">' +
+              '<span>Subscritor: <strong class="text-slate-300">' + escapeHtml(item.authority || item.createdByName || "Autoridade Policial") + '</strong></span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function openAutoModal(item, templateId) {
+      if (!state.activeIpl) {
+        showToast("Selecione ou crie um inquérito primeiro.", "error");
+        return;
+      }
+      if (!canEditBoard()) {
+        showToast("Seu perfil é somente visualização.", "error");
+        return;
+      }
+      closeAllModals();
+      renderAutosTemplatesBar();
+      $("form-auto").reset();
+
+      const cards = Array.isArray(state.activeIpl.cards) ? state.activeIpl.cards : [];
+      $("auto-card-id").innerHTML = '<option value="">Nenhum card específico</option>' + cards.map(function (c) {
+        const cat = CATEGORIES[normalizeCategory(c.category)];
+        return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml((c.title || "Sem título") + " [" + cat.label + "]") + '</option>';
+      }).join("");
+
+      const defaultAuth = (state.activeIpl.meta && state.activeIpl.meta.delegado)
+        || (state.userProfile ? state.userProfile.nome : "")
+        || "";
+
+      if (item) {
+        $("modal-auto-title").innerHTML = '<i class="fa-solid fa-book-open text-indigo-400"></i> <span>Editar Peça dos Autos</span>';
+        $("auto-edit-id").value = item.id || "";
+        $("auto-type").value = item.type || "Depoimento / Declarações";
+        $("auto-folhas").value = item.folhas || "";
+        $("auto-status").value = item.status || "Minuta";
+        $("auto-title").value = item.title || "";
+        $("auto-person").value = item.person || "";
+        $("auto-card-id").value = item.cardId || "";
+        $("auto-authority").value = item.authority || defaultAuth;
+        setRichEditorValue("auto-body", item.body || "");
+      } else {
+        $("modal-auto-title").innerHTML = '<i class="fa-solid fa-book-open text-indigo-400"></i> <span>Nova Peça / Termo do Inquérito</span>';
+        $("auto-edit-id").value = "";
+        $("auto-authority").value = defaultAuth;
+        $("auto-status").value = "Minuta";
+        setRichEditorValue("auto-body", "");
+        if (templateId) {
+          $("auto-template").value = templateId;
+          applyAutoTemplateById(templateId);
+        }
+      }
+
+      $("modal-auto").classList.remove("hidden");
+    }
+
+    async function handleAutoSubmit(e) {
+      e.preventDefault();
+      if (!state.activeIpl || !canEditBoard()) return;
+
+      const editId = $("auto-edit-id").value.trim();
+      const existing = Array.isArray(state.activeIpl.autos) ? state.activeIpl.autos.slice() : [];
+      const now = Date.now();
+      const currentName = state.userProfile ? state.userProfile.nome : (state.currentUser ? state.currentUser.email : "Agente");
+
+      const payload = {
+        id: editId || uid("auto"),
+        type: $("auto-type").value,
+        folhas: $("auto-folhas").value.trim(),
+        status: $("auto-status").value,
+        title: $("auto-title").value.trim(),
+        person: $("auto-person").value.trim(),
+        cardId: $("auto-card-id").value,
+        authority: $("auto-authority").value.trim() || currentName,
+        body: getRichEditorValue("auto-body"),
+        updatedAt: now
+      };
+
+      if (editId) {
+        const idx = existing.findIndex(function (x) { return x.id === editId; });
+        if (idx >= 0) {
+          payload.createdAt = existing[idx].createdAt || now;
+          payload.createdByName = existing[idx].createdByName || currentName;
+          existing[idx] = payload;
+        } else {
+          payload.createdAt = now;
+          payload.createdByName = currentName;
+          existing.push(payload);
+        }
+      } else {
+        payload.createdAt = now;
+        payload.createdByName = currentName;
+        existing.push(payload);
+      }
+
+      await saveActiveIplPatch({ autos: existing });
+      closeAllModals();
+      showToast(editId ? "Peça atualizada." : "Peça juntada aos autos!", "success");
+    }
+
+    function renderAutoOfficialHtml(item, ipl) {
+      const dateFormatted = formatDateLongSP(item.createdAt || Date.now());
+      const timeFormatted = formatDateTimeSP(item.createdAt || Date.now());
+      const meta = (ipl && ipl.meta) ? ipl.meta : {};
+
+      return (
+        '<div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:14px; margin-bottom:18px;">' +
+          '<img src="' + BRASAO_PCSP_SRC + '" alt="Brasão de Armas PCESP" style="width:72px; height:auto; margin:0 auto 8px auto; display:block;" />' +
+          '<div style="font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#334155;">Secretaria da Segurança Pública</div>' +
+          '<div style="font-size:15px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:#0f172a; margin-top:2px;">Polícia Civil do Estado de São Paulo</div>' +
+          '<div style="font-size:11px; font-weight:600; color:#475569; margin-top:2px;">Delegacia de Polícia — ' + escapeHtml(LOCAL_CIDADE_PADRAO) + '</div>' +
+          '<div style="font-size:11px; color:#475569; margin-top:4px;">' +
+            'Inquérito Policial: <strong>' + escapeHtml((ipl && ipl.numero) || "N/I") + '</strong>' +
+            (meta.bo ? ' &bull; BO: <strong>' + escapeHtml(meta.bo) + '</strong>' : '') +
+            (item.folhas ? ' &bull; <strong>' + escapeHtml(item.folhas) + '</strong>' : '') +
+          '</div>' +
+        '</div>' +
+
+        '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; font-size:12px;">' +
+          '<div>' +
+            '<div><strong>Peça:</strong> ' + escapeHtml(item.type || "Termo") + '</div>' +
+            (item.person ? '<div><strong>Envolvido / Declarante:</strong> ' + escapeHtml(item.person) + '</div>' : '') +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<div>' + escapeHtml(LOCAL_CIDADE_NOME + ", " + dateFormatted) + '</div>' +
+            '<div style="font-size:11px; color:#475569;">' + escapeHtml(timeFormatted) + ' (Horário de Brasília/SP)</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="text-align:center; font-size:14px; font-weight:700; text-transform:uppercase; margin:12px 0 16px 0; color:#0f172a;">' +
+          escapeHtml(item.title || "") +
+        '</div>' +
+
+        '<div style="text-align:justify; font-size:13px; line-height:1.7; color:#0f172a;">' +
+          formatRichOrPlainHtml(item.body || "") +
+        '</div>' +
+
+        '<div style="margin-top:40px; text-align:center; font-size:12px;">' +
+          '<div style="width:260px; border-top:1px solid #0f172a; margin:0 auto 6px auto;"></div>' +
+          '<div style="font-weight:700; text-transform:uppercase;">' + escapeHtml(item.authority || item.createdByName || "Autoridade Policial") + '</div>' +
+          '<div style="font-size:11px; color:#475569;">Polícia Civil do Estado de São Paulo — ' + escapeHtml(LOCAL_CIDADE_PADRAO) + '</div>' +
+        '</div>'
+      );
+    }
+
+    function openAutoPrintModal(item) {
+      if (!item || !state.activeIpl) return;
+      closeAllModals();
+      $("req-print-document").innerHTML = renderAutoOfficialHtml(item, state.activeIpl);
+      $("modal-request-print").classList.remove("hidden");
+    }
+
+    function openFullDossierPrintModal() {
+      if (!state.activeIpl) {
+        showToast("Selecione um inquérito primeiro.", "error");
+        return;
+      }
+      const ipl = state.activeIpl;
+      const meta = ipl.meta || {};
+      const autos = Array.isArray(ipl.autos) ? ipl.autos.slice().sort(function (a, b) {
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      }) : [];
+
+      closeAllModals();
+
+      const coverHtml =
+        '<div style="text-align:center; border:2px solid #0f172a; padding:24px; margin-bottom:28px;">' +
+          '<img src="' + BRASAO_PCSP_SRC + '" alt="Brasão de Armas PCESP" style="width:88px; height:auto; margin:0 auto 12px auto; display:block;" />' +
+          '<div style="font-size:12px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#334155;">Secretaria da Segurança Pública</div>' +
+          '<div style="font-size:17px; font-weight:800; text-transform:uppercase; color:#0f172a; margin-top:4px;">Polícia Civil do Estado de São Paulo</div>' +
+          '<div style="font-size:12px; font-weight:600; color:#475569; margin-top:4px;">Delegacia de Polícia — ' + escapeHtml(LOCAL_CIDADE_PADRAO) + '</div>' +
+          '<div style="margin:20px 0; padding:12px; background:#f8fafc; border-top:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1;">' +
+            '<div style="font-size:16px; font-weight:800; color:#0f172a;">AUTOS DE INQUÉRITO POLICIAL</div>' +
+            '<div style="font-size:14px; font-weight:700; color:#1e293b; margin-top:4px;">IPL Nº ' + escapeHtml(ipl.numero || "N/I") + (ipl.operacao ? ' — Operação ' + escapeHtml(ipl.operacao) : '') + '</div>' +
+          '</div>' +
+          '<div style="text-align:left; font-size:12px; line-height:1.8;">' +
+            '<div><strong>BO / Origem:</strong> ' + escapeHtml(meta.bo || "-") + '</div>' +
+            '<div><strong>Tipificação Penal:</strong> ' + escapeHtml(meta.crime || "-") + '</div>' +
+            '<div><strong>Delegado(a) Presidente:</strong> ' + escapeHtml(meta.delegado || "-") + '</div>' +
+            '<div><strong>Escrivão(ã):</strong> ' + escapeHtml(meta.escrivao || "-") + '</div>' +
+            '<div><strong>Vara / Comarca:</strong> ' + escapeHtml(meta.vara || LOCAL_CIDADE_PADRAO) + '</div>' +
+            '<div><strong>Prazo / Situação:</strong> ' + escapeHtml(meta.prazo || ipl.status || "-") + '</div>' +
+            '<div><strong>Total de Peças Juntadas:</strong> ' + autos.length + '</div>' +
+          '</div>' +
+        '</div>';
+
+      const piecesHtml = autos.length > 0
+        ? autos.map(function (item) {
+            return '<div style="page-break-before:always; border-top:2px dashed #cbd5e1; padding-top:24px; margin-top:24px;">' +
+              renderAutoOfficialHtml(item, ipl) +
+            '</div>';
+          }).join("")
+        : '<p style="text-align:center; font-size:12px; color:#64748b;">Nenhuma peça juntada aos autos até o momento.</p>';
+
+      $("req-print-document").innerHTML = coverHtml + piecesHtml;
+      $("modal-request-print").classList.remove("hidden");
+    }
+
+    /* ==========================================================================
        13. INICIALIZAÇÃO SEGURA (DOMContentLoaded)
        ========================================================================== */
     document.addEventListener("DOMContentLoaded", function () {
@@ -5829,6 +6549,7 @@
       $("btn-view-board").addEventListener("click", function () { switchWorkspaceView("board"); });
       $("btn-view-suspects").addEventListener("click", function () { switchWorkspaceView("suspects"); });
       $("btn-view-requests").addEventListener("click", function () { switchWorkspaceView("requests"); });
+      $("btn-view-autos").addEventListener("click", function () { switchWorkspaceView("autos"); });
       $("btn-view-reports").addEventListener("click", function () { switchWorkspaceView("reports"); });
       $("btn-view-evidence").addEventListener("click", function () { switchWorkspaceView("evidence"); });
 
@@ -5886,6 +6607,63 @@
         });
         await saveActiveIplPatch({ reports: nextReps });
         showToast("Status atualizado para " + sel.value + ".", "success");
+      });
+
+      $("autos-filter-type").addEventListener("change", renderAutosPage);
+      $("autos-search").addEventListener("input", renderAutosPage);
+      $("btn-autos-add").addEventListener("click", function () { openAutoModal(null, null); });
+      $("btn-autos-print-dossier").addEventListener("click", openFullDossierPrintModal);
+      $("btn-save-ipl-meta").addEventListener("click", async function () {
+        if (!state.activeIpl || !canEditBoard()) return;
+        const meta = {
+          bo: $("ipl-meta-bo").value.trim(),
+          crime: $("ipl-meta-crime").value.trim(),
+          delegado: $("ipl-meta-delegado").value.trim(),
+          escrivao: $("ipl-meta-escrivao").value.trim(),
+          vara: $("ipl-meta-vara").value.trim() || LOCAL_CIDADE_PADRAO,
+          prazo: $("ipl-meta-prazo").value.trim()
+        };
+        await saveActiveIplPatch({ meta: meta });
+        showToast("Dados da autuação salvos!", "success");
+      });
+      $("btn-apply-auto-template").addEventListener("click", function () {
+        const tplId = $("auto-template").value;
+        if (!tplId) { showToast("Selecione um modelo primeiro.", "error"); return; }
+        applyAutoTemplateById(tplId);
+        showToast("Modelo aplicado!", "success");
+      });
+      $("autos-templates-bar").addEventListener("click", function (e) {
+        const btn = e.target.closest(".btn-quick-auto-tpl");
+        if (!btn) return;
+        openAutoModal(null, btn.getAttribute("data-tpl-id"));
+      });
+      $("form-auto").addEventListener("submit", function (e) {
+        if (!stripHtmlToText(getRichEditorValue("auto-body"))) {
+          e.preventDefault();
+          showToast("Preencha o teor da peça.", "error");
+          return;
+        }
+        handleAutoSubmit(e);
+      });
+      $("autos-list").addEventListener("click", function (e) {
+        const wrap = e.target.closest("[data-auto-id]");
+        if (!wrap || !state.activeIpl) return;
+        const autoId = wrap.getAttribute("data-auto-id");
+        const autos = Array.isArray(state.activeIpl.autos) ? state.activeIpl.autos : [];
+        const item = autos.find(function (a) { return a.id === autoId; });
+        if (!item) return;
+
+        if (e.target.closest(".btn-auto-print")) {
+          openAutoPrintModal(item);
+        } else if (e.target.closest(".btn-auto-edit")) {
+          openAutoModal(item, null);
+        } else if (e.target.closest(".btn-auto-del")) {
+          openConfirm("Excluir Peça dos Autos", "Deseja remover permanentemente esta peça do inquérito?", async function () {
+            const next = autos.filter(function (a) { return a.id !== autoId; });
+            await saveActiveIplPatch({ autos: next });
+            showToast("Peça removida dos autos.", "success");
+          });
+        }
       });
 
       $("evidence-filter-type").addEventListener("change", renderEvidencePage);
