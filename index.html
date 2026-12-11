@@ -718,12 +718,16 @@
             <div class="flex flex-wrap items-center gap-2">
               <select id="requests-filter-type" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
                 <option value="all">Todos os Tipos</option>
-                <option value="Mandado de Prisão">Mandado de Prisão</option>
                 <option value="Mandado de Busca e Apreensão">Mandado de Busca e Apreensão</option>
-                <option value="Quebra de Sigilo">Quebra de Sigilo</option>
-                <option value="Interceptação / Dados">Interceptação / Dados</option>
-                <option value="Ofício">Ofício</option>
-                <option value="Requisição Pericial">Requisição Pericial</option>
+                <option value="Mandado de Prisão">Mandado de Prisão (Temporária / Preventiva)</option>
+                <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
+                <option value="Interceptação / Dados">Interceptação Telefônica / Telemática</option>
+                <option value="Sequestro / Bloqueio de Bens">Sequestro / Bloqueio de Bens</option>
+                <option value="Corregedoria Civil / Militar">Corregedoria Civil / Militar</option>
+                <option value="Ministério Público / Prazo">Ministério Público / Dilação de Prazo</option>
+                <option value="Requisição Pericial">Requisição Pericial (IC / IML)</option>
+                <option value="Órgãos Externos / Bancos / Operadoras">Órgãos Externos / Bancos / Operadoras</option>
+                <option value="Ofício">Ofício Geral / CFTV / SAP</option>
                 <option value="Outros">Outros</option>
               </select>
               <select id="requests-filter-status" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
@@ -739,6 +743,14 @@
                 <i class="fa-solid fa-plus"></i> Nova Solicitação
               </button>
             </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800/90 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-sky-400"></i>
+              <span>Modelos Prontos de Representações, Mandados, Corregedorias &amp; Ofícios (clique para gerar)</span>
+            </div>
+            <div id="request-templates-bar" class="flex flex-wrap gap-2"></div>
           </div>
 
           <div id="requests-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
@@ -947,17 +959,31 @@
       </div>
       <form id="form-request" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="req-edit-id" />
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center gap-2">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-[11px] font-medium text-sky-300 mb-1">Carregar Modelo Oficial de Solicitação / Ofício</label>
+            <select id="req-template" class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500"></select>
+          </div>
+          <button type="button" id="btn-apply-req-template" class="mt-4 px-3 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 text-xs font-semibold transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Aplicar Modelo
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Tipo de Solicitação *</label>
             <select id="req-type" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
-              <option value="Mandado de Prisão">Mandado de Prisão</option>
-              <option value="Mandado de Busca e Apreensão">Mandado de Busca e Apreensão</option>
-              <option value="Quebra de Sigilo">Quebra de Sigilo</option>
-              <option value="Interceptação / Dados">Interceptação / Dados</option>
-              <option value="Ofício">Ofício</option>
-              <option value="Requisição Pericial">Requisição Pericial</option>
-              <option value="Outros">Outros</option>
+                <option value="Mandado de Busca e Apreensão">Mandado de Busca e Apreensão</option>
+                <option value="Mandado de Prisão">Mandado de Prisão (Temporária / Preventiva)</option>
+                <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
+                <option value="Interceptação / Dados">Interceptação Telefônica / Telemática</option>
+                <option value="Sequestro / Bloqueio de Bens">Sequestro / Bloqueio de Bens</option>
+                <option value="Corregedoria Civil / Militar">Corregedoria Civil / Militar</option>
+                <option value="Ministério Público / Prazo">Ministério Público / Dilação de Prazo</option>
+                <option value="Requisição Pericial">Requisição Pericial (IC / IML)</option>
+                <option value="Órgãos Externos / Bancos / Operadoras">Órgãos Externos / Bancos / Operadoras</option>
+                <option value="Ofício">Ofício Geral / CFTV / SAP</option>
+                <option value="Outros">Outros</option>
             </select>
           </div>
           <div>
@@ -2116,6 +2142,49 @@
         timeZone: SP_TIMEZONE,
         day: "2-digit", month: "long", year: "numeric"
       }).format(d);
+    }
+
+    function getCurrentYearSP() {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: SP_TIMEZONE,
+        year: "numeric"
+      }).format(new Date());
+    }
+
+    function getNextSequentialDocNumber(items, prefix) {
+      const year = getCurrentYearSP();
+      const list = Array.isArray(items) ? items : [];
+      let maxNum = 0;
+      list.forEach(function (item) {
+        const raw = String((item && item.number) || "");
+        const m = raw.match(/(\d{1,5})\s*\/\s*(\d{4})/);
+        if (m && m[2] === year) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      if (maxNum === 0 && list.length > 0) {
+        maxNum = list.length;
+      }
+      const nextStr = String(maxNum + 1).padStart(3, "0") + "/" + year + " - PCESP";
+      return prefix ? (prefix + " " + nextStr) : nextStr;
+    }
+
+    function getNextFolhaNumber(autosList) {
+      const list = Array.isArray(autosList) ? autosList : [];
+      let maxF = 0;
+      list.forEach(function (item) {
+        const raw = String((item && item.folhas) || "");
+        const nums = raw.match(/\d+/g);
+        if (nums) {
+          nums.forEach(function (ns) {
+            const n = parseInt(ns, 10);
+            if (!isNaN(n) && n > maxF) maxF = n;
+          });
+        }
+      });
+      if (maxF === 0 && list.length > 0) maxF = list.length;
+      return "fls. " + String(maxF + 1).padStart(2, "0");
     }
 
     function sanitizeRichHtml(rawHtml) {
@@ -4558,15 +4627,339 @@
       "Mandado de Busca e Apreensão": "bg-orange-500/20 text-orange-300 border-orange-500/40",
       "Quebra de Sigilo": "bg-purple-500/20 text-purple-300 border-purple-500/40",
       "Interceptação / Dados": "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
-      "Ofício": "bg-sky-500/20 text-sky-300 border-sky-500/40",
+      "Sequestro / Bloqueio de Bens": "bg-rose-500/20 text-rose-300 border-rose-500/40",
+      "Corregedoria Civil / Militar": "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      "Ministério Público / Prazo": "bg-teal-500/20 text-teal-300 border-teal-500/40",
       "Requisição Pericial": "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
+      "Órgãos Externos / Bancos / Operadoras": "bg-blue-500/20 text-blue-300 border-blue-500/40",
+      "Ofício": "bg-sky-500/20 text-sky-300 border-sky-500/40",
       "Outros": "bg-slate-700/40 text-slate-300 border-slate-600"
     };
+
+    const REQUEST_TEMPLATES = [
+      {
+        id: "req_busca_apreensao",
+        label: "Mandado: Busca e Apreensão",
+        type: "Mandado de Busca e Apreensão",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Expedição de Mandado de Busca e Apreensão Domiciliar (Art. 240 CPP)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "A Polícia Civil do Estado de São Paulo, nos autos do Inquérito Policial nº [ipl], vem respeitosamente à presença de Vossa Excelência <b>REPRESENTAR</b> pela expedição de <b>MANDADO DE BUSCA E APREENSÃO DOMICILIAR</b>, com fundamento no art. 5º, XI, da Constituição Federal e art. 240 e seguintes do Código de Processo Penal.<br><br>" +
+          "<b>1. SÍNTESE FÁTICA E FUNDAMENTAÇÃO (FUMUS COMISSI DELICTI):</b><br>" +
+          "Descrever os indícios de autoria, materialidade, diligências de campo, levantamentos de inteligência e a vinculação do imóvel aos fatos investigados.<br><br>" +
+          "<b>2. ENDEREÇO(S) ALVO(S):</b><br>" +
+          "- Imóvel residencial / comercial situado à [endereço completo, Cidade Paulista - SP], pertencente/ocupado por [nome/qualificação].<br><br>" +
+          "<b>3. OBJETOS BUSCADOS E PERICULUM IN MORA:</b><br>" +
+          "Autorização para apreensão de aparelhos celulares, computadores, mídias de armazenamento, documentos, valores em espécie, armas de fogo, munições ou outros elementos probatórios pertinentes ao delito, bem como autorização para acesso ao conteúdo armazenado nos dispositivos apreendidos (art. 240, §1º, CPP).<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_prisao_temporaria",
+        label: "Mandado: Prisão Temporária",
+        type: "Mandado de Prisão",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Decretação de Prisão Temporária (Lei nº 7.960/1989)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], a Autoridade Policial vem <b>REPRESENTAR</b> pela decretação da <b>PRISÃO TEMPORÁRIA</b> pelo prazo de [5 / 30] dias em desfavor de <b>[Nome completo e qualificação]</b>, com fulcro no art. 1º, incisos I e III, da Lei nº 7.960/1989.<br><br>" +
+          "<b>1. FUNDADAS RAZÕES DE AUTORIA E PARTICIPAÇÃO:</b><br>" +
+          "Expor depoimentos, reconhecimentos, imagens e provas técnicas que vinculam o representado ao crime.<br><br>" +
+          "<b>2. IMPRESCINDIBILIDADE PARA AS INVESTIGAÇÕES:</b><br>" +
+          "Justificar a necessidade da custódia temporária para conclusão de oitivas, acareações, cumprimentos de busca e apreensão e identificação de comparsas.<br><br>" +
+          "<b>3. PEDIDO:</b><br>" +
+          "Requer-se a decretação da prisão temporária e a expedição do respectivo Mandado de Prisão junto ao BNMP/CNJ.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_prisao_preventiva",
+        label: "Mandado: Prisão Preventiva",
+        type: "Mandado de Prisão",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Decretação de Prisão Preventiva (Art. 312 e 313 CPP)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "A Autoridade Policial que esta subscreve, nos autos do Inquérito Policial nº [ipl], vem <b>REPRESENTAR</b> pela decretação da <b>PRISÃO PREVENTIVA</b> de <b>[Nome completo e qualificação]</b>, nos termos dos arts. 311, 312 e 313 do Código de Processo Penal.<br><br>" +
+          "<b>1. PROVA DA MATERIALIDADE E INDÍCIOS SUFICIENTES DE AUTORIA:</b><br>" +
+          "Relacionar laudos, depoimentos e demais elementos probatórios coligidos.<br><br>" +
+          "<b>2. REQUISITOS CAUTELARES (ART. 312 CPP):</b><br>" +
+          "- Garantia da ordem pública / risco de reiteração delitiva;<br>" +
+          "- Conveniência da instrução criminal (intimidação de testemunhas / destruição de provas);<br>" +
+          "- Garantia de aplicação da lei penal (risco de fuga).<br><br>" +
+          "<b>3. INSUFICIÊNCIA DAS MEDIDAS CAUTELARES DIVERSAS (ART. 319 CPP):</b><br>" +
+          "Demonstrar por que medidas alternativas não são adequadas ao caso concreto.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_quebra_telematica",
+        label: "Quebra de Sigilo Telemático / ERBs",
+        type: "Quebra de Sigilo",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Quebra de Sigilo de Dados Telefônicos, ERBs e Registros Telemáticos (Lei 12.965/14)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], representa-se a Vossa Excelência pela <b>QUEBRA DE SIGILO DE DADOS TELEFÔNICOS E TELEMÁTICOS</b>:<br><br>" +
+          "<b>1. LINHAS / IDENTIFICADORES / CONTAS ALVO:</b><br>" +
+          "- Terminal telefônico / IMEI / IP / Conta Google / Apple / WhatsApp / Instagram: [especificar];<br>" +
+          "- Período abrangido: [data início] a [data fim].<br><br>" +
+          "<b>2. DADOS REQUISITADOS:</b><br>" +
+          "- Bilhetagem (extrato de chamadas e SMS), com indicação das <b>ERBs (Estações Rádio-Base)</b> e azimute;<br>" +
+          "- Dados cadastrais completos, registros de conexão (IP/porta lógica/timestamp em UTC-3) e backup em nuvem vinculado.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_interceptacao",
+        label: "Interceptação Telefônica (Lei 9.296/96)",
+        type: "Interceptação / Dados",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Interceptação Telefônica e Telemática (Lei nº 9.296/1996)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO — SEGREDO DE JUSTIÇA:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], com fundamento no art. 5º, XII, da CF e na Lei nº 9.296/1996, representa-se pela <b>INTERCEPTAÇÃO DAS COMUNICAÇÕES TELEFÔNICAS E FLUXO DE DADOS TELEMÁTICOS</b> pelo prazo inicial de 15 (quinze) dias.<br><br>" +
+          "<b>1. INDÍCIOS RAZOÁVEIS DE AUTORIA (ART. 2º, I):</b><br>" +
+          "Detalhamento da infração penal punida com reclusão e vinculação dos alvos.<br><br>" +
+          "<b>2. IMPOSSIBILIDADE DE PROVA POR OUTROS MEIOS (ART. 2º, II):</b><br>" +
+          "Demonstrar que as diligências convencionais esgotaram-se sem elucidar a estrutura criminosa.<br><br>" +
+          "<b>3. TERMINAIS / ALVOS:</b><br>" +
+          "- Linha(s) / IMEI(s) / Usuário(s): [especificar].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_sigilo_bancario",
+        label: "Quebra de Sigilo Bancário / SIMBA",
+        type: "Quebra de Sigilo",
+        priority: "Normal",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Quebra de Sigilo Bancário, Financeiro e Fiscal (LC 105/2001)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], com fundamento na Lei Complementar nº 105/2001, representa-se pelo afastamento do sigilo bancário e fiscal de <b>[Nome / Razão Social — CPF/CNPJ]</b> no período de [data início] a [data fim].<br><br>" +
+          "<b>1. DADOS SOLICITADOS:</b><br>" +
+          "- Extratos detalhados de contas correntes, poupanças, aplicações e cartões de crédito via sistema <b>SIMBA</b>;<br>" +
+          "- Identificação completa de remetentes/beneficiários de TED, DOC e chaves PIX;<br>" +
+          "- Declarações de IRPF/IRPJ e notas fiscais eletrônicas perante a Receita Federal.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_sequestro_bens",
+        label: "Sequestro / Bloqueio de Bens (SISBAJUD)",
+        type: "Sequestro / Bloqueio de Bens",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Sequestro de Bens, Bloqueio de Ativos (SISBAJUD) e Restrição Veicular (RENAJUD)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], com fulcro nos arts. 125 e seguintes do CPP e art. 4º da Lei nº 9.613/1998, representa-se pelo <b>BLOQUEIO E SEQUESTRO CAUTELAR DE BENS E VALORES</b> vinculados a [Nome / CPF / CNPJ] até o montante de R$ [valor].<br><br>" +
+          "<b>1. INDÍCIOS DE PROVENTOS ILÍCITOS:</b><br>" +
+          "Demonstrar o nexo entre os valores/bens e a prática delitiva investigada.<br><br>" +
+          "<b>2. MEDIDAS REQUERIDAS:</b><br>" +
+          "- Bloqueio de ativos financeiros via <b>SISBAJUD</b>;<br>" +
+          "- Restrição de transferência e circulação de veículos via <b>RENAJUD</b> (placas: ...);<br>" +
+          "- Indisponibilidade de imóveis junto aos Cartórios de Registro de Imóveis.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_corregedoria_civil",
+        label: "Corregedoria da Polícia Civil",
+        type: "Corregedoria Civil / Militar",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Delegado(a) de Polícia Corregedor(a) — Corregedoria Geral da Polícia Civil (CORREGEPOL)",
+        subject: "Ofício / Comunicação à Corregedoria Geral da Polícia Civil — Apuração / Apoio Correicional",
+        body:
+          "<b>OFÍCIO RESERVADO — CORREGEDORIA GERAL DA POLÍCIA CIVIL</b><br><br>" +
+          "Exmo(a). Sr(a). Corregedor(a),<br><br>" +
+          "Cumprimentando-o(a) cordialmente, encaminho a Vossa Excelência informações e peças extraídas do Inquérito Policial nº [ipl], em trâmite nesta Unidade Policial de Cidade Paulista - SP, para conhecimento e adoção das medidas correicionais e/ou disciplinares cabíveis.<br><br>" +
+          "<b>1. SÍNTESE DOS FATOS E SERVIDORES/CIRCUNSTÂNCIAS ENVOLVIDAS:</b><br>" +
+          "[Descrever detalhadamente os fatos, eventual desvio de conduta, requisição de prontuário funcional, escalas ou solicitação de apoio da Divisão de Crimes Funcionais].<br><br>" +
+          "<b>2. REQUERIMENTO:</b><br>" +
+          "Solicita-se [instauração de apuração preliminar / sindicância / compartilhamento de informações / designação de equipe correicional].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_corregedoria_militar",
+        label: "Corregedoria da Polícia Militar",
+        type: "Corregedoria Civil / Militar",
+        priority: "Urgente",
+        recipient: "Ilmo(a). Sr(a). Coronel PM Corregedor(a) — Corregedoria da Polícia Militar do Estado de São Paulo (CORREGPM)",
+        subject: "Ofício / Requisição à Corregedoria da Polícia Militar — Comunicação de Fatos e Requisição de Dados/Oitiva",
+        body:
+          "<b>OFÍCIO — CORREGEDORIA DA POLÍCIA MILITAR</b><br><br>" +
+          "Ilmo(a). Sr(a). Corregedor(a),<br><br>" +
+          "Nos termos do art. 13, II, do Código de Processo Penal e visando instruir o Inquérito Policial nº [ipl], instaurado nesta Delegacia de Polícia de Cidade Paulista - SP, comunico e requisito a Vossa Senhoria:<br><br>" +
+          "<b>1. FATOS COMUNICADOS / MILITAR(ES) ENVOLVIDO(S):</b><br>" +
+          "[Informar nome, RE/posto/graduação se conhecidos, prefixo de viatura, data/hora e local da ocorrência].<br><br>" +
+          "<b>2. REQUISIÇÕES E PROVIDÊNCIAS:</b><br>" +
+          "- Cópia integral da escala de serviço, boletim de atendimento (COPOM) e rastreamento GPS da viatura no período;<br>" +
+          "- Imagens de Câmeras Operacionais Portáteis (COP / Bodycams) dos policiais envolvidos;<br>" +
+          "- Apresentação do(s) policial(is) militar(es) para oitiva nesta Delegacia de Polícia em [data/hora], bem como comunicação para fins de eventual IPM paralelo se houver infração militar.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_mp_dilacao",
+        label: "Ministério Público: Dilação de Prazo",
+        type: "Ministério Público / Prazo",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Promotor(a) de Justiça / Exmo(a). Sr(a). Juiz(a) de Direito — Comarca de Cidade Paulista - SP",
+        subject: "Pedido de Dilação de Prazo para Conclusão de Inquérito Policial (Art. 10, §3º CPP)",
+        body:
+          "<b>EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO / ILMO(A). PROMOTOR(A) DE JUSTIÇA:</b><br><br>" +
+          "A Autoridade Policial presidente do Inquérito Policial nº [ipl] informa que restam pendentes diligências imprescindíveis para a completa elucidação dos fatos, tais como:<br>" +
+          "1. Juntada de laudos periciais requisitados ao IC/IML;<br>" +
+          "2. Cumprimento de oitivas e respostas a ofícios expedidos.<br><br>" +
+          "Diante do exposto, requer-se, nos termos do art. 10, §3º, do Código de Processo Penal, a <b>concessão de dilação de prazo por mais [30 / 60] dias</b> para prosseguimento e conclusão do feito.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_ic_pericia",
+        label: "Requisição de Perícia ao IC",
+        type: "Requisição Pericial",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Perito(a) Criminal Chefe — Instituto de Criminalística (IC) — Núcleo de Cidade Paulista - SP",
+        subject: "Requisição de Exame Pericial Criminalístico (Art. 6º, VII e Art. 158 CPP)",
+        body:
+          "<b>REQUISIÇÃO DE EXAME PERICIAL — INSTITUTO DE CRIMINALÍSTICA</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], requisito a realização de <b>EXAME PERICIAL</b> na especialidade de <b>[Local de Crime / Balística / Informática Forense / Documentoscopia / Papiloscopia / Contábil]</b>.<br><br>" +
+          "<b>1. MATERIAL / LOCAL A SER PERICIADO (Lacre nº ...):</b><br>" +
+          "[Descrever detalhadamente o objeto, aparelho, documento ou endereço do local].<br><br>" +
+          "<b>2. QUESITOS FORMULADOS PELA AUTORIDADE POLICIAL:</b><br>" +
+          "1º) [Quesito específico 1];<br>" +
+          "2º) [Quesito específico 2];<br>" +
+          "3º) Demais esclarecimentos técnicos que a Perícia julgar pertinentes.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_iml_pericia",
+        label: "Requisição de Exame ao IML",
+        type: "Requisição Pericial",
+        priority: "Urgente",
+        recipient: "Ilmo(a). Sr(a). Médico-Legista Chefe — Instituto Médico-Legal (IML) — Cidade Paulista - SP",
+        subject: "Requisição de Exame Médico-Legal (Lesões Corporais / Necroscópico / Sexológico / Toxicológico)",
+        body:
+          "<b>REQUISIÇÃO DE EXAME MÉDICO-LEGAL — IML</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], requisito a realização de exame médico-legal em <b>[Nome completo, RG/CPF, filiação]</b> na modalidade <b>[Corpo de Delito / Lesões Corporais / Necroscópico / Sexológico / Toxicológico]</b>.<br><br>" +
+          "<b>HISTÓRICO RESUMIDO:</b><br>" +
+          "[Descrever brevemente a ocorrência, data/hora e lesões ou circunstâncias alegadas].<br><br>" +
+          "Solicita-se a resposta aos quesitos oficiais de praxe e remessa do respectivo Laudo Médico-Legal a esta Delegacia.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_preservacao_dados",
+        label: "Operadoras / Provedores: Preservação",
+        type: "Órgãos Externos / Bancos / Operadoras",
+        priority: "Urgente",
+        recipient: "Departamento Jurídico / Atendimento a Autoridades — Operadora / Provedor de Aplicações",
+        subject: "Requisição de Preservação Urgente de Dados e Dados Cadastrais (Art. 15, §1º, Lei 12.965/14)",
+        body:
+          "<b>REQUISIÇÃO DE PRESERVAÇÃO DE DADOS (MARCO CIVIL DA INTERNET)</b><br><br>" +
+          "A Polícia Civil do Estado de São Paulo, no bojo do Inquérito Policial nº [ipl], com fundamento no art. 15, §1º, da Lei nº 12.965/2014 (Marco Civil da Internet) e art. 17-B da Lei nº 9.613/1998, <b>REQUISITA COM URGÊNCIA</b>:<br><br>" +
+          "1. A <b>PRESERVAÇÃO IMEDIATA</b> pelo prazo legal de todos os registros de conexão, acesso a aplicações, logs, IPs, portas lógicas, e-mails, mensagens e arquivos armazenados vinculados à(s) conta(s)/linha(s) [especificar], referentes ao período de [data início] a [data fim], até ulterior ordem judicial de quebra de sigilo;<br>" +
+          "2. O fornecimento imediato dos <b>dados cadastrais</b> (qualificação completa, CPF/CNPJ, endereço e telefone de recuperação).<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_bancos_pix",
+        label: "Bancos / BACEN / Cautelar PIX",
+        type: "Órgãos Externos / Bancos / Operadoras",
+        priority: "Urgente",
+        recipient: "Departamento de Segurança / Prevenção a Fraudes — Instituição Financeira",
+        subject: "Ofício — Bloqueio Cautelar MED (PIX) / Imagens CFTV de Agência e Dados Cadastrais",
+        body:
+          "<b>OFÍCIO — INSTITUIÇÃO FINANCEIRA</b><br><br>" +
+          "Para instrução do Inquérito Policial nº [ipl], instaurado em Cidade Paulista - SP, solicito a Vossa Senhoria:<br><br>" +
+          "1. Acionamento urgente do <b>Mecanismo Especial de Devolução (MED)</b> / bloqueio cautelar em razão de fraude envolvendo a transação PIX ID [E2E ID], valor R$ [valor], realizada em [data/hora] para a conta/chave [especificar];<br>" +
+          "2. Preservação e encaminhamento de <b>imagens de CFTV</b> da agência/caixa eletrônico situado em [local], no dia [data], entre [hora início] e [hora fim];<br>" +
+          "3. Confirmação de dados cadastrais não sigilosos do titular, nos termos da legislação vigente.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_orgaos_publicos",
+        label: "DETRAN / Receita / JUCESP / Cartório",
+        type: "Órgãos Externos / Bancos / Operadoras",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Diretor(a) / Oficial Registrador — [DETRAN / JUCESP / Receita Federal / Cartório]",
+        subject: "Requisição de Certidões, Prontuários, Atos Societários ou Matrículas",
+        body:
+          "<b>OFÍCIO DE REQUISIÇÃO DOCUMENTAL</b><br><br>" +
+          "Visando instruir o Inquérito Policial nº [ipl], em trâmite nesta Delegacia de Polícia de Cidade Paulista - SP, requisito o encaminhamento de:<br><br>" +
+          "- [Prontuário de CNH / Histórico de propriedade veicular / Ficha cadastral completa e contrato social / Certidão de inteiro teor de matrícula de imóvel / Certidão de nascimento ou óbito] referente a [Nome / CPF / CNPJ / Placa / Matrícula].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_cftv",
+        label: "Requisição de Imagens CFTV",
+        type: "Ofício",
+        priority: "Urgente",
+        recipient: "À Administração / Segurança Patrimonial — [Estabelecimento / Condomínio / Prefeitura]",
+        subject: "Ofício — Preservação e Entrega Urgente de Imagens de Câmeras de Segurança (CFTV)",
+        body:
+          "<b>OFÍCIO — REQUISIÇÃO DE IMAGENS CFTV</b><br><br>" +
+          "Para fins de instrução do Inquérito Policial nº [ipl], instaurado nesta Delegacia de Polícia de Cidade Paulista - SP, solicito a <b>preservação imediata</b> (evitando sobrescrita pelo DVR/NVR) e o fornecimento em mídia digital das gravações captadas pelas câmeras de monitoramento instaladas em [endereço/local].<br><br>" +
+          "<b>Período solicitado:</b> dia [data], das [hora início] às [hora fim].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_sap_escolta",
+        label: "Sistema Prisional (SAP) / Escolta",
+        type: "Ofício",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Diretor(a) do Centro de Detenção Provisória / Penitenciária — Secretaria da Administração Penitenciária (SAP)",
+        subject: "Ofício — Requisição de Apresentação / Escolta / Consulta Carcerária de Preso",
+        body:
+          "<b>OFÍCIO — SISTEMA PRISIONAL (SAP)</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], em curso nesta Delegacia de Polícia de Cidade Paulista - SP, requisito a Vossa Senhoria providências no sentido de:<br><br>" +
+          "- [Apresentar sob escolta policial o reeducando/preso (Nome, RG, Matrícula SAP) no dia (data/hora) para fins de interrogatório/reconhecimento OU informar histórico de visitas, movimentações e local atual de recolhimento].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      }
+    ];
+
+    function renderRequestTemplatesBar() {
+      const bar = $("request-templates-bar");
+      const sel = $("req-template");
+      if (bar) {
+        bar.innerHTML = REQUEST_TEMPLATES.map(function (tpl) {
+          return (
+            '<button type="button" class="btn-quick-req-tpl px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
+              '<i class="fa-solid fa-file-signature text-sky-400 text-[11px]"></i>' +
+              '<span>' + escapeHtml(tpl.label) + '</span>' +
+            '</button>'
+          );
+        }).join("");
+      }
+      if (sel) {
+        sel.innerHTML = '<option value="">Selecione um modelo de solicitação...</option>' + REQUEST_TEMPLATES.map(function (tpl) {
+          return '<option value="' + tpl.id + '">' + escapeHtml(tpl.label + " (" + tpl.type + ")") + '</option>';
+        }).join("");
+      }
+    }
+
+    function applyRequestTemplateById(tplId) {
+      const tpl = REQUEST_TEMPLATES.find(function (t) { return t.id === tplId; });
+      if (!tpl) return;
+      const dateStr = formatDateLongSP(Date.now());
+      const timeStr = formatDateTimeSP(Date.now());
+      const iplNum = state.activeIpl ? (state.activeIpl.numero || state.activeIplId) : "[Nº do IPL]";
+      $("req-type").value = tpl.type;
+      $("req-priority").value = tpl.priority || "Normal";
+      $("req-recipient").value = tpl.recipient || "";
+      $("req-subject").value = tpl.subject || "";
+      const filled = tpl.body
+        .replace(/\[data\/hora\]/g, timeStr)
+        .replace(/\[data\]/g, dateStr)
+        .replace(/\[ipl\]/g, escapeHtml(iplNum));
+      setRichEditorValue("req-body", filled);
+    }
 
     function renderRequestsPage() {
       const listEl = $("requests-list");
       const statsEl = $("requests-stats");
       if (!listEl || !statsEl) return;
+
+      renderRequestTemplatesBar();
 
       if (!state.activeIpl) {
         statsEl.innerHTML = "";
@@ -4656,7 +5049,7 @@
       }).join("");
     }
 
-    function openRequestModal(req) {
+    function openRequestModal(req, templateId) {
       if (!state.activeIpl) {
         showToast("Selecione ou crie um inquérito primeiro.", "error");
         return;
@@ -4666,6 +5059,7 @@
         return;
       }
       closeAllModals();
+      renderRequestTemplatesBar();
       $("form-request").reset();
 
       const cards = Array.isArray(state.activeIpl.cards) ? state.activeIpl.cards : [];
@@ -4693,7 +5087,12 @@
         $("req-type").value = "Mandado de Busca e Apreensão";
         $("req-priority").value = "Normal";
         $("req-status").value = "Pendente";
+        $("req-number").value = getNextSequentialDocNumber(state.activeIpl.requests, "Nº");
         setRichEditorValue("req-body", "");
+        if (templateId) {
+          $("req-template").value = templateId;
+          applyRequestTemplateById(templateId);
+        }
       }
 
       $("modal-request").classList.remove("hidden");
@@ -4713,7 +5112,7 @@
         type: $("req-type").value,
         priority: $("req-priority").value,
         status: $("req-status").value,
-        number: $("req-number").value.trim(),
+        number: $("req-number").value.trim() || getNextSequentialDocNumber(existingReqs, "Nº"),
         cardId: $("req-card-id").value,
         recipient: $("req-recipient").value.trim(),
         subject: $("req-subject").value.trim(),
@@ -5272,6 +5671,7 @@
       } else {
         $("modal-report-title").innerHTML = '<i class="fa-solid fa-microscope text-emerald-400"></i> <span>Novo Laudo Pericial / Relatório</span>';
         $("rep-edit-id").value = "";
+        $("rep-number").value = getNextSequentialDocNumber(state.activeIpl.reports, "Laudo nº");
         $("rep-expert").value = defaultExpert;
         $("rep-location").value = LOCAL_CIDADE_PADRAO;
         $("rep-status").value = "Rascunho";
@@ -5298,7 +5698,7 @@
       const payload = {
         id: editId || uid("rep"),
         type: $("rep-type").value,
-        number: $("rep-number").value.trim(),
+        number: $("rep-number").value.trim() || getNextSequentialDocNumber(existing, "Laudo nº"),
         status: $("rep-status").value,
         expert: $("rep-expert").value.trim() || currentName,
         location: $("rep-location").value.trim() || LOCAL_CIDADE_PADRAO,
@@ -5968,6 +6368,7 @@
       } else {
         $("modal-auto-title").innerHTML = '<i class="fa-solid fa-book-open text-indigo-400"></i> <span>Nova Peça / Termo do Inquérito</span>';
         $("auto-edit-id").value = "";
+        $("auto-folhas").value = getNextFolhaNumber(state.activeIpl.autos);
         $("auto-authority").value = defaultAuth;
         $("auto-status").value = "Minuta";
         setRichEditorValue("auto-body", "");
@@ -5992,7 +6393,7 @@
       const payload = {
         id: editId || uid("auto"),
         type: $("auto-type").value,
-        folhas: $("auto-folhas").value.trim(),
+        folhas: $("auto-folhas").value.trim() || getNextFolhaNumber(existing),
         status: $("auto-status").value,
         title: $("auto-title").value.trim(),
         person: $("auto-person").value.trim(),
@@ -6860,7 +7261,18 @@
       });
       $("requests-filter-type").addEventListener("change", renderRequestsPage);
       $("requests-filter-status").addEventListener("change", renderRequestsPage);
-      $("btn-requests-add").addEventListener("click", function () { openRequestModal(null); });
+      $("btn-requests-add").addEventListener("click", function () { openRequestModal(null, null); });
+      $("btn-apply-req-template").addEventListener("click", function () {
+        const tplId = $("req-template").value;
+        if (!tplId) { showToast("Selecione um modelo primeiro.", "error"); return; }
+        applyRequestTemplateById(tplId);
+        showToast("Modelo aplicado!", "success");
+      });
+      $("request-templates-bar").addEventListener("click", function (e) {
+        const btn = e.target.closest(".btn-quick-req-tpl");
+        if (!btn) return;
+        openRequestModal(null, btn.getAttribute("data-tpl-id"));
+      });
       document.addEventListener("mousedown", function (e) {
         const btn = e.target.closest(".rich-toolbar button[data-cmd]");
         if (!btn) return;
