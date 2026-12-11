@@ -723,7 +723,12 @@
                 <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
                 <option value="Interceptação / Dados">Interceptação Telefônica / Telemática</option>
                 <option value="Sequestro / Bloqueio de Bens">Sequestro / Bloqueio de Bens</option>
-                <option value="Corregedoria Civil / Militar">Corregedoria Civil / Militar</option>
+                <option value="Corregedoria Polícia Civil (CORREGEPOL)">Corregedoria Polícia Civil (CORREGEPOL)</option>
+                <option value="Corregedoria Polícia Militar (CORREGPM)">Corregedoria Polícia Militar (CORREGPM)</option>
+                <option value="Corregedoria Corpo de Bombeiros (BM)">Corregedoria Corpo de Bombeiros (BM)</option>
+                <option value="Corregedoria / Ouvidoria SAMU">Corregedoria / Ouvidoria SAMU</option>
+                <option value="Corregedoria / Ética Hospital das Clínicas">Corregedoria / Ética Hospital das Clínicas</option>
+                <option value="Outras Corregedorias / Órgãos">Outras Corregedorias / Órgãos</option>
                 <option value="Ministério Público / Prazo">Ministério Público / Dilação de Prazo</option>
                 <option value="Requisição Pericial">Requisição Pericial (IC / IML)</option>
                 <option value="Órgãos Externos / Bancos / Operadoras">Órgãos Externos / Bancos / Operadoras</option>
@@ -978,7 +983,12 @@
                 <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
                 <option value="Interceptação / Dados">Interceptação Telefônica / Telemática</option>
                 <option value="Sequestro / Bloqueio de Bens">Sequestro / Bloqueio de Bens</option>
-                <option value="Corregedoria Civil / Militar">Corregedoria Civil / Militar</option>
+                <option value="Corregedoria Polícia Civil (CORREGEPOL)">Corregedoria Polícia Civil (CORREGEPOL)</option>
+                <option value="Corregedoria Polícia Militar (CORREGPM)">Corregedoria Polícia Militar (CORREGPM)</option>
+                <option value="Corregedoria Corpo de Bombeiros (BM)">Corregedoria Corpo de Bombeiros (BM)</option>
+                <option value="Corregedoria / Ouvidoria SAMU">Corregedoria / Ouvidoria SAMU</option>
+                <option value="Corregedoria / Ética Hospital das Clínicas">Corregedoria / Ética Hospital das Clínicas</option>
+                <option value="Outras Corregedorias / Órgãos">Outras Corregedorias / Órgãos</option>
                 <option value="Ministério Público / Prazo">Ministério Público / Dilação de Prazo</option>
                 <option value="Requisição Pericial">Requisição Pericial (IC / IML)</option>
                 <option value="Órgãos Externos / Bancos / Operadoras">Órgãos Externos / Bancos / Operadoras</option>
@@ -1060,6 +1070,31 @@
             class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
         </div>
 
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-medium text-red-300 mb-1"><i class="fa-solid fa-user-shield mr-1"></i>Classificação de Sigilo (Legislação)</label>
+              <select id="req-secrecy" class="doc-secrecy-select w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500" data-prefix="req">
+                <option value="ostensivo">Ostensivo / Público (Sem Tarja)</option>
+                <option value="sigiloso">Sigiloso (Art. 20 CPP / Art. 23 LAI)</option>
+                <option value="segredo_justica">Segredo de Justiça (Art. 5º LX CF / Art. 189 CPC)</option>
+                <option value="reservado">Reservado (Art. 24 LAI — 5 anos)</option>
+                <option value="secreto">Secreto (Art. 24 LAI — 15 anos)</option>
+                <option value="ultrassecreto">Ultrassecreto (Art. 24 LAI — 25 anos)</option>
+                <option value="sigilo_absoluto_eca">Sigilo Absoluto — ECA / Dignidade Sexual (Art. 234-B CP / Art. 143 ECA)</option>
+                <option value="outros">Outros (Sigilo Específico)</option>
+              </select>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed pt-3 sm:pt-4">
+              Ao selecionar sigilo, o documento expedido exibirá a <strong>tarja oficial</strong> no topo e a <strong>justificativa legal</strong> ao final.
+            </div>
+          </div>
+          <div id="req-secrecy-box" class="hidden space-y-1.5 pt-1">
+            <label class="block text-[11px] font-medium text-amber-300">Justificativa Legal (Base automática + espaço para acrescentar fundamentação)</label>
+            <textarea id="req-secrecy-just" rows="3" placeholder="Fundamentação legal do sigilo ou segredo de justiça..."
+              class="w-full px-3 py-2 bg-slate-900 border border-amber-700/50 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+        </div>
         <label class="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-700/40 text-xs text-emerald-200 cursor-pointer">
           <input type="checkbox" id="req-sign-now" class="rounded bg-slate-950 border-emerald-700 text-emerald-500" />
           <span><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i><strong>Assinar digitalmente</strong> com meu certificado funcional ao salvar</span>
@@ -1224,6 +1259,31 @@
             class="rich-editor w-full min-h-[85px] max-h-[180px] overflow-y-auto px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-b-lg text-xs text-white leading-relaxed focus:outline-none focus:border-emerald-500"></div>
         </div>
 
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-medium text-red-300 mb-1"><i class="fa-solid fa-user-shield mr-1"></i>Classificação de Sigilo (Legislação)</label>
+              <select id="rep-secrecy" class="doc-secrecy-select w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500" data-prefix="rep">
+                <option value="ostensivo">Ostensivo / Público (Sem Tarja)</option>
+                <option value="sigiloso">Sigiloso (Art. 20 CPP / Art. 23 LAI)</option>
+                <option value="segredo_justica">Segredo de Justiça (Art. 5º LX CF / Art. 189 CPC)</option>
+                <option value="reservado">Reservado (Art. 24 LAI — 5 anos)</option>
+                <option value="secreto">Secreto (Art. 24 LAI — 15 anos)</option>
+                <option value="ultrassecreto">Ultrassecreto (Art. 24 LAI — 25 anos)</option>
+                <option value="sigilo_absoluto_eca">Sigilo Absoluto — ECA / Dignidade Sexual (Art. 234-B CP / Art. 143 ECA)</option>
+                <option value="outros">Outros (Sigilo Específico)</option>
+              </select>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed pt-3 sm:pt-4">
+              Ao selecionar sigilo, o documento expedido exibirá a <strong>tarja oficial</strong> no topo e a <strong>justificativa legal</strong> ao final.
+            </div>
+          </div>
+          <div id="rep-secrecy-box" class="hidden space-y-1.5 pt-1">
+            <label class="block text-[11px] font-medium text-amber-300">Justificativa Legal (Base automática + espaço para acrescentar fundamentação)</label>
+            <textarea id="rep-secrecy-just" rows="3" placeholder="Fundamentação legal do sigilo ou segredo de justiça..."
+              class="w-full px-3 py-2 bg-slate-900 border border-amber-700/50 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+        </div>
         <label class="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-700/40 text-xs text-emerald-200 cursor-pointer">
           <input type="checkbox" id="rep-sign-now" class="rounded bg-slate-950 border-emerald-700 text-emerald-500" />
           <span><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i><strong>Assinar digitalmente</strong> com meu certificado funcional ao salvar</span>
@@ -1405,6 +1465,31 @@
             class="rich-editor w-full min-h-[220px] max-h-[360px] overflow-y-auto px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-b-lg text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500"></div>
         </div>
 
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-medium text-red-300 mb-1"><i class="fa-solid fa-user-shield mr-1"></i>Classificação de Sigilo (Legislação)</label>
+              <select id="auto-secrecy" class="doc-secrecy-select w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500" data-prefix="auto">
+                <option value="ostensivo">Ostensivo / Público (Sem Tarja)</option>
+                <option value="sigiloso">Sigiloso (Art. 20 CPP / Art. 23 LAI)</option>
+                <option value="segredo_justica">Segredo de Justiça (Art. 5º LX CF / Art. 189 CPC)</option>
+                <option value="reservado">Reservado (Art. 24 LAI — 5 anos)</option>
+                <option value="secreto">Secreto (Art. 24 LAI — 15 anos)</option>
+                <option value="ultrassecreto">Ultrassecreto (Art. 24 LAI — 25 anos)</option>
+                <option value="sigilo_absoluto_eca">Sigilo Absoluto — ECA / Dignidade Sexual (Art. 234-B CP / Art. 143 ECA)</option>
+                <option value="outros">Outros (Sigilo Específico)</option>
+              </select>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed pt-3 sm:pt-4">
+              Ao selecionar sigilo, o documento expedido exibirá a <strong>tarja oficial</strong> no topo e a <strong>justificativa legal</strong> ao final.
+            </div>
+          </div>
+          <div id="auto-secrecy-box" class="hidden space-y-1.5 pt-1">
+            <label class="block text-[11px] font-medium text-amber-300">Justificativa Legal (Base automática + espaço para acrescentar fundamentação)</label>
+            <textarea id="auto-secrecy-just" rows="3" placeholder="Fundamentação legal do sigilo ou segredo de justiça..."
+              class="w-full px-3 py-2 bg-slate-900 border border-amber-700/50 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+        </div>
         <label class="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-700/40 text-xs text-emerald-200 cursor-pointer">
           <input type="checkbox" id="auto-sign-now" class="rounded bg-slate-950 border-emerald-700 text-emerald-500" />
           <span><i class="fa-solid fa-certificate mr-1 text-emerald-400"></i><strong>Assinar digitalmente</strong> com meu certificado funcional ao salvar</span>
@@ -2274,6 +2359,91 @@
         city: LOCAL_CIDADE_PADRAO,
         hashCode: hashCode
       };
+    }
+
+    const DOC_SECRECY_MAP = {
+      ostensivo: {
+        label: "Ostensivo",
+        banner: "",
+        defaultJustification: ""
+      },
+      sigiloso: {
+        label: "SIGILOSO",
+        banner: "DOCUMENTO SIGILOSO — ART. 20 DO CPP / ART. 23 DA LEI Nº 12.527/2011 (LAI)",
+        defaultJustification: "Nos termos do art. 20 do Código de Processo Penal (Decreto-Lei nº 3.689/1941) e do art. 23, inciso VIII, da Lei nº 12.527/2011 (Lei de Acesso à Informação), impõe-se o sigilo necessário à elucidação do fato, à preservação da intimidade dos envolvidos e à eficácia das diligências investigatórias em curso."
+      },
+      segredo_justica: {
+        label: "SEGREDO DE JUSTIÇA",
+        banner: "SEGREDO DE JUSTIÇA — ART. 5º, LX DA CF / ART. 189 DO CPC / LEI Nº 9.296/1996",
+        defaultJustification: "Documento submetido a Segredo de Justiça, nos termos do art. 5º, inciso LX, da Constituição Federal, do art. 189 do Código de Processo Penal/Civil e da Lei nº 9.296/1996, sendo vedada a divulgação a terceiros não autorizados sob pena de responsabilização criminal e funcional."
+      },
+      reservado: {
+        label: "RESERVADO (LAI)",
+        banner: "INFORMAÇÃO CLASSIFICADA COMO RESERVADA — ART. 24, §1º, III DA LEI Nº 12.527/2011 (PRAZO: 5 ANOS)",
+        defaultJustification: "Classificado como RESERVADO nos termos do art. 23 e art. 24, §1º, inciso III, da Lei nº 12.527/2011 (LAI), pelo prazo máximo de 05 (cinco) anos, em razão de imprescindibilidade à segurança da sociedade e às atividades de inteligência policial."
+      },
+      secreto: {
+        label: "SECRETO (LAI)",
+        banner: "INFORMAÇÃO CLASSIFICADA COMO SECRETA — ART. 24, §1º, II DA LEI Nº 12.527/2011 (PRAZO: 15 ANOS)",
+        defaultJustification: "Classificado como SECRETO nos termos do art. 23 e art. 24, §1º, inciso II, da Lei nº 12.527/2011 (LAI), pelo prazo máximo de 15 (quinze) anos, visando resguardar informações estratégicas de investigação criminal e segurança institucional."
+      },
+      ultrassecreto: {
+        label: "ULTRASSECRETO (LAI)",
+        banner: "INFORMAÇÃO CLASSIFICADA COMO ULTRASSECRETA — ART. 24, §1º, I DA LEI Nº 12.527/2011 (PRAZO: 25 ANOS)",
+        defaultJustification: "Classificado como ULTRASSECRETO nos termos do art. 23 e art. 24, §1º, inciso I, da Lei nº 12.527/2011 (LAI), pelo prazo máximo de 25 (vinte e cinco) anos, com acesso estritamente restrito às autoridades legalmente credenciadas."
+      },
+      sigilo_absoluto_eca: {
+        label: "SIGILO LEGAL (ECA / ART. 234-B CP)",
+        banner: "SIGILO LEGAL ABSOLUTO — ART. 234-B DO CÓDIGO PENAL / ART. 143 E 247 DO ECA (LEI 8.069/90)",
+        defaultJustification: "Tramitação sob sigilo legal obrigatório por força do art. 234-B do Código Penal (crimes contra a dignidade sexual) e/ou arts. 143 e 247 do Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), sendo estritamente proibida a exposição de dados identificadores."
+      },
+      outros: {
+        label: "SIGILO ESPECÍFICO",
+        banner: "DOCUMENTO DE ACESSO RESTRITO / SIGILO ESPECÍFICO CONFORME LEGISLAÇÃO VIGENTE",
+        defaultJustification: "Acesso restrito em razão de sigilo legal específico aplicável ao caso concreto (especificar abaixo os fundamentos complementares)."
+      }
+    };
+
+    function getSecrecyBadgeHtml(docObj) {
+      const level = (docObj && docObj.secrecyLevel) || "ostensivo";
+      if (level === "ostensivo" || !DOC_SECRECY_MAP[level]) return "";
+      return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50 uppercase tracking-wider"><i class="fa-solid fa-lock mr-1"></i>' + escapeHtml(DOC_SECRECY_MAP[level].label) + '</span>';
+    }
+
+    function renderSecrecyBannerHtml(docObj) {
+      const level = (docObj && docObj.secrecyLevel) || "ostensivo";
+      const cfg = DOC_SECRECY_MAP[level];
+      if (!cfg || level === "ostensivo") return "";
+      return (
+        '<div style="background:#991b1b; color:#ffffff; text-align:center; padding:8px 12px; font-family:Arial, sans-serif; font-size:11.5px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; border:2px solid #450a0a; border-radius:4px; margin-bottom:16px;">' +
+          '&#128274; ' + escapeHtml(cfg.banner) +
+        '</div>'
+      );
+    }
+
+    function renderSecrecyJustificationBlock(docObj) {
+      const level = (docObj && docObj.secrecyLevel) || "ostensivo";
+      const cfg = DOC_SECRECY_MAP[level];
+      if (!cfg || level === "ostensivo") return "";
+      const justText = (docObj.secrecyJustification || cfg.defaultJustification || "").trim();
+      return (
+        '<div style="margin-top:22px; padding:10px 14px; border:1.5px solid #dc2626; background:#fef2f2; border-radius:6px; font-family:Arial, sans-serif; font-size:11px; color:#7f1d1d; line-height:1.55; page-break-inside:avoid;">' +
+          '<div style="font-weight:800; text-transform:uppercase; margin-bottom:4px; color:#991b1b;">JUSTIFICATIVA LEGAL DO SIGILO (' + escapeHtml(cfg.label) + '):</div>' +
+          '<div style="white-space:pre-wrap;">' + escapeHtml(justText) + '</div>' +
+        '</div>'
+      );
+    }
+
+    function setSecrecyModalFields(prefix, docObj) {
+      const sel = $(prefix + "-secrecy");
+      const box = $(prefix + "-secrecy-box");
+      const txt = $(prefix + "-secrecy-just");
+      if (!sel || !box || !txt) return;
+      const level = (docObj && docObj.secrecyLevel) || "ostensivo";
+      sel.value = DOC_SECRECY_MAP[level] ? level : "ostensivo";
+      const isSecret = sel.value !== "ostensivo";
+      box.classList.toggle("hidden", !isSecret);
+      txt.value = (docObj && docObj.secrecyJustification) || (isSecret ? DOC_SECRECY_MAP[sel.value].defaultJustification : "");
     }
 
     function renderDigitalSignatureBlock(docObj, fallbackName, fallbackOrg) {
@@ -4628,7 +4798,12 @@
       "Quebra de Sigilo": "bg-purple-500/20 text-purple-300 border-purple-500/40",
       "Interceptação / Dados": "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
       "Sequestro / Bloqueio de Bens": "bg-rose-500/20 text-rose-300 border-rose-500/40",
-      "Corregedoria Civil / Militar": "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      "Corregedoria Polícia Civil (CORREGEPOL)": "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      "Corregedoria Polícia Militar (CORREGPM)": "bg-slate-500/25 text-slate-200 border-slate-400/50",
+      "Corregedoria Corpo de Bombeiros (BM)": "bg-red-500/20 text-orange-300 border-orange-500/50",
+      "Corregedoria / Ouvidoria SAMU": "bg-orange-500/20 text-amber-200 border-amber-500/40",
+      "Corregedoria / Ética Hospital das Clínicas": "bg-teal-500/20 text-teal-300 border-teal-500/40",
+      "Outras Corregedorias / Órgãos": "bg-yellow-500/20 text-yellow-200 border-yellow-500/40",
       "Ministério Público / Prazo": "bg-teal-500/20 text-teal-300 border-teal-500/40",
       "Requisição Pericial": "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       "Órgãos Externos / Bancos / Operadoras": "bg-blue-500/20 text-blue-300 border-blue-500/40",
@@ -4765,38 +4940,97 @@
       },
       {
         id: "req_corregedoria_civil",
-        label: "Corregedoria da Polícia Civil",
-        type: "Corregedoria Civil / Militar",
+        label: "Corregedoria: Polícia Civil (CORREGEPOL)",
+        type: "Corregedoria Polícia Civil (CORREGEPOL)",
         priority: "Urgente",
         recipient: "Exmo(a). Sr(a). Delegado(a) de Polícia Corregedor(a) — Corregedoria Geral da Polícia Civil (CORREGEPOL)",
-        subject: "Ofício / Comunicação à Corregedoria Geral da Polícia Civil — Apuração / Apoio Correicional",
+        subject: "Ofício / Requerimento à Corregedoria Geral da Polícia Civil — Apuração / Apoio Correicional",
         body:
-          "<b>OFÍCIO RESERVADO — CORREGEDORIA GERAL DA POLÍCIA CIVIL</b><br><br>" +
+          "<b>OFÍCIO RESERVADO — CORREGEDORIA GERAL DA POLÍCIA CIVIL (CORREGEPOL)</b><br><br>" +
           "Exmo(a). Sr(a). Corregedor(a),<br><br>" +
-          "Cumprimentando-o(a) cordialmente, encaminho a Vossa Excelência informações e peças extraídas do Inquérito Policial nº [ipl], em trâmite nesta Unidade Policial de Cidade Paulista - SP, para conhecimento e adoção das medidas correicionais e/ou disciplinares cabíveis.<br><br>" +
+          "Encaminho a Vossa Excelência informações e peças extraídas do Inquérito Policial nº [ipl], em trâmite nesta Unidade Policial de Cidade Paulista - SP, para conhecimento e adoção das medidas correicionais e/ou disciplinares cabíveis.<br><br>" +
           "<b>1. SÍNTESE DOS FATOS E SERVIDORES/CIRCUNSTÂNCIAS ENVOLVIDAS:</b><br>" +
-          "[Descrever detalhadamente os fatos, eventual desvio de conduta, requisição de prontuário funcional, escalas ou solicitação de apoio da Divisão de Crimes Funcionais].<br><br>" +
+          "[Descrever detalhadamente os fatos, eventual infração funcional/criminal, requisição de prontuário funcional, escalas ou apoio da Divisão de Crimes Funcionais].<br><br>" +
           "<b>2. REQUERIMENTO:</b><br>" +
           "Solicita-se [instauração de apuração preliminar / sindicância / compartilhamento de informações / designação de equipe correicional].<br><br>" +
           "Cidade Paulista - SP, [data]."
       },
       {
         id: "req_corregedoria_militar",
-        label: "Corregedoria da Polícia Militar",
-        type: "Corregedoria Civil / Militar",
+        label: "Corregedoria: Polícia Militar (CORREGPM)",
+        type: "Corregedoria Polícia Militar (CORREGPM)",
         priority: "Urgente",
         recipient: "Ilmo(a). Sr(a). Coronel PM Corregedor(a) — Corregedoria da Polícia Militar do Estado de São Paulo (CORREGPM)",
-        subject: "Ofício / Requisição à Corregedoria da Polícia Militar — Comunicação de Fatos e Requisição de Dados/Oitiva",
+        subject: "Ofício / Requisição à Corregedoria da Polícia Militar — Dados de Viatura, Bodycams e Oitiva",
         body:
-          "<b>OFÍCIO — CORREGEDORIA DA POLÍCIA MILITAR</b><br><br>" +
+          "<b>OFÍCIO — CORREGEDORIA DA POLÍCIA MILITAR (CORREGPM)</b><br><br>" +
           "Ilmo(a). Sr(a). Corregedor(a),<br><br>" +
           "Nos termos do art. 13, II, do Código de Processo Penal e visando instruir o Inquérito Policial nº [ipl], instaurado nesta Delegacia de Polícia de Cidade Paulista - SP, comunico e requisito a Vossa Senhoria:<br><br>" +
           "<b>1. FATOS COMUNICADOS / MILITAR(ES) ENVOLVIDO(S):</b><br>" +
-          "[Informar nome, RE/posto/graduação se conhecidos, prefixo de viatura, data/hora e local da ocorrência].<br><br>" +
+          "[Informar nome, RE/posto/graduação, prefixo de viatura, data/hora e local da ocorrência].<br><br>" +
           "<b>2. REQUISIÇÕES E PROVIDÊNCIAS:</b><br>" +
           "- Cópia integral da escala de serviço, boletim de atendimento (COPOM) e rastreamento GPS da viatura no período;<br>" +
           "- Imagens de Câmeras Operacionais Portáteis (COP / Bodycams) dos policiais envolvidos;<br>" +
-          "- Apresentação do(s) policial(is) militar(es) para oitiva nesta Delegacia de Polícia em [data/hora], bem como comunicação para fins de eventual IPM paralelo se houver infração militar.<br><br>" +
+          "- Apresentação do(s) policial(is) militar(es) para oitiva nesta Delegacia em [data/hora], bem como ciência para eventual IPM paralelo.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_corregedoria_bm",
+        label: "Corregedoria: Corpo de Bombeiros (BM)",
+        type: "Corregedoria Corpo de Bombeiros (BM)",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Comandante / Corregedoria do Corpo de Bombeiros Militar — Cidade Paulista - SP",
+        subject: "Ofício / Requisição ao Corpo de Bombeiros Militar — Boletim de Atendimento, Vistoria e Oitiva",
+        body:
+          "<b>OFÍCIO — CORREGEDORIA / COMANDO DO CORPO DE BOMBEIROS MILITAR (BM)</b><br><br>" +
+          "Visando instruir o Inquérito Policial nº [ipl], em trâmite nesta Delegacia de Polícia de Cidade Paulista - SP, requisito a Vossa Senhoria:<br><br>" +
+          "1. Cópia integral do <b>Talão / Relatório de Atendimento (COBOM/193)</b> referente à ocorrência de [incêndio / resgate / salvamento / acidente] atendida em [data/hora/local];<br>" +
+          "2. Relatório técnico de vistoria / AVCB ou elementos preliminares constatados pela guarnição no local;<br>" +
+          "3. Identificação dos bombeiros militares da guarnição para eventual oitiva ou apuração disciplinar, se cabível.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_corregedoria_samu",
+        label: "Corregedoria / Ouvidoria: SAMU (192)",
+        type: "Corregedoria / Ouvidoria SAMU",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Coordenador(a) / Corregedoria / Ouvidoria do SAMU 192 — Cidade Paulista - SP",
+        subject: "Ofício / Requisição ao SAMU 192 — Ficha de Atendimento (APH), Gravação 192 e Equipe",
+        body:
+          "<b>OFÍCIO — CORREGEDORIA / DIRETORIA DO SAMU (192)</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], instaurado em Cidade Paulista - SP, requisito a Vossa Senhoria o encaminhamento de:<br><br>" +
+          "1. Cópia da <b>Ficha de Atendimento Pré-Hospitalar (APH)</b> e registro de regulação médica referente à vítima/paciente [Nome], atendida em [data/hora/local];<br>" +
+          "2. Preservação e cópia da <b>gravação de áudio do chamado 192</b> e histórico de deslocamento (GPS) da ambulância/USA/USB;<br>" +
+          "3. Qualificação da equipe socorrista (médico, enfermeiro, condutor) para eventual oitiva nos autos ou apuração de conduta.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_corregedoria_hc",
+        label: "Corregedoria / Ética: Hospital das Clínicas",
+        type: "Corregedoria / Ética Hospital das Clínicas",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Diretor(a) Clínico(a) / Comissão de Ética / Ouvidoria do Hospital das Clínicas — Cidade Paulista - SP",
+        subject: "Ofício / Requisição ao Hospital das Clínicas — Ficha de Entrada, Prontuário e Vestígios",
+        body:
+          "<b>OFÍCIO — DIRETORIA CLÍNICA / CORREGEDORIA DO HOSPITAL DAS CLÍNICAS</b><br><br>" +
+          "Para instrução do Inquérito Policial nº [ipl], em curso nesta Delegacia de Polícia de Cidade Paulista - SP, solicito/requisito:<br><br>" +
+          "1. Confirmação de entrada, horário de atendimento, diagnóstico inicial e eventual óbito/alta de <b>[Nome completo / RG / CPF]</b> em [data];<br>" +
+          "2. Encaminhamento de cópia do <b>Prontuário Médico / Ficha de Emergência</b> (com autorização do paciente, representante legal ou ordem judicial anexa, nos termos da Resolução CFM);<br>" +
+          "3. Preservação e entrega mediante auto de exibição de eventuais <b>projéteis de arma de fogo, vestes ou objetos</b> retirados durante o procedimento médico, bem como identificação da equipe responsável em caso de apuração ética/funcional.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_outras_corregedorias",
+        label: "Outras Corregedorias (GCM / SAP / Conselhos)",
+        type: "Outras Corregedorias / Órgãos",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Corregedor(a) / Presidente — [Corregedoria GCM / Polícia Penal / CRM / COREN / OAB / Conselho Tutelar]",
+        subject: "Ofício / Comunicação a Órgão Correcional / Conselho de Classe",
+        body:
+          "<b>OFÍCIO — COMUNICAÇÃO / REQUISIÇÃO CORREICIONAL</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], em trâmite nesta Delegacia de Polícia de Cidade Paulista - SP, comunico os fatos apurados envolvendo [identificação do servidor/profissional/órgão] e requisito informações/documentos pertinentes à elucidação dos fatos.<br><br>" +
+          "<b>PROVIDÊNCIAS SOLICITADAS:</b><br>" +
+          "[Especificar documentos, escalas, registros disciplinares ou apresentação para oitiva].<br><br>" +
           "Cidade Paulista - SP, [data]."
       },
       {
@@ -5015,6 +5249,7 @@
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ' + typeCls + '">' + escapeHtml(req.type || "Outros") + '</span>' +
                   (req.priority === "Urgente" ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50 uppercase tracking-wider"><i class="fa-solid fa-bolt mr-1"></i>Urgente</span>' : '') +
+                  getSecrecyBadgeHtml(req) +
                   (req.number ? '<span class="text-xs font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">' + escapeHtml(req.number) + '</span>' : '') +
                   '<span class="text-[11px] text-slate-500">' + escapeHtml(dateStr) + '</span>' +
                 '</div>' +
@@ -5080,6 +5315,7 @@
         $("req-recipient").value = req.recipient || "";
         $("req-subject").value = req.subject || "";
         setRichEditorValue("req-body", req.body || "");
+        setSecrecyModalFields("req", req);
         $("req-notes").value = req.notes || "";
       } else {
         $("modal-request-title").innerHTML = '<i class="fa-solid fa-file-signature text-sky-400"></i> <span>Nova Solicitação</span>';
@@ -5089,6 +5325,7 @@
         $("req-status").value = "Pendente";
         $("req-number").value = getNextSequentialDocNumber(state.activeIpl.requests, "Nº");
         setRichEditorValue("req-body", "");
+        setSecrecyModalFields("req", null);
         if (templateId) {
           $("req-template").value = templateId;
           applyRequestTemplateById(templateId);
@@ -5118,6 +5355,8 @@
         subject: $("req-subject").value.trim(),
         body: getRichEditorValue("req-body"),
         notes: $("req-notes").value.trim(),
+        secrecyLevel: $("req-secrecy") ? $("req-secrecy").value : "ostensivo",
+        secrecyJustification: $("req-secrecy-just") ? $("req-secrecy-just").value.trim() : "",
         updatedAt: now
       };
 
@@ -5161,6 +5400,7 @@
 
       const docEl = $("req-print-document");
       docEl.innerHTML =
+        renderSecrecyBannerHtml(req) +
         '<div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:16px; margin-bottom:20px;">' +
           '<img id="print-brasao-img" src="' + BRASAO_PCSP_SRC + '" alt="Brasão de Armas PCESP" style="width:76px; height:auto; margin:0 auto 10px auto; display:block;" />' +
           '<div style="font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#334155;">Secretaria da Segurança Pública</div>' +
@@ -5201,6 +5441,7 @@
 
         (req.notes ? '<div style="margin-top:18px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:11.5px; color:#475569;"><strong>Observações / Protocolo:</strong> ' + escapeHtml(req.notes) + '</div>' : '') +
 
+        renderSecrecyJustificationBlock(req) +
         renderDigitalSignatureBlock(req, req.createdByName || "Autoridade / Agente Responsável", "Polícia Civil do Estado de São Paulo — " + LOCAL_CIDADE_PADRAO);
 
       currentPrintContext = { collectionKey: "requests", itemId: req.id, defaultRole: "Autoridade / Agente Responsável" };
@@ -5606,6 +5847,7 @@
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border-emerald-500/40">' + escapeHtml(rep.type || "Laudo Pericial") + '</span>' +
                   (rep.number ? '<span class="text-xs font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">' + escapeHtml(rep.number) + '</span>' : '') +
+                  getSecrecyBadgeHtml(rep) +
                   '<span class="text-[11px] text-slate-500">' + escapeHtml(rep.location || LOCAL_CIDADE_PADRAO) + ' &bull; ' + escapeHtml(dateStr) + ' (Horário de SP)</span>' +
                 '</div>' +
                 '<h3 class="text-sm font-bold text-white">' + escapeHtml(rep.title || "Sem título") + '</h3>' +
@@ -5668,6 +5910,7 @@
         $("rep-title").value = rep.title || "";
         setRichEditorValue("rep-body", rep.body || "");
         setRichEditorValue("rep-conclusion", rep.conclusion || "");
+        setSecrecyModalFields("rep", rep);
       } else {
         $("modal-report-title").innerHTML = '<i class="fa-solid fa-microscope text-emerald-400"></i> <span>Novo Laudo Pericial / Relatório</span>';
         $("rep-edit-id").value = "";
@@ -5677,6 +5920,7 @@
         $("rep-status").value = "Rascunho";
         setRichEditorValue("rep-body", "");
         setRichEditorValue("rep-conclusion", "");
+        setSecrecyModalFields("rep", null);
         if (templateId) {
           $("rep-template").value = templateId;
           applyReportTemplateById(templateId);
@@ -5706,6 +5950,8 @@
         title: $("rep-title").value.trim(),
         body: getRichEditorValue("rep-body"),
         conclusion: getRichEditorValue("rep-conclusion"),
+        secrecyLevel: $("rep-secrecy") ? $("rep-secrecy").value : "ostensivo",
+        secrecyJustification: $("rep-secrecy-just") ? $("rep-secrecy-just").value.trim() : "",
         updatedAt: now
       };
 
@@ -5750,6 +5996,7 @@
 
       const docEl = $("req-print-document");
       docEl.innerHTML =
+        renderSecrecyBannerHtml(rep) +
         '<div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:16px; margin-bottom:20px;">' +
           '<img id="print-brasao-img" src="' + BRASAO_PCSP_SRC + '" alt="Brasão de Armas PCESP" style="width:76px; height:auto; margin:0 auto 10px auto; display:block;" />' +
           '<div style="font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#334155;">Secretaria da Segurança Pública</div>' +
@@ -5796,6 +6043,7 @@
           '</div>'
         ) : '') +
 
+        renderSecrecyJustificationBlock(rep) +
         renderDigitalSignatureBlock(rep, rep.expert || rep.createdByName || "Perito / Relator", "Polícia Civil do Estado de São Paulo — " + (rep.location || LOCAL_CIDADE_PADRAO));
 
       currentPrintContext = { collectionKey: "reports", itemId: rep.id, defaultRole: "Perito / Relator" };
@@ -6300,6 +6548,7 @@
               '<div class="space-y-1 min-w-0 flex-1">' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   (item.folhas ? '<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-950 text-indigo-200 border border-indigo-500/40">' + escapeHtml(item.folhas) + '</span>' : '') +
+                  getSecrecyBadgeHtml(item) +
                   '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ' + typeCls + '">' + escapeHtml(item.type || "Peça") + '</span>' +
                   '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800">' + escapeHtml(item.status || "Minuta") + '</span>' +
                   '<span class="text-[11px] text-slate-500">' + escapeHtml(dateStr) + ' (SP)</span>' +
@@ -6365,6 +6614,7 @@
         $("auto-card-id").value = item.cardId || "";
         $("auto-authority").value = item.authority || defaultAuth;
         setRichEditorValue("auto-body", item.body || "");
+        setSecrecyModalFields("auto", item);
       } else {
         $("modal-auto-title").innerHTML = '<i class="fa-solid fa-book-open text-indigo-400"></i> <span>Nova Peça / Termo do Inquérito</span>';
         $("auto-edit-id").value = "";
@@ -6372,6 +6622,7 @@
         $("auto-authority").value = defaultAuth;
         $("auto-status").value = "Minuta";
         setRichEditorValue("auto-body", "");
+        setSecrecyModalFields("auto", null);
         if (templateId) {
           $("auto-template").value = templateId;
           applyAutoTemplateById(templateId);
@@ -6400,6 +6651,8 @@
         cardId: $("auto-card-id").value,
         authority: $("auto-authority").value.trim() || currentName,
         body: getRichEditorValue("auto-body"),
+        secrecyLevel: $("auto-secrecy") ? $("auto-secrecy").value : "ostensivo",
+        secrecyJustification: $("auto-secrecy-just") ? $("auto-secrecy-just").value.trim() : "",
         updatedAt: now
       };
 
@@ -6438,6 +6691,7 @@
       const meta = (ipl && ipl.meta) ? ipl.meta : {};
 
       return (
+        renderSecrecyBannerHtml(item) +
         '<div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:14px; margin-bottom:18px;">' +
           '<img src="' + BRASAO_PCSP_SRC + '" alt="Brasão de Armas PCESP" style="width:72px; height:auto; margin:0 auto 8px auto; display:block;" />' +
           '<div style="font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:#334155;">Secretaria da Segurança Pública</div>' +
@@ -6469,6 +6723,7 @@
           formatRichOrPlainHtml(item.body || "") +
         '</div>' +
 
+        renderSecrecyJustificationBlock(item) +
         renderDigitalSignatureBlock(item, item.authority || item.createdByName || "Autoridade Policial", "Polícia Civil do Estado de São Paulo — " + LOCAL_CIDADE_PADRAO)
       );
     }
@@ -7273,6 +7528,20 @@
         if (!btn) return;
         openRequestModal(null, btn.getAttribute("data-tpl-id"));
       });
+      document.addEventListener("change", function (e) {
+        const sel = e.target.closest(".doc-secrecy-select");
+        if (!sel) return;
+        const prefix = sel.getAttribute("data-prefix");
+        const box = $(prefix + "-secrecy-box");
+        const txt = $(prefix + "-secrecy-just");
+        const cfg = DOC_SECRECY_MAP[sel.value];
+        const isSecret = sel.value !== "ostensivo" && !!cfg;
+        if (box) box.classList.toggle("hidden", !isSecret);
+        if (txt && cfg) {
+          txt.value = isSecret ? cfg.defaultJustification : "";
+        }
+      });
+
       document.addEventListener("mousedown", function (e) {
         const btn = e.target.closest(".rich-toolbar button[data-cmd]");
         if (!btn) return;
