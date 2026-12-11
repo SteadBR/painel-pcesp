@@ -399,24 +399,24 @@
   <div id="app-shell" class="hidden w-full h-full flex flex-col overflow-hidden">
 
     <!-- CABEÇALHO SUPERIOR -->
-    <header class="h-14 flex items-center justify-between gap-2 px-3 bg-slate-900/95 border-b border-slate-800 flex-nowrap shrink-0 z-30">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <header class="h-14 flex items-center justify-between gap-3 px-3 bg-slate-900/95 border-b border-slate-800 flex-nowrap shrink-0 z-30">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
         <button type="button" id="btn-toggle-sidebar" title="Alternar Lista de Inquéritos"
           class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition">
           <i class="fa-solid fa-bars"></i>
         </button>
 
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
           <img id="header-brasao-img" alt="Brasão PCESP" class="hidden sm:block w-8 h-9 object-contain shrink-0 drop-shadow" />
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 id="header-ipl-title" class="text-sm font-bold text-white truncate max-w-[160px] sm:max-w-[240px] md:max-w-[320px]">
+          <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <h1 id="header-ipl-title" class="text-sm font-bold text-white truncate">
                 Selecione um Inquérito
               </h1>
               <span id="header-ipl-sigilo" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0"></span>
             </div>
             <div class="flex items-center gap-2 text-[11px] text-slate-400">
-              <span id="sync-indicator" class="inline-flex items-center gap-1 text-emerald-400">
+              <span id="sync-indicator" class="inline-flex items-center gap-1 text-emerald-400 shrink-0">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span id="sync-text">Sincronizado</span>
               </span>
@@ -426,30 +426,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Alternador Quadro / Página de Suspeitos -->
-        <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-xs font-semibold">
-          <button type="button" id="btn-view-board" class="px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-diagram-project text-[11px]"></i>
-            <span class="hidden md:inline">Quadro</span>
-          </button>
-          <button type="button" id="btn-view-suspects" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-users-viewfinder text-[11px]"></i>
-            <span class="hidden md:inline">Suspeitos</span>
-          </button>
-          <button type="button" id="btn-view-requests" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-file-signature text-[11px]"></i>
-            <span class="hidden md:inline">Solicitações</span>
-          </button>
-          <button type="button" id="btn-view-reports" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-microscope text-[11px]"></i>
-            <span class="hidden md:inline">Laudos</span>
-          </button>
-          <button type="button" id="btn-view-evidence" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-box-archive text-[11px]"></i>
-            <span class="hidden md:inline">Provas</span>
-          </button>
-        </div>
-
         <div id="presence-container" class="hidden md:flex items-center -space-x-1.5 mr-1" title="Agentes online neste inquérito"></div>
 
         <div class="relative hidden sm:block">
@@ -491,6 +467,30 @@
       </div>
     </header>
 
+    <!-- BARRA DE NAVEGAÇÃO DAS ABAS -->
+    <nav class="h-10 flex items-center gap-1.5 px-3 bg-slate-950/95 border-b border-slate-800 overflow-x-auto shrink-0 z-20 text-xs font-semibold">
+      <button type="button" id="btn-view-board" class="px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-diagram-project text-[11px]"></i>
+        <span>Quadro</span>
+      </button>
+      <button type="button" id="btn-view-suspects" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-users-viewfinder text-[11px]"></i>
+        <span>Suspeitos</span>
+      </button>
+      <button type="button" id="btn-view-requests" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-file-signature text-[11px]"></i>
+        <span>Solicitações</span>
+      </button>
+      <button type="button" id="btn-view-reports" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-microscope text-[11px]"></i>
+        <span>Laudos</span>
+      </button>
+      <button type="button" id="btn-view-evidence" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-box-archive text-[11px]"></i>
+        <span>Provas</span>
+      </button>
+    </nav>
+
     <!-- CORPO PRINCIPAL: SIDEBAR + CANVAS -->
     <div class="flex-1 flex min-h-0 overflow-hidden relative">
 
@@ -507,6 +507,19 @@
             </button>
           </div>
 
+          <!-- Abas Ativos / Arquivados -->
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-semibold">
+            <button type="button" id="btn-ipl-tab-active" class="py-1.5 px-2 rounded-md bg-sky-600 text-white flex items-center justify-center gap-1.5 transition">
+              <span>Ativos</span>
+              <span id="ipl-count-active" class="px-1.5 py-0.2 rounded-full bg-black/25 text-[10px]">0</span>
+            </button>
+            <button type="button" id="btn-ipl-tab-archived" class="py-1.5 px-2 rounded-md text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-box-archive text-[10px]"></i>
+              <span>Arquivados</span>
+              <span id="ipl-count-archived" class="px-1.5 py-0.2 rounded-full bg-slate-800 text-[10px]">0</span>
+            </button>
+          </div>
+
           <input type="text" id="ipl-search-input" placeholder="Filtrar número, operação..."
             class="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700/80 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
 
@@ -515,7 +528,6 @@
               <option value="todos">Status: Todos</option>
               <option value="Em Andamento">Em Andamento</option>
               <option value="Concluído">Concluído</option>
-              <option value="Arquivado">Arquivado</option>
             </select>
             <select id="ipl-filter-sigilo" class="px-2 py-1 bg-slate-950 border border-slate-700/80 rounded-md text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
               <option value="todos">Sigilo: Todos</option>
@@ -523,6 +535,13 @@
               <option value="sigiloso">Sigiloso</option>
             </select>
           </div>
+
+          <select id="ipl-sort-mode" class="w-full px-2 py-1 bg-slate-950 border border-slate-700/80 rounded-md text-[11px] text-sky-300 focus:outline-none focus:border-sky-500">
+            <option value="manual">Ordenar: Manual (↑ ↓)</option>
+            <option value="recent">Ordenar: Mais Recentes</option>
+            <option value="numero">Ordenar: Número do IPL (A-Z)</option>
+            <option value="operacao">Ordenar: Operação (A-Z)</option>
+          </select>
         </div>
 
         <div id="ipl-list" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
@@ -1641,6 +1660,8 @@
       allUsers: [],
       preCadastros: [],
       inqueritos: [],
+      iplTab: "active",
+      iplSortMode: "manual",
       activeIplId: null,
       activeIpl: null,
       panX: 80,
@@ -2524,7 +2545,8 @@
         renderIplList();
 
         if (!state.activeIplId && state.inqueritos.length > 0) {
-          selectIpl(state.inqueritos[0].id);
+          const firstActive = state.inqueritos.find(function (i) { return i.status !== "Arquivado"; });
+          selectIpl((firstActive || state.inqueritos[0]).id);
         } else if (state.activeIplId && !state.inqueritos.some(function (i) { return i.id === state.activeIplId; })) {
           state.activeIplId = null;
           state.activeIpl = null;
@@ -2689,15 +2711,82 @@
     /* ==========================================================================
        7. GESTÃO DE INQUÉRITOS (SIDEBAR & MODAL)
        ========================================================================== */
+    function sortInqueritosList(list) {
+      const mode = state.iplSortMode || "manual";
+      return list.slice().sort(function (a, b) {
+        if (mode === "numero") {
+          return String(a.numero || "").localeCompare(String(b.numero || ""), "pt-BR", { numeric: true });
+        }
+        if (mode === "operacao") {
+          return String(a.operacao || "").localeCompare(String(b.operacao || ""), "pt-BR");
+        }
+        if (mode === "recent") {
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        }
+        // manual
+        const oa = typeof a.sortOrder === "number" ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+        const ob = typeof b.sortOrder === "number" ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+        if (oa !== ob) return oa - ob;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+    }
+
+    async function moveIplOrder(iplId, direction) {
+      if (!canEditBoard()) return;
+      const isArchivedTab = state.iplTab === "archived";
+      const ordered = sortInqueritosList(state.inqueritos.filter(function (ipl) {
+        return isArchivedTab ? ipl.status === "Arquivado" : ipl.status !== "Arquivado";
+      }));
+      const idx = ordered.findIndex(function (i) { return i.id === iplId; });
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= ordered.length) return;
+
+      const temp = ordered[idx];
+      ordered[idx] = ordered[targetIdx];
+      ordered[targetIdx] = temp;
+
+      try {
+        await Promise.all(ordered.map(function (item, pos) {
+          return db.collection("inqueritos").doc(item.id).set({ sortOrder: pos }, { merge: true });
+        }));
+      } catch (err) {
+        showToast("Erro ao reordenar inquéritos.", "error");
+      }
+    }
+
+    function switchIplTab(tab) {
+      state.iplTab = tab === "archived" ? "archived" : "active";
+      const isArch = state.iplTab === "archived";
+      $("btn-ipl-tab-active").className = !isArch
+        ? "py-1.5 px-2 rounded-md bg-sky-600 text-white flex items-center justify-center gap-1.5 transition"
+        : "py-1.5 px-2 rounded-md text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition";
+      $("btn-ipl-tab-archived").className = isArch
+        ? "py-1.5 px-2 rounded-md bg-amber-600 text-white flex items-center justify-center gap-1.5 transition"
+        : "py-1.5 px-2 rounded-md text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition";
+      $("ipl-filter-status").disabled = isArch;
+      $("ipl-filter-status").classList.toggle("opacity-50", isArch);
+      renderIplList();
+    }
+
     function renderIplList() {
       const list = $("ipl-list");
       if (!list) return;
       const q = ($("ipl-search-input").value || "").trim().toLowerCase();
       const fStatus = $("ipl-filter-status").value;
       const fSigilo = $("ipl-filter-sigilo").value;
+      const isArchTab = state.iplTab === "archived";
 
-      const filtered = state.inqueritos.filter(function (ipl) {
-        if (fStatus !== "todos" && ipl.status !== fStatus) return false;
+      const activeCount = state.inqueritos.filter(function (i) { return i.status !== "Arquivado"; }).length;
+      const archivedCount = state.inqueritos.filter(function (i) { return i.status === "Arquivado"; }).length;
+      if ($("ipl-count-active")) $("ipl-count-active").textContent = String(activeCount);
+      if ($("ipl-count-archived")) $("ipl-count-archived").textContent = String(archivedCount);
+
+      const orderedAll = sortInqueritosList(state.inqueritos);
+      const filtered = orderedAll.filter(function (ipl) {
+        const isArchived = ipl.status === "Arquivado";
+        if (isArchTab && !isArchived) return false;
+        if (!isArchTab && isArchived) return false;
+        if (!isArchTab && fStatus !== "todos" && ipl.status !== fStatus) return false;
         if (fSigilo !== "todos" && (ipl.sigilo || "aberto") !== fSigilo) return false;
         if (q) {
           const hay = ((ipl.numero || "") + " " + (ipl.operacao || "") + " " + (ipl.criadorNome || "")).toLowerCase();
@@ -2707,13 +2796,18 @@
       });
 
       if (filtered.length === 0) {
-        list.innerHTML = '<div class="text-center text-xs text-slate-500 py-8">Nenhum inquérito encontrado.</div>';
+        list.innerHTML = isArchTab
+          ? '<div class="text-center text-xs text-slate-500 py-8">Nenhum inquérito arquivado.</div>'
+          : '<div class="text-center text-xs text-slate-500 py-8">Nenhum inquérito ativo encontrado.</div>';
         return;
       }
 
-      list.innerHTML = filtered.map(function (ipl) {
+      const showReorder = (state.iplSortMode || "manual") === "manual" && canEditBoard() && !q && fSigilo === "todos" && (isArchTab || fStatus === "todos");
+
+      list.innerHTML = filtered.map(function (ipl, idx) {
         const active = ipl.id === state.activeIplId;
         const isSig = ipl.sigilo === "sigiloso";
+        const isArchived = ipl.status === "Arquivado";
         const cardCount = Array.isArray(ipl.cards) ? ipl.cards.length : 0;
         return '<div class="ipl-item p-2.5 rounded-xl border cursor-pointer transition ' +
           (active ? "bg-sky-950/45 border-sky-500/60 shadow-md" : "bg-slate-950/60 border-slate-800/80 hover:border-slate-700") +
@@ -2729,11 +2823,19 @@
               '</span>' +
             '</div>' +
             '<div class="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-800/80 text-[10px] text-slate-400">' +
-              '<span>' + escapeHtml(ipl.status || "Em Andamento") + ' • ' + cardCount + ' cards</span>' +
+              '<span class="truncate">' + escapeHtml(ipl.status || "Em Andamento") + ' • ' + cardCount + ' cards</span>' +
               (canEditBoard() ? (
-                '<div class="flex items-center gap-1">' +
+                '<div class="flex items-center gap-0.5 shrink-0">' +
+                  (showReorder ? (
+                    '<button type="button" class="btn-ipl-up w-5 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-300 disabled:opacity-30" data-id="' + escapeHtml(ipl.id) + '" title="Mover para cima"' + (idx === 0 ? ' disabled' : '') + '><i class="fa-solid fa-chevron-up text-[9px]"></i></button>' +
+                    '<button type="button" class="btn-ipl-down w-5 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-300 disabled:opacity-30" data-id="' + escapeHtml(ipl.id) + '" title="Mover para baixo"' + (idx === filtered.length - 1 ? ' disabled' : '') + '><i class="fa-solid fa-chevron-down text-[9px]"></i></button>'
+                  ) : '') +
                   '<button type="button" class="btn-ipl-edit w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-400" data-id="' + escapeHtml(ipl.id) + '" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
                   '<button type="button" class="btn-ipl-dup w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-emerald-400" data-id="' + escapeHtml(ipl.id) + '" title="Duplicar"><i class="fa-solid fa-copy"></i></button>' +
+                  (isArchived
+                    ? '<button type="button" class="btn-ipl-unarchive w-6 h-6 rounded hover:bg-slate-800 text-amber-400 hover:text-emerald-400" data-id="' + escapeHtml(ipl.id) + '" title="Desarquivar / Reativar"><i class="fa-solid fa-rotate-left"></i></button>'
+                    : '<button type="button" class="btn-ipl-archive w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-amber-400" data-id="' + escapeHtml(ipl.id) + '" title="Arquivar Inquérito"><i class="fa-solid fa-box-archive"></i></button>'
+                  ) +
                   '<button type="button" class="btn-ipl-del w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-red-400" data-id="' + escapeHtml(ipl.id) + '" title="Excluir"><i class="fa-solid fa-trash"></i></button>' +
                 '</div>'
               ) : '') +
@@ -2781,6 +2883,10 @@
         updatedAt: Date.now()
       };
       if (!existing) {
+        const minOrder = state.inqueritos.reduce(function (min, item) {
+          return typeof item.sortOrder === "number" ? Math.min(min, item.sortOrder) : min;
+        }, 0);
+        payload.sortOrder = minOrder - 1;
         payload.criadorUid = state.currentUser.uid;
         payload.criadorNome = state.userProfile.nome || "Agente";
         payload.cards = [];
@@ -5192,11 +5298,45 @@
         $("sidebar").classList.toggle("collapsed");
       });
       $("btn-new-ipl").addEventListener("click", function () { openIplModal(null); });
+      $("btn-ipl-tab-active").addEventListener("click", function () { switchIplTab("active"); });
+      $("btn-ipl-tab-archived").addEventListener("click", function () { switchIplTab("archived"); });
+      $("ipl-sort-mode").addEventListener("change", function (e) {
+        state.iplSortMode = e.target.value;
+        renderIplList();
+      });
       $("ipl-search-input").addEventListener("input", renderIplList);
       $("ipl-filter-status").addEventListener("change", renderIplList);
       $("ipl-filter-sigilo").addEventListener("change", renderIplList);
 
-      $("ipl-list").addEventListener("click", function (e) {
+      $("ipl-list").addEventListener("click", async function (e) {
+        const upBtn = e.target.closest(".btn-ipl-up");
+        if (upBtn) {
+          e.stopPropagation();
+          moveIplOrder(upBtn.getAttribute("data-id"), -1);
+          return;
+        }
+        const downBtn = e.target.closest(".btn-ipl-down");
+        if (downBtn) {
+          e.stopPropagation();
+          moveIplOrder(downBtn.getAttribute("data-id"), 1);
+          return;
+        }
+        const archBtn = e.target.closest(".btn-ipl-archive");
+        if (archBtn) {
+          e.stopPropagation();
+          const id = archBtn.getAttribute("data-id");
+          await db.collection("inqueritos").doc(id).set({ status: "Arquivado", updatedAt: Date.now() }, { merge: true });
+          showToast("Inquérito movido para Arquivados.", "info");
+          return;
+        }
+        const unarchBtn = e.target.closest(".btn-ipl-unarchive");
+        if (unarchBtn) {
+          e.stopPropagation();
+          const id = unarchBtn.getAttribute("data-id");
+          await db.collection("inqueritos").doc(id).set({ status: "Em Andamento", updatedAt: Date.now() }, { merge: true });
+          showToast("Inquérito reativado para Ativos.", "success");
+          return;
+        }
         const editBtn = e.target.closest(".btn-ipl-edit");
         if (editBtn) {
           e.stopPropagation();
