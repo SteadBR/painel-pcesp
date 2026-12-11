@@ -717,7 +717,15 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="requests-filter-type" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
-                <option value="all">Todos os Tipos</option>
+                <option value="all">Todas as Categorias &amp; Tipos</option>
+                <optgroup label="Filtrar por Categoria">
+                  <option value="group:mandados">Categoria: Mandados &amp; Medidas Cautelares</option>
+                  <option value="group:sigilos">Categoria: Sigilos &amp; Interceptações</option>
+                  <option value="group:corregedorias">Categoria: Todas as Corregedorias</option>
+                  <option value="group:pericias">Categoria: Requisições Periciais</option>
+                  <option value="group:externos">Categoria: Órgãos Externos, MP &amp; Ofícios</option>
+                </optgroup>
+                <optgroup label="Filtrar por Tipo Específico">
                 <option value="Mandado de Busca e Apreensão">Mandado de Busca e Apreensão</option>
                 <option value="Mandado de Prisão">Mandado de Prisão (Temporária / Preventiva)</option>
                 <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
@@ -734,6 +742,7 @@
                 <option value="Órgãos Externos / Bancos / Operadoras">Órgãos Externos / Bancos / Operadoras</option>
                 <option value="Ofício">Ofício Geral / CFTV / SAP</option>
                 <option value="Outros">Outros</option>
+                </optgroup>
               </select>
               <select id="requests-filter-status" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-sky-500">
                 <option value="all">Todos os Status</option>
@@ -5151,22 +5160,86 @@
       }
     ];
 
+    const REQUEST_CATEGORY_GROUPS = [
+      {
+        key: "mandados",
+        title: "Mandados & Medidas Cautelares",
+        icon: "fa-gavel text-red-400",
+        types: ["Mandado de Busca e Apreensão", "Mandado de Prisão", "Sequestro / Bloqueio de Bens"]
+      },
+      {
+        key: "sigilos",
+        title: "Sigilos & Interceptações",
+        icon: "fa-user-secret text-purple-400",
+        types: ["Quebra de Sigilo", "Interceptação / Dados"]
+      },
+      {
+        key: "corregedorias",
+        title: "Corregedorias (Civil, Militar, BM, SAMU, HC & Outras)",
+        icon: "fa-scale-balanced text-amber-400",
+        types: [
+          "Corregedoria Polícia Civil (CORREGEPOL)",
+          "Corregedoria Polícia Militar (CORREGPM)",
+          "Corregedoria Corpo de Bombeiros (BM)",
+          "Corregedoria / Ouvidoria SAMU",
+          "Corregedoria / Ética Hospital das Clínicas",
+          "Outras Corregedorias / Órgãos"
+        ]
+      },
+      {
+        key: "pericias",
+        title: "Requisições Periciais (IC / IML)",
+        icon: "fa-microscope text-cyan-400",
+        types: ["Requisição Pericial"]
+      },
+      {
+        key: "externos",
+        title: "Ministério Público, Órgãos Externos & Ofícios",
+        icon: "fa-building-columns text-sky-400",
+        types: ["Ministério Público / Prazo", "Órgãos Externos / Bancos / Operadoras", "Ofício", "Outros"]
+      }
+    ];
+
+    function getRequestCategoryKey(typeVal) {
+      const found = REQUEST_CATEGORY_GROUPS.find(function (g) { return g.types.includes(typeVal); });
+      return found ? found.key : "externos";
+    }
+
     function renderRequestTemplatesBar() {
       const bar = $("request-templates-bar");
       const sel = $("req-template");
       if (bar) {
-        bar.innerHTML = REQUEST_TEMPLATES.map(function (tpl) {
+        bar.className = "space-y-3";
+        bar.innerHTML = REQUEST_CATEGORY_GROUPS.map(function (grp) {
+          const tpls = REQUEST_TEMPLATES.filter(function (t) { return grp.types.includes(t.type); });
+          if (tpls.length === 0) return "";
           return (
-            '<button type="button" class="btn-quick-req-tpl px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
-              '<i class="fa-solid fa-file-signature text-sky-400 text-[11px]"></i>' +
-              '<span>' + escapeHtml(tpl.label) + '</span>' +
-            '</button>'
+            '<div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-2">' +
+              '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">' +
+                '<i class="fa-solid ' + grp.icon + '"></i>' +
+                '<span>' + escapeHtml(grp.title) + '</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                tpls.map(function (tpl) {
+                  return (
+                    '<button type="button" class="btn-quick-req-tpl px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
+                      '<i class="fa-solid fa-file-signature text-sky-400 text-[10px]"></i>' +
+                      '<span>' + escapeHtml(tpl.label) + '</span>' +
+                    '</button>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</div>'
           );
         }).join("");
       }
       if (sel) {
-        sel.innerHTML = '<option value="">Selecione um modelo de solicitação...</option>' + REQUEST_TEMPLATES.map(function (tpl) {
-          return '<option value="' + tpl.id + '">' + escapeHtml(tpl.label + " (" + tpl.type + ")") + '</option>';
+        sel.innerHTML = '<option value="">Selecione um modelo de solicitação...</option>' + REQUEST_CATEGORY_GROUPS.map(function (grp) {
+          const tpls = REQUEST_TEMPLATES.filter(function (t) { return grp.types.includes(t.type); });
+          if (tpls.length === 0) return "";
+          return '<optgroup label="' + escapeHtml(grp.title) + '">' + tpls.map(function (tpl) {
+            return '<option value="' + tpl.id + '">' + escapeHtml(tpl.label) + '</option>';
+          }).join("") + '</optgroup>';
         }).join("");
       }
     }
@@ -5186,6 +5259,57 @@
         .replace(/\[data\]/g, dateStr)
         .replace(/\[ipl\]/g, escapeHtml(iplNum));
       setRichEditorValue("req-body", filled);
+    }
+
+    function renderRequestCardHtml(req, cards, editable) {
+      const typeCls = REQUEST_TYPE_BADGES[req.type] || REQUEST_TYPE_BADGES["Outros"];
+      const statusCls = REQUEST_STATUS_STYLES[req.status] || REQUEST_STATUS_STYLES["Rascunho"];
+      const linkedCard = req.cardId ? cards.find(function (c) { return c.id === req.cardId; }) : null;
+      const dateStr = req.createdAt ? formatDateTimeSP(req.createdAt) : "";
+
+      const statusOptions = ["Rascunho", "Pendente", "Protocolado", "Deferido", "Cumprido", "Indeferido"].map(function (st) {
+        return '<option value="' + st + '"' + (req.status === st ? ' selected' : '') + '>' + st + '</option>';
+      }).join("");
+
+      return (
+        '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition shadow-md space-y-3" data-req-id="' + escapeHtml(req.id) + '">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3">' +
+            '<div class="space-y-1 min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ' + typeCls + '">' + escapeHtml(req.type || "Outros") + '</span>' +
+                (req.priority === "Urgente" ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50 uppercase tracking-wider"><i class="fa-solid fa-bolt mr-1"></i>Urgente</span>' : '') +
+                getSecrecyBadgeHtml(req) +
+                (req.number ? '<span class="text-xs font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">' + escapeHtml(req.number) + '</span>' : '') +
+                '<span class="text-[11px] text-slate-500">' + escapeHtml(dateStr) + '</span>' +
+              '</div>' +
+              '<h3 class="text-sm font-bold text-white">' + escapeHtml(req.subject || "Sem assunto") + '</h3>' +
+              '<p class="text-xs text-slate-300"><span class="text-slate-500">Destinatário:</span> ' + escapeHtml(req.recipient || "-") + '</p>' +
+              (linkedCard ? '<p class="text-xs text-sky-300"><i class="fa-solid fa-link mr-1 text-[10px]"></i>Alvo vinculado: <strong>' + escapeHtml(linkedCard.title || "") + '</strong>' + (linkedCard.hierarchyRole ? ' (' + escapeHtml(linkedCard.hierarchyRole) + ')' : '') + '</p>' : '') +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              '<select class="req-status-select px-2.5 py-1.5 rounded-lg border text-xs font-semibold focus:outline-none ' + statusCls + '"' + (editable ? '' : ' disabled') + '>' +
+                statusOptions +
+              '</select>' +
+              (req.digitalSignature && req.digitalSignature.signed
+                ? '<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold flex items-center gap-1" title="Assinado por ' + escapeHtml(req.digitalSignature.signerName) + ' em ' + escapeHtml(req.digitalSignature.signedAtSP) + '"><i class="fa-solid fa-certificate"></i> Assinado</span>'
+                : (editable ? '<button type="button" class="btn-req-sign px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 text-xs font-semibold border border-emerald-500/40 flex items-center gap-1" title="Assinar Digitalmente"><i class="fa-solid fa-signature"></i><span class="hidden sm:inline">Assinar</span></button>' : '')
+              ) +
+              '<button type="button" class="btn-req-print px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 flex items-center gap-1.5" title="Visualizar / Imprimir Documento Oficial">' +
+                '<i class="fa-solid fa-print"></i><span class="hidden sm:inline">Documento</span>' +
+              '</button>' +
+              (editable ? (
+                '<button type="button" class="btn-req-edit px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
+                '<button type="button" class="btn-req-del px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs border border-slate-700" title="Excluir"><i class="fa-solid fa-trash"></i></button>'
+              ) : '') +
+            '</div>' +
+          '</div>' +
+          (req.body ? '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-300 whitespace-pre-wrap line-clamp-3">' + escapeHtml(stripHtmlToText(req.body)) + '</div>' : '') +
+          '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">' +
+            '<span>Responsável: <strong class="text-slate-300">' + escapeHtml(req.createdByName || "Agente") + '</strong></span>' +
+            (req.notes ? '<span><i class="fa-solid fa-note-sticky mr-1 text-slate-400"></i>' + escapeHtml(req.notes) + '</span>' : '') +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function renderRequestsPage() {
@@ -5220,7 +5344,15 @@
       const statusFilter = $("requests-filter-status") ? $("requests-filter-status").value : "all";
 
       const filtered = allReqs.filter(function (r) {
-        const okType = typeFilter === "all" || r.type === typeFilter;
+        let okType = true;
+        if (typeFilter !== "all") {
+          if (typeFilter.indexOf("group:") === 0) {
+            const grpKey = typeFilter.slice(6);
+            okType = getRequestCategoryKey(r.type) === grpKey;
+          } else {
+            okType = r.type === typeFilter;
+          }
+        }
         const okStatus = statusFilter === "all" || r.status === statusFilter;
         return okType && okStatus;
       }).slice().sort(function (a, b) {
@@ -5228,56 +5360,24 @@
       });
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Nenhuma solicitação encontrada para os filtros selecionados. Clique em <strong>Nova Solicitação</strong> para criar.</div>';
+        listEl.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Nenhuma solicitação encontrada para os filtros selecionados. Clique em <strong>Nova Solicitação</strong> ou escolha um modelo acima.</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(function (req) {
-        const typeCls = REQUEST_TYPE_BADGES[req.type] || REQUEST_TYPE_BADGES["Outros"];
-        const statusCls = REQUEST_STATUS_STYLES[req.status] || REQUEST_STATUS_STYLES["Rascunho"];
-        const linkedCard = req.cardId ? cards.find(function (c) { return c.id === req.cardId; }) : null;
-        const dateStr = req.createdAt ? formatDateTimeSP(req.createdAt) : "";
-
-        const statusOptions = ["Rascunho", "Pendente", "Protocolado", "Deferido", "Cumprido", "Indeferido"].map(function (st) {
-          return '<option value="' + st + '"' + (req.status === st ? ' selected' : '') + '>' + st + '</option>';
-        }).join("");
-
+      listEl.innerHTML = REQUEST_CATEGORY_GROUPS.map(function (grp) {
+        const itemsInGroup = filtered.filter(function (r) { return getRequestCategoryKey(r.type) === grp.key; });
+        if (itemsInGroup.length === 0) return "";
         return (
-          '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition shadow-md space-y-3" data-req-id="' + escapeHtml(req.id) + '">' +
-            '<div class="flex flex-wrap items-start justify-between gap-3">' +
-              '<div class="space-y-1 min-w-0 flex-1">' +
-                '<div class="flex flex-wrap items-center gap-2">' +
-                  '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ' + typeCls + '">' + escapeHtml(req.type || "Outros") + '</span>' +
-                  (req.priority === "Urgente" ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50 uppercase tracking-wider"><i class="fa-solid fa-bolt mr-1"></i>Urgente</span>' : '') +
-                  getSecrecyBadgeHtml(req) +
-                  (req.number ? '<span class="text-xs font-mono text-slate-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">' + escapeHtml(req.number) + '</span>' : '') +
-                  '<span class="text-[11px] text-slate-500">' + escapeHtml(dateStr) + '</span>' +
-                '</div>' +
-                '<h3 class="text-sm font-bold text-white">' + escapeHtml(req.subject || "Sem assunto") + '</h3>' +
-                '<p class="text-xs text-slate-300"><span class="text-slate-500">Destinatário:</span> ' + escapeHtml(req.recipient || "-") + '</p>' +
-                (linkedCard ? '<p class="text-xs text-sky-300"><i class="fa-solid fa-link mr-1 text-[10px]"></i>Alvo vinculado: <strong>' + escapeHtml(linkedCard.title || "") + '</strong>' + (linkedCard.hierarchyRole ? ' (' + escapeHtml(linkedCard.hierarchyRole) + ')' : '') + '</p>' : '') +
+          '<div class="space-y-2.5">' +
+            '<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800">' +
+              '<div class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">' +
+                '<i class="fa-solid ' + grp.icon + '"></i>' +
+                '<span>' + escapeHtml(grp.title) + '</span>' +
               '</div>' +
-              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                '<select class="req-status-select px-2.5 py-1.5 rounded-lg border text-xs font-semibold focus:outline-none ' + statusCls + '"' + (editable ? '' : ' disabled') + '>' +
-                  statusOptions +
-                '</select>' +
-                (req.digitalSignature && req.digitalSignature.signed
-                  ? '<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold flex items-center gap-1" title="Assinado por ' + escapeHtml(req.digitalSignature.signerName) + ' em ' + escapeHtml(req.digitalSignature.signedAtSP) + '"><i class="fa-solid fa-certificate"></i> Assinado</span>'
-                  : (editable ? '<button type="button" class="btn-req-sign px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 text-xs font-semibold border border-emerald-500/40 flex items-center gap-1" title="Assinar Digitalmente"><i class="fa-solid fa-signature"></i><span class="hidden sm:inline">Assinar</span></button>' : '')
-                ) +
-                '<button type="button" class="btn-req-print px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 flex items-center gap-1.5" title="Visualizar / Imprimir Documento Oficial">' +
-                  '<i class="fa-solid fa-print"></i><span class="hidden sm:inline">Documento</span>' +
-                '</button>' +
-                (editable ? (
-                  '<button type="button" class="btn-req-edit px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
-                  '<button type="button" class="btn-req-del px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs border border-slate-700" title="Excluir"><i class="fa-solid fa-trash"></i></button>'
-                ) : '') +
-              '</div>' +
+              '<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">' + itemsInGroup.length + '</span>' +
             '</div>' +
-            (req.body ? '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-300 whitespace-pre-wrap line-clamp-3">' + escapeHtml(stripHtmlToText(req.body)) + '</div>' : '') +
-            '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">' +
-              '<span>Responsável: <strong class="text-slate-300">' + escapeHtml(req.createdByName || "Agente") + '</strong></span>' +
-              (req.notes ? '<span><i class="fa-solid fa-note-sticky mr-1 text-slate-400"></i>' + escapeHtml(req.notes) + '</span>' : '') +
+            '<div class="space-y-2.5">' +
+              itemsInGroup.map(function (req) { return renderRequestCardHtml(req, cards, editable); }).join("") +
             '</div>' +
           '</div>'
         );
@@ -5759,16 +5859,36 @@
       "Revisado": "bg-sky-500/15 text-sky-300 border-sky-500/40"
     };
 
+    const REPORT_CATEGORY_GROUPS = [
+      { title: "Medicina Legal (IML)", icon: "fa-heart-pulse text-rose-400", types: ["Laudo Médico-Legal"] },
+      { title: "Ciências Forenses (IC & DNA)", icon: "fa-dna text-emerald-400", types: ["Genética Forense", "Documentoscopia", "Balística Forense", "Local de Crime", "Papiloscopia", "Toxicologia Forense", "Contábil / Financeiro"] },
+      { title: "Informática Forense", icon: "fa-laptop-code text-sky-400", types: ["Informática Forense"] },
+      { title: "Relatórios & Autos", icon: "fa-file-lines text-amber-400", types: ["Relatório de Investigação", "Relatório Técnico", "Auto de Constatação", "Parecer Técnico"] }
+    ];
+
     function renderReportTemplatesBar() {
       const bar = $("report-templates-bar");
       const sel = $("rep-template");
       if (bar) {
-        bar.innerHTML = REPORT_TEMPLATES.map(function (tpl) {
+        bar.className = "space-y-2.5";
+        bar.innerHTML = REPORT_CATEGORY_GROUPS.map(function (grp) {
+          const tpls = REPORT_TEMPLATES.filter(function (t) { return grp.types.includes(t.type); });
+          if (tpls.length === 0) return "";
           return (
-            '<button type="button" class="btn-quick-report-tpl px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
-              '<i class="fa-solid fa-file-lines text-emerald-400 text-[11px]"></i>' +
-              '<span>' + escapeHtml(tpl.label) + '</span>' +
-            '</button>'
+            '<div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-1.5">' +
+              '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">' +
+                '<i class="fa-solid ' + grp.icon + '"></i><span>' + escapeHtml(grp.title) + '</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                tpls.map(function (tpl) {
+                  return (
+                    '<button type="button" class="btn-quick-report-tpl px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
+                      '<i class="fa-solid fa-file-lines text-emerald-400 text-[10px]"></i><span>' + escapeHtml(tpl.label) + '</span>' +
+                    '</button>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</div>'
           );
         }).join("");
       }
@@ -6449,16 +6569,36 @@
       "Relatório Final": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
     };
 
+    const AUTO_CATEGORY_GROUPS = [
+      { title: "Abertura & Flagrante", icon: "fa-folder-open text-indigo-400", types: ["Portaria / Abertura", "Boletim / Flagrante"] },
+      { title: "Oitivas & Interrogatórios", icon: "fa-microphone-lines text-sky-400", types: ["Depoimento / Declarações", "Interrogatório"] },
+      { title: "Autos, Termos & Despachos", icon: "fa-stamp text-amber-400", types: ["Auto / Termo", "Despacho / Certidão"] },
+      { title: "Conclusão do IPL", icon: "fa-flag-checkered text-emerald-400", types: ["Indiciamento", "Relatório Final"] }
+    ];
+
     function renderAutosTemplatesBar() {
       const bar = $("autos-templates-bar");
       const sel = $("auto-template");
       if (bar) {
-        bar.innerHTML = AUTO_TEMPLATES.map(function (tpl) {
+        bar.className = "space-y-2.5";
+        bar.innerHTML = AUTO_CATEGORY_GROUPS.map(function (grp) {
+          const tpls = AUTO_TEMPLATES.filter(function (t) { return grp.types.includes(t.type); });
+          if (tpls.length === 0) return "";
           return (
-            '<button type="button" class="btn-quick-auto-tpl px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
-              '<i class="fa-solid fa-file-contract text-indigo-400 text-[11px]"></i>' +
-              '<span>' + escapeHtml(tpl.label) + '</span>' +
-            '</button>'
+            '<div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/80 space-y-1.5">' +
+              '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">' +
+                '<i class="fa-solid ' + grp.icon + '"></i><span>' + escapeHtml(grp.title) + '</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                tpls.map(function (tpl) {
+                  return (
+                    '<button type="button" class="btn-quick-auto-tpl px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs text-slate-200 flex items-center gap-1.5 transition" data-tpl-id="' + tpl.id + '">' +
+                      '<i class="fa-solid fa-file-contract text-indigo-400 text-[10px]"></i><span>' + escapeHtml(tpl.label) + '</span>' +
+                    '</button>'
+                  );
+                }).join("") +
+              '</div>' +
+            '</div>'
           );
         }).join("");
       }
