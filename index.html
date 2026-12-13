@@ -455,10 +455,14 @@
         </button>
 
         <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
-          <div class="hidden xl:block text-right leading-tight">
-            <div id="user-badge-name" class="text-xs font-semibold text-white">Agente</div>
-            <div id="user-badge-role" class="text-[10px] text-slate-400 font-mono">ID 0000</div>
-          </div>
+          <button type="button" id="btn-open-profile" title="Meu Perfil e Preferências (Sexo / Gênero)"
+            class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-800/80 transition text-right">
+            <div class="hidden xl:block leading-tight">
+              <div id="user-badge-name" class="text-xs font-semibold text-white">Agente</div>
+              <div id="user-badge-role" class="text-[10px] text-slate-400 font-mono">ID 0000</div>
+            </div>
+            <i class="fa-solid fa-user-gear text-xs text-sky-400"></i>
+          </button>
           <button type="button" id="btn-logout" title="Sair do Sistema"
             class="w-8 h-8 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 flex items-center justify-center transition">
             <i class="fa-solid fa-right-from-bracket text-xs"></i>
@@ -1088,6 +1092,19 @@
             class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
         </div>
 
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-medium text-sky-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip"></i>
+              <span>Anexos do Documento (PDFs, Imagens, Comprovantes)</span>
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 text-[11px] font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-upload mr-1"></i> Anexar Arquivo(s)
+              <input type="file" id="req-attach-file" multiple class="hidden doc-attach-input" data-prefix="req" />
+            </label>
+          </div>
+          <div id="req-attachments-list" class="space-y-1.5 text-xs"></div>
+        </div>
         <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div>
@@ -1277,6 +1294,19 @@
             class="rich-editor w-full min-h-[85px] max-h-[180px] overflow-y-auto px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-b-lg text-xs text-white leading-relaxed focus:outline-none focus:border-emerald-500"></div>
         </div>
 
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-medium text-sky-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip"></i>
+              <span>Anexos do Documento (PDFs, Imagens, Comprovantes)</span>
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 text-[11px] font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-upload mr-1"></i> Anexar Arquivo(s)
+              <input type="file" id="rep-attach-file" multiple class="hidden doc-attach-input" data-prefix="rep" />
+            </label>
+          </div>
+          <div id="rep-attachments-list" class="space-y-1.5 text-xs"></div>
+        </div>
         <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div>
@@ -1483,6 +1513,19 @@
             class="rich-editor w-full min-h-[220px] max-h-[360px] overflow-y-auto px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-b-lg text-xs text-white leading-relaxed focus:outline-none focus:border-indigo-500"></div>
         </div>
 
+        <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-medium text-sky-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip"></i>
+              <span>Anexos do Documento (PDFs, Imagens, Comprovantes)</span>
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 text-[11px] font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-upload mr-1"></i> Anexar Arquivo(s)
+              <input type="file" id="auto-attach-file" multiple class="hidden doc-attach-input" data-prefix="auto" />
+            </label>
+          </div>
+          <div id="auto-attachments-list" class="space-y-1.5 text-xs"></div>
+        </div>
         <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
             <div>
@@ -1797,6 +1840,47 @@
   </div>
 
   <!-- ==================== MODAL: GESTÃO DE AGENTES ==================== -->
+  <!-- ==================== MODAL: MEU PERFIL & PREFERÊNCIAS ==================== -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-id-card text-sky-400"></i>
+          <span>Meu Perfil Funcional</span>
+        </h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-profile" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase">ID Funcional</div>
+            <div id="prof-idfunc" class="font-mono font-bold text-white mt-0.5">-</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase">Cargo</div>
+            <div id="prof-cargo" class="font-semibold text-sky-300 mt-0.5">-</div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Nome de Exibição</label>
+          <input type="text" id="prof-nome" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Sexo / Gênero (Flexão Automática nos Documentos)</label>
+          <select id="prof-sexo" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
+            <option value="M">Masculino — "O Delegado / O Investigador / O Escrivão"</option>
+            <option value="F">Feminino — "A Delegada / A Investigadora / A Escrivã"</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1">Ao iniciar ou imprimir documentos, expressões como <em>O(A) Delegado(a)</em> serão ajustadas automaticamente.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Fechar</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Salvar Perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-agents" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
     <div class="w-full max-w-4xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
@@ -1837,7 +1921,7 @@
                   class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs font-mono text-sky-300 focus:outline-none focus:border-sky-500" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs text-slate-300 mb-1">ID Funcional *</label>
                 <input type="text" id="pre-idfunc" required placeholder="Ex: 4021"
@@ -1847,6 +1931,13 @@
                 <label class="block text-xs text-slate-300 mb-1">Cargo *</label>
                 <input type="text" id="pre-cargo" required placeholder="Ex: Investigador"
                   class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Sexo (Flexão Docs)</label>
+                <select id="pre-sexo" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white">
+                  <option value="M">Masculino (O / Delegado)</option>
+                  <option value="F">Feminino (A / Delegada)</option>
+                </select>
               </div>
               <div>
                 <label class="block text-xs text-slate-300 mb-1">Nível de Acesso</label>
@@ -2540,7 +2631,7 @@
     }
 
     function closeAllModals() {
-      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-json", "modal-confirm", "modal-request", "modal-request-print", "modal-report", "modal-evidence", "modal-auto"].forEach(function (id) {
+      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-profile", "modal-json", "modal-confirm", "modal-request", "modal-request-print", "modal-report", "modal-evidence", "modal-auto"].forEach(function (id) {
         const el = $(id);
         if (el) el.classList.add("hidden");
       });
@@ -2953,6 +3044,7 @@
           nome: preData.nome || "Agente PCESP",
           idFuncional: preData.idFuncional || "0000",
           cargo: preData.cargo || "Investigador",
+          sexo: preData.sexo || "M",
           role: preData.role || "investigador",
           funcaoAdmin: !!preData.funcaoAdmin,
           isMaster: false,
@@ -4051,11 +4143,16 @@
           '</div>' +
           '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">' +
             '<input type="email" class="ag-emailinst px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs font-mono text-sky-300" value="' + escapeHtml(u.emailInstitucional) + '" placeholder="nome.sobrenome@pcesp.gov.br" />' +
-            '<select class="ag-role px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" ' + (masterLock ? "disabled" : "") + '>' +
+            '<div class="flex gap-2">' +
+            '<select class="ag-sexo px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" title="Sexo (Flexão Docs)">' +
+              '<option value="M" ' + ((u.sexo || "M") === "M" ? "selected" : "") + '>Masc (M)</option>' +
+              '<option value="F" ' + (u.sexo === "F" ? "selected" : "") + '>Fem (F)</option>' +
+            '</select>' +
+            '<select class="ag-role flex-1 px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" ' + (masterLock ? "disabled" : "") + '>' +
               '<option value="admin" ' + (u.role === "admin" ? "selected" : "") + '>Administrador</option>' +
               '<option value="investigador" ' + (u.role === "investigador" ? "selected" : "") + '>Investigador</option>' +
               '<option value="visualizador" ' + (u.role === "visualizador" ? "selected" : "") + '>Visualizador</option>' +
-            '</select>' +
+            '</select></div>' +
             '<select class="ag-status px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white" ' + (masterLock ? "disabled" : "") + '>' +
               '<option value="ativo" ' + (u.status === "ativo" ? "selected" : "") + '>Ativo</option>' +
               '<option value="bloqueado" ' + (u.status !== "ativo" ? "selected" : "") + '>Bloqueado</option>' +
@@ -4828,6 +4925,104 @@
     }
 
     /* ==========================================================================
+       12A-BIS. FLEXÃO AUTOMÁTICA DE GÊNERO & ANEXOS DE DOCUMENTOS
+       ========================================================================== */
+    function getUserGender() {
+      return (state.userProfile && state.userProfile.sexo === "F") ? "F" : "M";
+    }
+
+    function applyAuthorGenderInflection(text, sexo) {
+      if (!text) return "";
+      const isFem = (sexo || getUserGender()) === "F";
+      let out = String(text);
+      const pairs = [
+        [/O\(A\)\s+Delegado\(a\)/g, isFem ? "A Delegada" : "O Delegado"],
+        [/o\(a\)\s+Delegado\(a\)/g, isFem ? "a Delegada" : "o Delegado"],
+        [/Delegado\(a\)\s+de\s+Polícia/g, isFem ? "Delegada de Polícia" : "Delegado de Polícia"],
+        [/Delegado\(a\)\s+infra-assinado\(a\)/g, isFem ? "Delegada infra-assinada" : "Delegado infra-assinado"],
+        [/Delegado\(a\)/g, isFem ? "Delegada" : "Delegado"],
+        [/ao\(à\)\s+Sr\.\(a\)\s+Escrivão\(ã\)/g, isFem ? "à Sra. Escrivã" : "ao Sr. Escrivão"],
+        [/ao\(à\)\s+Sr\(a\)\.\s+Escrivão\(ã\)/g, isFem ? "à Sra. Escrivã" : "ao Sr. Escrivão"],
+        [/Escrivão\(ã\)/g, isFem ? "Escrivã" : "Escrivão"],
+        [/Investigador\(a\)/g, isFem ? "Investigadora" : "Investigador"],
+        [/Perito\(a\)/g, isFem ? "Perita" : "Perito"],
+        [/Médico\(a\)-Legista/g, isFem ? "Médica-Legista" : "Médico-Legista"],
+        [/O\(A\)\s+Agente/g, isFem ? "A Agente" : "O Agente"],
+        [/o\(a\)\s+Agente/g, isFem ? "a Agente" : "o Agente"],
+        [/infra-assinado\(a\)/g, isFem ? "infra-assinada" : "infra-assinado"],
+        [/signatário\(a\)/g, isFem ? "signatária" : "signatário"],
+        [/subscritor\(a\)/g, isFem ? "subscritora" : "subscritor"],
+        [/subscrito\(a\)/g, isFem ? "subscrita" : "subscrito"]
+      ];
+      pairs.forEach(function (p) { out = out.replace(p[0], p[1]); });
+      return out;
+    }
+
+    const pendingDocAttachments = { req: [], rep: [], auto: [] };
+
+    function setDocAttachments(prefix, list) {
+      pendingDocAttachments[prefix] = Array.isArray(list) ? list.map(function (a) { return Object.assign({}, a); }) : [];
+      renderDocAttachmentsEditor(prefix);
+    }
+
+    function renderDocAttachmentsEditor(prefix) {
+      const box = $(prefix + "-attachments-list");
+      if (!box) return;
+      const items = pendingDocAttachments[prefix] || [];
+      if (items.length === 0) {
+        box.innerHTML = '<div class="text-[11px] text-slate-500">Nenhum anexo adicionado a este documento.</div>';
+        return;
+      }
+      box.innerHTML = items.map(function (att, idx) {
+        const sizeKb = att.size ? Math.max(1, Math.round(att.size / 1024)) + " KB" : "";
+        return (
+          '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<i class="fa-solid fa-file-lines text-sky-400 text-xs shrink-0"></i>' +
+              '<span class="text-xs text-slate-200 truncate">' + escapeHtml(att.fileName || "Anexo") + '</span>' +
+              (sizeKb ? '<span class="text-[10px] text-slate-400 font-mono shrink-0">' + escapeHtml(sizeKb) + '</span>' : '') +
+            '</div>' +
+            '<button type="button" class="btn-rm-doc-attach text-red-400 hover:text-red-300 px-1.5 py-0.5 text-xs" data-prefix="' + prefix + '" data-idx="' + idx + '" title="Remover anexo"><i class="fa-solid fa-xmark"></i></button>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function renderDocAttachmentsCardBadges(doc) {
+      const atts = Array.isArray(doc && doc.attachments) ? doc.attachments : [];
+      if (atts.length === 0) return "";
+      return (
+        '<div class="flex flex-wrap items-center gap-1.5 pt-1">' +
+          '<span class="text-[10px] font-bold text-sky-300 uppercase tracking-wider"><i class="fa-solid fa-paperclip mr-1"></i>Anexos (' + atts.length + '):</span>' +
+          atts.map(function (att) {
+            return (
+              '<button type="button" class="btn-doc-attach-open px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-sky-300 flex items-center gap-1 transition" data-media-id="' + escapeHtml(att.mediaId || "") + '" data-file-name="' + escapeHtml(att.fileName || "Anexo") + '" data-mime="' + escapeHtml(att.mimeType || "") + '">' +
+                '<i class="fa-solid fa-file-arrow-down text-[10px]"></i>' +
+                '<span>' + escapeHtml(att.fileName || "Anexo") + '</span>' +
+              '</button>'
+            );
+          }).join("") +
+        '</div>'
+      );
+    }
+
+    function renderDocAttachmentsPrintHtml(doc) {
+      const atts = Array.isArray(doc && doc.attachments) ? doc.attachments : [];
+      if (atts.length === 0) return "";
+      return (
+        '<div style="margin-top:16px; padding:10px 12px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:4px; font-size:11.5px; color:#0f172a;">' +
+          '<div style="font-weight:800; text-transform:uppercase; font-size:10.5px; letter-spacing:0.6px; margin-bottom:6px;">Anexos Integrantes deste Documento (' + atts.length + ')</div>' +
+          '<ul style="margin:0; padding-left:18px; line-height:1.5;">' +
+            atts.map(function (att, i) {
+              const kb = att.size ? " (" + Math.max(1, Math.round(att.size / 1024)) + " KB)" : "";
+              return '<li><strong>Anexo ' + String(i + 1).padStart(2, "0") + ':</strong> ' + escapeHtml(att.fileName || "Arquivo") + escapeHtml(kb) + '</li>';
+            }).join("") +
+          '</ul>' +
+        '</div>'
+      );
+    }
+
+    /* ==========================================================================
        12B. SOLICITAÇÕES (MANDADOS, OFÍCIOS, REQUISIÇÕES & IMPRESSÃO TIMBRADA)
        ========================================================================== */
     const REQUEST_STATUS_STYLES = {
@@ -5455,10 +5650,10 @@
       $("req-priority").value = tpl.priority || "Normal";
       $("req-recipient").value = tpl.recipient || "";
       $("req-subject").value = tpl.subject || "";
-      const filled = tpl.body
+      const filled = applyAuthorGenderInflection(tpl.body
         .replace(/\[data\/hora\]/g, timeStr)
         .replace(/\[data\]/g, dateStr)
-        .replace(/\[ipl\]/g, escapeHtml(iplNum));
+        .replace(/\[ipl\]/g, escapeHtml(iplNum)));
       setRichEditorValue("req-body", filled);
     }
 
@@ -5505,6 +5700,7 @@
             '</div>' +
           '</div>' +
           (req.body ? '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-300 whitespace-pre-wrap line-clamp-3">' + escapeHtml(stripHtmlToText(req.body)) + '</div>' : '') +
+          renderDocAttachmentsCardBadges(req) +
           '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">' +
             '<span>Responsável: <strong class="text-slate-300">' + escapeHtml(req.createdByName || "Agente") + '</strong></span>' +
             (req.notes ? '<span><i class="fa-solid fa-note-sticky mr-1 text-slate-400"></i>' + escapeHtml(req.notes) + '</span>' : '') +
@@ -5617,6 +5813,7 @@
         $("req-subject").value = req.subject || "";
         setRichEditorValue("req-body", req.body || "");
         setSecrecyModalFields("req", req);
+        setDocAttachments("req", req.attachments || []);
         $("req-notes").value = req.notes || "";
       } else {
         $("modal-request-title").innerHTML = '<i class="fa-solid fa-file-signature text-sky-400"></i> <span>Nova Solicitação</span>';
@@ -5627,6 +5824,7 @@
         $("req-number").value = getNextSequentialDocNumber(state.activeIpl.requests, "Nº");
         setRichEditorValue("req-body", "");
         setSecrecyModalFields("req", null);
+        setDocAttachments("req", []);
         if (templateId) {
           $("req-template").value = templateId;
           applyRequestTemplateById(templateId);
@@ -5658,6 +5856,7 @@
         notes: $("req-notes").value.trim(),
         secrecyLevel: $("req-secrecy") ? $("req-secrecy").value : "ostensivo",
         secrecyJustification: $("req-secrecy-just") ? $("req-secrecy-just").value.trim() : "",
+        attachments: (pendingDocAttachments.req || []).slice(),
         updatedAt: now
       };
 
@@ -5737,11 +5936,12 @@
         '</div>' +
 
         '<div style="text-align:justify; font-size:13px; line-height:1.7; min-height:180px; color:#0f172a;">' +
-          formatRichOrPlainHtml(req.body || "") +
+          formatRichOrPlainHtml(applyAuthorGenderInflection(req.body || "")) +
         '</div>' +
 
         (req.notes ? '<div style="margin-top:18px; padding-top:10px; border-top:1px dashed #cbd5e1; font-size:11.5px; color:#475569;"><strong>Observações / Protocolo:</strong> ' + escapeHtml(req.notes) + '</div>' : '') +
 
+        renderDocAttachmentsPrintHtml(req) +
         renderSecrecyJustificationBlock(req) +
         renderDigitalSignatureBlock(req, req.createdByName || "Autoridade / Agente Responsável", "Polícia Civil do Estado de São Paulo — " + LOCAL_CIDADE_PADRAO);
 
@@ -6107,7 +6307,7 @@
       const dateStr = formatDateLongSP(Date.now());
       $("rep-type").value = tpl.type;
       $("rep-title").value = tpl.title;
-      setRichEditorValue("rep-body", tpl.body.replace(/\[data\]/g, dateStr));
+      setRichEditorValue("rep-body", applyAuthorGenderInflection(tpl.body.replace(/\[data\]/g, dateStr)));
       setRichEditorValue("rep-conclusion", tpl.conclusion || "");
       if (!$("rep-location").value.trim()) $("rep-location").value = LOCAL_CIDADE_PADRAO;
     }
@@ -6194,6 +6394,7 @@
               '</div>' +
             '</div>' +
             (rep.body ? '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-300 whitespace-pre-wrap line-clamp-3">' + escapeHtml(stripHtmlToText(rep.body)) + '</div>' : '') +
+            renderDocAttachmentsCardBadges(rep) +
           '</div>'
         );
       }).join("");
@@ -6233,6 +6434,7 @@
         setRichEditorValue("rep-body", rep.body || "");
         setRichEditorValue("rep-conclusion", rep.conclusion || "");
         setSecrecyModalFields("rep", rep);
+        setDocAttachments("rep", rep.attachments || []);
       } else {
         $("modal-report-title").innerHTML = '<i class="fa-solid fa-microscope text-emerald-400"></i> <span>Novo Laudo Pericial / Relatório</span>';
         $("rep-edit-id").value = "";
@@ -6243,6 +6445,7 @@
         setRichEditorValue("rep-body", "");
         setRichEditorValue("rep-conclusion", "");
         setSecrecyModalFields("rep", null);
+        setDocAttachments("rep", []);
         if (templateId) {
           $("rep-template").value = templateId;
           applyReportTemplateById(templateId);
@@ -6274,6 +6477,7 @@
         conclusion: getRichEditorValue("rep-conclusion"),
         secrecyLevel: $("rep-secrecy") ? $("rep-secrecy").value : "ostensivo",
         secrecyJustification: $("rep-secrecy-just") ? $("rep-secrecy-just").value.trim() : "",
+        attachments: (pendingDocAttachments.rep || []).slice(),
         updatedAt: now
       };
 
@@ -6355,7 +6559,7 @@
         '</div>' +
 
         '<div style="text-align:justify; font-size:13px; line-height:1.7; color:#0f172a;">' +
-          formatRichOrPlainHtml(rep.body || "") +
+          formatRichOrPlainHtml(applyAuthorGenderInflection(rep.body || "")) +
         '</div>' +
 
         (rep.conclusion ? (
@@ -6365,6 +6569,7 @@
           '</div>'
         ) : '') +
 
+        renderDocAttachmentsPrintHtml(rep) +
         renderSecrecyJustificationBlock(rep) +
         renderDigitalSignatureBlock(rep, rep.expert || rep.createdByName || "Perito / Relator", "Polícia Civil do Estado de São Paulo — " + (rep.location || LOCAL_CIDADE_PADRAO));
 
@@ -6846,9 +7051,9 @@
       const timeStr = formatDateTimeSP(Date.now());
       $("auto-type").value = tpl.type;
       $("auto-title").value = tpl.title;
-      const filled = tpl.body
+      const filled = applyAuthorGenderInflection(tpl.body
         .replace(/\[data\/hora\]/g, timeStr)
-        .replace(/\[data\]/g, dateStr);
+        .replace(/\[data\]/g, dateStr));
       setRichEditorValue("auto-body", filled);
     }
 
@@ -6942,6 +7147,7 @@
               '</div>' +
             '</div>' +
             (item.body ? '<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs text-slate-300 whitespace-pre-wrap line-clamp-3">' + escapeHtml(stripHtmlToText(item.body)) + '</div>' : '') +
+            renderDocAttachmentsCardBadges(item) +
             '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">' +
               '<span>Subscritor: <strong class="text-slate-300">' + escapeHtml(item.authority || item.createdByName || "Autoridade Policial") + '</strong></span>' +
             '</div>' +
@@ -6985,6 +7191,7 @@
         $("auto-authority").value = item.authority || defaultAuth;
         setRichEditorValue("auto-body", item.body || "");
         setSecrecyModalFields("auto", item);
+        setDocAttachments("auto", item.attachments || []);
       } else {
         $("modal-auto-title").innerHTML = '<i class="fa-solid fa-book-open text-indigo-400"></i> <span>Nova Peça / Termo do Inquérito</span>';
         $("auto-edit-id").value = "";
@@ -6993,6 +7200,7 @@
         $("auto-status").value = "Minuta";
         setRichEditorValue("auto-body", "");
         setSecrecyModalFields("auto", null);
+        setDocAttachments("auto", []);
         if (templateId) {
           $("auto-template").value = templateId;
           applyAutoTemplateById(templateId);
@@ -7023,6 +7231,7 @@
         body: getRichEditorValue("auto-body"),
         secrecyLevel: $("auto-secrecy") ? $("auto-secrecy").value : "ostensivo",
         secrecyJustification: $("auto-secrecy-just") ? $("auto-secrecy-just").value.trim() : "",
+        attachments: (pendingDocAttachments.auto || []).slice(),
         updatedAt: now
       };
 
@@ -7090,9 +7299,10 @@
         '</div>' +
 
         '<div style="text-align:justify; font-size:13px; line-height:1.7; color:#0f172a;">' +
-          formatRichOrPlainHtml(item.body || "") +
+          formatRichOrPlainHtml(applyAuthorGenderInflection(item.body || "")) +
         '</div>' +
 
+        renderDocAttachmentsPrintHtml(item) +
         renderSecrecyJustificationBlock(item) +
         renderDigitalSignatureBlock(item, item.authority || item.createdByName || "Autoridade Policial", "Polícia Civil do Estado de São Paulo — " + LOCAL_CIDADE_PADRAO)
       );
@@ -7499,6 +7709,102 @@
         });
       }
 
+      if ($("btn-open-profile")) {
+        $("btn-open-profile").addEventListener("click", function () {
+          if (!state.userProfile) return;
+          const p = state.userProfile;
+          if ($("prof-idfunc")) $("prof-idfunc").textContent = p.idFuncional || "0000";
+          if ($("prof-cargo")) $("prof-cargo").textContent = p.cargo || p.role || "-";
+          if ($("prof-nome")) $("prof-nome").value = p.nome || "";
+          if ($("prof-sexo")) $("prof-sexo").value = p.sexo === "F" ? "F" : "M";
+          $("modal-profile").classList.remove("hidden");
+        });
+      }
+      if ($("form-profile")) {
+        $("form-profile").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          if (!state.currentUser) return;
+          const nome = $("prof-nome") ? $("prof-nome").value.trim() : "";
+          const sexo = $("prof-sexo") ? $("prof-sexo").value : "M";
+          try {
+            const patch = { sexo: sexo };
+            if (nome) patch.nome = nome;
+            await db.collection("users").doc(state.currentUser.uid).set(patch, { merge: true });
+            if (state.userProfile) {
+              state.userProfile.sexo = sexo;
+              if (nome) state.userProfile.nome = nome;
+            }
+            if (nome && $("user-badge-name")) $("user-badge-name").textContent = nome;
+            closeAllModals();
+            showToast("Perfil atualizado!", "success");
+          } catch (err) {
+            showToast("Erro ao salvar perfil: " + translateFirebaseError(err), "error");
+          }
+        });
+      }
+
+      document.addEventListener("change", async function (e) {
+        const inp = e.target.closest(".doc-attach-input");
+        if (!inp) return;
+        const prefix = inp.getAttribute("data-prefix");
+        const files = Array.from(inp.files || []);
+        if (!prefix || files.length === 0) return;
+        showToast("Enviando " + files.length + " anexo(s)...", "info");
+        try {
+          for (const file of files) {
+            const meta = await uploadEvidenceFileToFirestore(file);
+            pendingDocAttachments[prefix].push({
+              mediaId: meta.mediaId,
+              fileName: meta.fileName || file.name,
+              mimeType: meta.mimeType || file.type || "application/octet-stream",
+              size: meta.size || file.size || 0,
+              addedAt: Date.now()
+            });
+          }
+          renderDocAttachmentsEditor(prefix);
+          showToast("Anexo(s) adicionado(s) ao documento!", "success");
+        } catch (err) {
+          showToast("Erro ao anexar arquivo: " + (err.message || err), "error");
+        } finally {
+          inp.value = "";
+        }
+      });
+
+      document.addEventListener("click", async function (e) {
+        const rmBtn = e.target.closest(".btn-rm-doc-attach");
+        if (rmBtn) {
+          const prefix = rmBtn.getAttribute("data-prefix");
+          const idx = parseInt(rmBtn.getAttribute("data-idx"), 10);
+          if (prefix && !isNaN(idx) && pendingDocAttachments[prefix]) {
+            pendingDocAttachments[prefix].splice(idx, 1);
+            renderDocAttachmentsEditor(prefix);
+          }
+          return;
+        }
+        const openBtn = e.target.closest(".btn-doc-attach-open");
+        if (openBtn) {
+          const mediaId = openBtn.getAttribute("data-media-id");
+          const fileName = openBtn.getAttribute("data-file-name") || "Anexo";
+          const mime = openBtn.getAttribute("data-mime") || "";
+          if (!mediaId) return;
+          try {
+            showToast("Carregando anexo...", "info");
+            const dataUrl = await fetchMediaDataUrlFromFirestore(mediaId);
+            if (!dataUrl) { showToast("Arquivo não encontrado.", "error"); return; }
+            if (typeof openEvidenceLightbox === "function") {
+              openEvidenceLightbox(dataUrl, fileName, mime);
+            } else {
+              const a = document.createElement("a");
+              a.href = dataUrl;
+              a.download = fileName;
+              a.click();
+            }
+          } catch (err) {
+            showToast("Erro ao abrir anexo: " + (err.message || err), "error");
+          }
+        }
+      });
+
       $("btn-open-agents").addEventListener("click", function () {
         renderAgentsList();
         renderPreCadastrosList();
@@ -7529,6 +7835,7 @@
             emailInstitucional: emailInst,
             idFuncional: $("pre-idfunc").value.trim(),
             cargo: $("pre-cargo").value.trim(),
+            sexo: $("pre-sexo") ? $("pre-sexo").value : "M",
             role: $("pre-role").value,
             funcaoAdmin: $("pre-funcao-admin").checked,
             ativado: false,
@@ -7559,6 +7866,7 @@
           nome: row.querySelector(".ag-nome").value.trim(),
           idFuncional: row.querySelector(".ag-idfunc").value.trim(),
           cargo: row.querySelector(".ag-cargo").value.trim(),
+          sexo: row.querySelector(".ag-sexo") ? row.querySelector(".ag-sexo").value : "M",
           emailInstitucional: newInst
         };
         if (!oldUser.isMaster) {
