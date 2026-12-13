@@ -4882,6 +4882,24 @@
           "Cidade Paulista - SP, [data]."
       },
       {
+        id: "req_coleta_dna_armas",
+        label: "Representação: Coleta DNA (Swab) & Armas",
+        type: "Mandado de Busca e Apreensão",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação pela Coleta Compulsória de Material Genético (Swab Oral) e Apreensão Cautelar de Armas de Fogo",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "A Polícia Civil do Estado de São Paulo, nos autos do Inquérito Policial nº [ipl], vem respeitosamente à presença de Vossa Excelência, com fundamento nos arts. 158, 174 e 240 do Código de Processo Penal, bem como na Lei nº 12.037/2009 (art. 5º, parágrafo único) e Lei nº 12.654/2012, <b>REPRESENTAR</b> pela:<br><br>" +
+          "<b>1. JUNTADA E SÍNTESE DA RECUSA PRÉVIA:</b><br>" +
+          "Conforme <b>Certidão de Recusa</b> devidamente juntada às fls. [fls.] destes autos, o(a) investigado(a) <b>[Nome completo, RG/CPF]</b> recusou-se expressamente a fornecer material biológico (swab oral) de forma voluntária e/ou a apresentar o armamento vinculado à ocorrência.<br><br>" +
+          "<b>2. COLETA COMPULSÓRIA / SUBSIDIÁRIA DE MATERIAL GENÉTICO (SWAB):</b><br>" +
+          "Requer-se autorização judicial para a <b>coleta compulsória de material biológico (swab bucal)</b> do(a) representado(a) para extração de perfil genético (DNA) e confronto com os vestígios arrecadados no local / vítima (Lacre nº ...), ou, subsidiariamente, validação da análise de material genético obtido por <b>arrecadação indireta</b> (objetos descartados), dado o caráter não invasivo e a imprescindibilidade para a elucidação da autoria delitiva.<br><br>" +
+          "<b>3. BUSCA E APREENSÃO CAUTELAR DE ARMAS DE FOGO:</b><br>" +
+          "Requer-se ainda a expedição de <b>Mandado de Busca e Apreensão Cautelar</b> das armas de fogo, carregadores, munições e registros/certificados vinculados ao(à) investigado(a) no endereço [endereço completo, Cidade Paulista - SP], para imediato encaminhamento ao Instituto de Criminalística visando à realização de <b>Exame Microbalístico Comparativo</b>.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
         id: "req_prisao_temporaria",
         label: "Mandado: Prisão Temporária",
         type: "Mandado de Prisão",
@@ -5224,6 +5242,27 @@
           "1º) [Quesito específico 1];<br>" +
           "2º) [Quesito específico 2];<br>" +
           "3º) Demais esclarecimentos técnicos que a Perícia julgar pertinentes.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_ic_microbalistico",
+        label: "Requisição: Exame Microbalístico (IC)",
+        type: "Requisição Pericial",
+        priority: "Urgente",
+        recipient: "Ilmo(a). Sr(a). Perito(a) Criminal Chefe — Núcleo de Balística Forense — Instituto de Criminalística (IC) de Cidade Paulista - SP",
+        subject: "Requisição de Exame Microbalístico Comparativo e Eficiência de Arma de Fogo (Art. 158 e Art. 175 CPP)",
+        body:
+          "<b>REQUISIÇÃO DE EXAME MICROBALÍSTICO — INSTITUTO DE CRIMINALÍSTICA</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], instaurado nesta Delegacia de Polícia de Cidade Paulista - SP, requisito com urgência a realização de <b>EXAME PERICIAL MICROBALÍSTICO COMPARATIVO</b> no material abaixo discriminado, preservada a cadeia de custódia (art. 158-A e ss. do CPP):<br><br>" +
+          "<b>1. PEÇAS QUESTIONADAS (ARRECADADAS NO LOCAL / NECROPSIA):</b><br>" +
+          "- [Projétil(eis) / Estojo(s) deflagrado(s) calibre ..., Lacre nº ...];<br><br>" +
+          "<b>2. ARMA(S) DE FOGO / MUNIÇÕES PADRÃO APREENDIDAS:</b><br>" +
+          "- [Espécie, marca, calibre, nº de série, Lacre nº ... — Auto de Exibição/Arrecadação fls. ...].<br><br>" +
+          "<b>3. QUESITOS FORMULADOS PELA AUTORIDADE POLICIAL:</b><br>" +
+          "1º) A(s) arma(s) encaminhada(s) apresenta(m) condições de funcionamento e eficiência para realização de disparos?<br>" +
+          "2º) Os projéteis/estojos questionados (Lacre nº ...) foram expelidos/deflagrados pela(s) arma(s) encaminhada(s), mediante confronto de microestriamentos de raiamento, percussor, culatra, extrator ou ejetor?<br>" +
+          "3º) Há compatibilidade de calibre, número de raias e sentido de giro?<br>" +
+          "4º) Demais esclarecimentos técnicos pertinentes (incluindo inserção no Banco Nacional de Perfis Balísticos — BNBP, se aplicável).<br><br>" +
           "Cidade Paulista - SP, [data]."
       },
       {
@@ -6652,6 +6691,20 @@
           "Os bens apreendidos permanecem sob custódia policial para encaminhamento pericial / depósito judicial."
       },
       {
+        id: "auto_arrecadacao",
+        label: "Auto de Arrecadação",
+        type: "Auto / Termo",
+        title: "Auto de Arrecadação de Vestígios e Objetos (Art. 158-A e Art. 6º, II, CPP)",
+        body:
+          "<b>AUTO DE ARRECADAÇÃO</b><br><br>" +
+          "Aos [data], às [hora], em Cidade Paulista - SP, no local situado à [endereço / ponto exato da diligência], a equipe policial signatária, na presença das testemunhas instrumentárias abaixo identificadas, procedeu à formal <b>ARRECADAÇÃO</b> dos seguintes vestígios, objetos ou materiais descartados/abandonados relacionados à investigação:<br><br>" +
+          "<b>Item 01:</b> [Descrição detalhada: estojo/projétil, arma, copo, bituca de cigarro, material biológico, documento, etc.] — Ponto exato de coleta: [local] — <b>Lacre nº</b> [número do lacre];<br>" +
+          "<b>Item 02:</b> [Descrição detalhada e Lacre nº].<br><br>" +
+          "<b>CADEIA DE CUSTÓDIA (ARTS. 158-A a 158-F DO CPP):</b><br>" +
+          "Os materiais arrecadados foram devidamente isolados, acondicionados e lacrados na forma da lei, permanecendo sob custódia policial para encaminhamento imediato à perícia oficial (IC / IML).<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
         id: "termo_restituicao",
         label: "Termo de Restituição",
         type: "Auto / Termo",
@@ -6682,6 +6735,19 @@
         body:
           "<b>CERTIDÃO / TERMO DE JUNTADA</b><br><br>" +
           "Certifico e dou fé que, nesta data, procedi à juntada aos presentes autos de Inquérito Policial dos documentos/peças que seguem às folhas indicadas, bem como cumpri as determinações constantes do r. despacho retro.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "certidao_recusa",
+        label: "Certidão de Recusa (+ Juntada)",
+        type: "Despacho / Certidão",
+        title: "Certidão de Recusa e Termo de Juntada nos Autos",
+        body:
+          "<b>CERTIDÃO DE RECUSA E JUNTADA NOS AUTOS</b><br><br>" +
+          "Certifico e dou fé, para os devidos fins legais e instrução do Inquérito Policial nº [ipl], que nesta data, às [hora], nesta Delegacia de Polícia de Cidade Paulista - SP (ou no local da diligência), <b>[Nome completo, RG/CPF]</b>, devidamente cientificado(a) pela Autoridade Policial, <b>RECUSOU-SE EXPRESSAMENTE</b> a:<br><br>" +
+          "- [Fornecer material biológico (swab oral) para exame de confronto genético / entregar espontaneamente o armamento / assinar o termo lavrado / cumprir a diligência requisitada].<br><br>" +
+          "<b>CIRCUNSTÂNCIAS E TESTEMUNHAS PRESENCIAIS:</b><br>" +
+          "A recusa foi formalmente consignada na presença das testemunhas [Nome/RG 1] e [Nome/RG 2]. Ato contínuo, procedo à <b>JUNTADA</b> desta Certidão aos presentes autos às folhas indicadas, submetendo-a à apreciação da Autoridade Policial para fins de representação judicial.<br><br>" +
           "Cidade Paulista - SP, [data]."
       },
       {
