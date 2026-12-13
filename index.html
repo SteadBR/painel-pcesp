@@ -895,8 +895,10 @@
                 <option value="Boletim / Flagrante">Boletim / Flagrante</option>
                 <option value="Depoimento / Declarações">Depoimento / Declarações</option>
                 <option value="Interrogatório">Interrogatório</option>
+                <option value="Diligência / Campo">Diligência / Campo</option>
                 <option value="Auto / Termo">Auto / Termo</option>
                 <option value="Despacho / Certidão">Despacho / Certidão</option>
+                <option value="Ato Cartorário">Ato Cartorário (Escrivania)</option>
                 <option value="Indiciamento">Indiciamento</option>
                 <option value="Relatório Final">Relatório Final</option>
               </select>
@@ -1445,8 +1447,10 @@
               <option value="Boletim / Flagrante">Boletim / Flagrante</option>
               <option value="Depoimento / Declarações">Depoimento / Declarações</option>
               <option value="Interrogatório">Interrogatório</option>
+              <option value="Diligência / Campo">Diligência / Campo</option>
               <option value="Auto / Termo">Auto / Termo</option>
               <option value="Despacho / Certidão">Despacho / Certidão</option>
+              <option value="Ato Cartorário">Ato Cartorário (Escrivania)</option>
               <option value="Indiciamento">Indiciamento</option>
               <option value="Relatório Final">Relatório Final</option>
             </select>
@@ -5242,6 +5246,42 @@
           "Cidade Paulista - SP, [data]."
       },
       {
+        id: "req_medida_protetiva",
+        label: "Representação: Medidas Protetivas (LMP)",
+        type: "Mandado de Busca e Apreensão",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara de Violência Doméstica / Criminal de Cidade Paulista - SP",
+        subject: "Encaminhamento e Representação por Medidas Protetivas de Urgência (Lei nº 11.340/2006)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], a Autoridade Policial encaminha o expediente e representa pela concessão urgente das <b>MEDIDAS PROTETIVAS DE URGÊNCIA</b> previstas nos arts. 22, 23 e 24 da Lei nº 11.340/2006 (Lei Maria da Penha) em favor da vítima <b>[Nome]</b> e em desfavor de <b>[Agressor]</b>.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_cautelares_319",
+        label: "Representação: Cautelares Art. 319 CPP",
+        type: "Mandado de Prisão",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação por Medidas Cautelares Diversas da Prisão (Art. 319 do CPP)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], representa-se pela imposição das medidas cautelares do art. 319 do CPP em desfavor de <b>[Nome completo]</b>: comparecimento periódico em juízo, proibição de acesso a determinados lugares, proibição de ausentar-se da Comarca, recolhimento domiciliar noturno e/ou monitoração eletrônica (tornozeleira).<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_orcrim_12850",
+        label: "Representação: Lei 12.850/13 (ORCRIM)",
+        type: "Interceptação / Dados",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal / Crime Organizado de Cidade Paulista - SP",
+        subject: "Representação por Ação Controlada / Infiltração de Agentes / Captação Ambiental (Lei 12.850/13)",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO — SIGILO ABSOLUTO:</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], com fundamento na Lei nº 12.850/2013 (Organizações Criminosas) e art. 8º-A da Lei nº 9.296/96, representa-se por autorização judicial para <b>[Ação Controlada / Infiltração Policial / Captação Ambiental de Sinais Eletromagnéticos, Ópticos ou Acústicos]</b>.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
         id: "req_quebra_telematica",
         label: "Quebra de Sigilo Telemático / ERBs",
         type: "Quebra de Sigilo",
@@ -5528,6 +5568,42 @@
           "<b>OFÍCIO — REQUISIÇÃO DE IMAGENS CFTV</b><br><br>" +
           "Para fins de instrução do Inquérito Policial nº [ipl], instaurado nesta Delegacia de Polícia de Cidade Paulista - SP, solicito a <b>preservação imediata</b> (evitando sobrescrita pelo DVR/NVR) e o fornecimento em mídia digital das gravações captadas pelas câmeras de monitoramento instaladas em [endereço/local].<br><br>" +
           "<b>Período solicitado:</b> dia [data], das [hora início] às [hora fim].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_antecedentes_iirgd",
+        label: "Ofício: Folha de Antecedentes (IIRGD)",
+        type: "Ofício",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Diretor(a) do Instituto de Identificação Ricardo Gumbleton Daunt (IIRGD) / NIP",
+        subject: "Requisição de Folha de Antecedentes Criminais (FA) e Prontuário Civil/Criminal",
+        body:
+          "<b>OFÍCIO — REQUISIÇÃO DE FOLHA DE ANTECEDENTES</b><br><br>" +
+          "Para instrução do Inquérito Policial nº [ipl], requisito a remessa da <b>Folha de Antecedentes Criminais (FA)</b>, fichas datiloscópicas e eventuais mandados em aberto vinculados a <b>[Nome completo, RG, CPF, filiação, data de nascimento]</b>.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_coaf_rif",
+        label: "Ofício: COAF / RIF (Inteligência Financeira)",
+        type: "Órgãos Externos / Bancos / Operadoras",
+        priority: "Urgente",
+        recipient: "Ilmo(a). Sr(a). Presidente do Conselho de Controle de Atividades Financeiras (COAF) — SEI-C",
+        subject: "Solicitação de Intercâmbio de Informações — Relatório de Inteligência Financeira (RIF)",
+        body:
+          "<b>OFÍCIO RESERVADO — COAF / INTELIGÊNCIA FINANCEIRA</b><br><br>" +
+          "Nos termos do art. 15 da Lei nº 9.613/1998, nos autos do Inquérito Policial nº [ipl], solicita-se a verificação da existência de comunicações de operações suspeitas e eventual emissão de <b>Relatório de Inteligência Financeira (RIF)</b> envolvendo os investigados [Nomes / CPFs / CNPJs].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_conselho_tutelar",
+        label: "Ofício: Conselho Tutelar / CREAS",
+        type: "Órgãos Externos / Bancos / Operadoras",
+        priority: "Urgente",
+        recipient: "Ilmo(a). Sr(a). Conselheiro(a) Tutelar Coordenador(a) — Conselho Tutelar de Cidade Paulista - SP",
+        subject: "Comunicação e Requisição de Acompanhamento de Criança / Adolescente (ECA - Lei 8.069/90)",
+        body:
+          "<b>OFÍCIO URGENTE — CONSELHO TUTELAR / PROTEÇÃO ECA</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], comunico situação de risco / vitimização envolvendo o(a) menor <b>[Nome / Iniciais]</b>, requisitando imediata aplicação das medidas de proteção previstas no art. 101 do ECA e envio de relatório psicossocial.<br><br>" +
           "Cidade Paulista - SP, [data]."
       },
       {
@@ -6224,6 +6300,48 @@
         conclusion: "Submete-se o presente relatório à Autoridade Policial para apreciação das medidas cautelares cabíveis."
       },
       {
+        id: "relatorio_diligencia_campana",
+        label: "Relatório de Diligência / Campana (OS)",
+        type: "Relatório de Investigação",
+        title: "Relatório Técnico de Diligência Externa e Vigilância (Ordem de Serviço)",
+        body:
+          "1. IDENTIFICAÇÃO DA ORDEM DE SERVIÇO E EQUIPE\n" +
+          "- IPL nº / OS nº:\n- Agentes designados:\n- Data, horário e área diligenciada: Cidade Paulista - SP\n\n" +
+          "2. OBJETIVO DA DILIGÊNCIA\n" +
+          "(Levantamento de alvos, verificação de imóveis, acompanhamento velado, coleta de CFTV ou confirmação de denúncia)\n\n" +
+          "3. HISTÓRICO CRONOLÓGICO DE CAMPO\n" +
+          "(Descrever horários, movimentações, veículos/placas, pessoas abordadas ou visualizadas e fotografias anexas)\n\n" +
+          "4. PROVAS E VESTÍGIOS OBTIDOS\n" +
+          "(Mídias, imagens, dados cadastrais ou objetos arrecadados)",
+        conclusion: "Diante do apurado em campo, submetemos o presente Relatório de Diligência à apreciação da Autoridade Policial para fins de representação judicial / juntada aos autos."
+      },
+      {
+        id: "relatorio_analise_sigilo",
+        label: "Relatório de Análise de Quebra de Sigilo",
+        type: "Relatório Técnico",
+        title: "Relatório Técnico de Análise de Dados (ERBs / Extratos / Telemática)",
+        body:
+          "1. ORIGEM DOS DADOS ANALISADOS\n" +
+          "- Decisão judicial de quebra de sigilo / Processo nº:\n- Operadoras / Bancos / Provedores:\n\n" +
+          "2. CRUZAMENTO DE ERBs, BILHETAGEM E FLUXO FINANCEIRO\n" +
+          "(Mapeamento de deslocamento por antenas ERB na hora do crime, vínculos entre terminais, transações PIX/TED suspeitas)\n\n" +
+          "3. TABELA DE ACHADOS PRINCIPAIS\n" +
+          "(Listar horários críticos, destinatários e valores consolidados)",
+        conclusion: "A análise técnica dos dados obtidos mediante quebra de sigilo confirma o vínculo entre os investigados e a dinâmica delitiva."
+      },
+      {
+        id: "auto_constatacao_drogas",
+        label: "Auto de Constatação Provisória (Drogas)",
+        type: "Auto de Constatação",
+        title: "Laudo / Auto de Constatação Provisória de Substância Entorpecente (Art. 50, §1º, Lei 11.343/06)",
+        body:
+          "1. PREÂMBULO\n" +
+          "Aos [data], em Cidade Paulista - SP, o Perito / Agente signatário procedeu ao exame preliminar de constatação em substância apreendida nos autos.\n\n" +
+          "2. CARACTERÍSTICAS E TESTE COLORIMÉTRICO PRELIMINAR\n" +
+          "- Peso bruto / líquido aproximado:\n- Aspecto físico e acondicionamento (Lacre nº):\n- Reagente utilizado (Scott / Duquenois-Levine / Marquis) e resultado positivo preliminar:",
+        conclusion: "O exame preliminar apontou resultado positivo característico para substância entorpecente de uso proscrito (aguardando laudo toxicológico definitivo do IC)."
+      },
+      {
         id: "relatorio_vinculos",
         label: "Relatório de Vínculos & Inteligência",
         type: "Relatório Técnico",
@@ -6805,6 +6923,17 @@
           "Cumpra-se.<br>Cidade Paulista - SP, [data]."
       },
       {
+        id: "portaria_vpi",
+        label: "Portaria de VPI / IPS",
+        type: "Portaria / Abertura",
+        title: "Portaria de Instauração de Verificação de Procedência das Informações (VPI)",
+        body:
+          "<b>PORTARIA DE VERIFICAÇÃO DE PROCEDÊNCIA DAS INFORMAÇÕES (VPI)</b><br><br>" +
+          "O(A) Delegado(a) de Polícia infra-assinado(a), tendo tomado conhecimento de notícia de fato possivelmente delituoso através de [denúncia anônima / expediente / ofício], nos termos do art. 5º, §3º, do Código de Processo Penal, determina a instauração de <b>VPI / Investigação Preliminar Sumária</b> visando apurar a veracidade e materialidade mínima antes de eventual instauração de Inquérito Policial.<br><br>" +
+          "Designo a equipe de investigação para proceder às diligências preliminares e apresentar Relatório de Diligência no prazo de [15] dias.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
         id: "boletim_ocorrencia",
         label: "Boletim de Ocorrência (BO)",
         type: "Boletim / Flagrante",
@@ -6830,6 +6959,109 @@
           "<b>2. OITIVA DAS TESTEMUNHAS:</b><br>Depoimento das testemunhas da prisão/fato.<br><br>" +
           "<b>3. INTERROGATÓRIO DO CONDUZIDO:</b><br>Cientificado de seus direitos constitucionais (art. 5º, LXIII, CF), declarou que...<br><br>" +
           "<b>4. DELIBERAÇÃO DA AUTORIDADE POLICIAL:</b><br>Ratificada a prisão em flagrante, expeça-se Nota de Culpa e comunique-se imediatamente ao Juízo, Ministério Público e Defensoria/Advogado."
+      },
+      {
+        id: "tco_ocorrencia",
+        label: "TCO (Lei 9.099/95)",
+        type: "Boletim / Flagrante",
+        title: "Termo Circunstanciado de Ocorrência (TCO) e Compromisso de Comparecimento",
+        body:
+          "<b>TERMO CIRCUNSTANCIADO DE OCORRÊNCIA — ART. 69 DA LEI Nº 9.099/1995</b><br><br>" +
+          "Aos [data], às [hora], nesta Delegacia de Polícia de Cidade Paulista - SP, presente o(a) Delegado(a) de Polícia, lavra-se o presente <b>TCO</b> referente à infração penal de menor potencial ofensivo tipificada em [artigo de lei].<br><br>" +
+          "<b>AUTOR DO FATO:</b> [Nome completo, RG/CPF, endereço, telefone];<br>" +
+          "<b>VÍTIMA:</b> [Nome completo, RG/CPF];<br>" +
+          "<b>SÍNTESE DO FATO:</b> [Relato resumido].<br><br>" +
+          "<b>TERMO DE COMPROMISSO:</b> O(A) Autor(a) do Fato assume o compromisso legal de comparecer ao Juizado Especial Criminal (JECRIM) quando intimado(a), ficando ciente de que não se imporá prisão em flagrante nem fiança (art. 69, parágrafo único, Lei 9.099/95)."
+      },
+      {
+        id: "nota_culpa",
+        label: "Nota de Culpa (Art. 306 §2º CPP)",
+        type: "Boletim / Flagrante",
+        title: "Nota de Culpa e Ciência das Garantias Constitucionais",
+        body:
+          "<b>NOTA DE CULPA (ART. 306, §2º, DO CPP)</b><br><br>" +
+          "O(A) Delegado(a) de Polícia infra-assinado(a) faz saber ao(à) preso(a) em flagrante <b>[Nome completo, RG/CPF]</b> que se acha recolhido(a) à disposição da Justiça Pública pelo crime capitulado no <b>[artigo penal]</b>, sendo:<br><br>" +
+          "- <b>Condutor(a):</b> [Nome e matrícula];<br>" +
+          "- <b>Testemunhas:</b> [Nomes];<br>" +
+          "- <b>Direitos Constitucionais:</b> Direito ao silêncio, assistência de advogado ou Defensor Público e comunicação imediata da prisão à família ou pessoa indicada (art. 5º, LXII e LXIII, CF).<br><br>" +
+          "Cidade Paulista - SP, [data/hora]. Recebi a 2ª via: ______________________"
+      },
+      {
+        id: "comunicacao_flagrante",
+        label: "Comunicação Flagrante (Juiz/MP/DP)",
+        type: "Boletim / Flagrante",
+        title: "Comunicação de Prisão em Flagrante (Art. 306, §1º, CPP)",
+        body:
+          "<b>OFÍCIO DE COMUNICAÇÃO DE PRISÃO EM FLAGRANTE</b><br><br>" +
+          "Excelentíssimo(a) Sr(a). Juiz(a) de Direito / Ilmo(a). Promotor(a) de Justiça / Defensor(a) Público(a):<br><br>" +
+          "Comunico a Vossa Excelência, no prazo legal de 24 (vinte e quatro) horas (art. 306, §1º, do CPP), a prisão em flagrante delito de <b>[Nome completo, RG/CPF]</b>, ocorrida em [data/hora], pelo delito previsto no <b>[tipificação penal]</b>, encaminhando-se em anexo cópia integral do APFD, Nota de Culpa e Laudo de Exame de Corpo de Delito.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "termo_fianca",
+        label: "Auto e Termo de Fiança (Art. 322)",
+        type: "Boletim / Flagrante",
+        title: "Auto de Arbitramento e Termo de Fiança Policial (Art. 322 CPP)",
+        body:
+          "<b>AUTO DE ARBITRAMENTO E TERMO DE FIANÇA</b><br><br>" +
+          "O(A) Delegado(a) de Polícia infra-assinado(a), considerando que a infração penal imputada ao(à) conduzido(a) <b>[Nome completo]</b> possui pena máxima privativa de liberdade não superior a 4 (quatro) anos (art. 322 do CPP), <b>ARBITRA A FIANÇA</b> no valor de <b>R$ [valor]</b> ([valor por extenso]).<br><br>" +
+          "Recolhido o valor mediante guia oficial (anexa), lavra-se o presente Termo de Fiança, comprometendo-se o(a) afiançado(a) a comparecer a todos os atos do inquérito e do processo e a não mudar de residência sem prévia comunicação (arts. 327 e 328 CPP), sob pena de quebramento da fiança."
+      },
+      {
+        id: "relatorio_diligencia",
+        label: "Relatório de Diligência Policial",
+        type: "Diligência / Campo",
+        title: "Relatório Circunstanciado de Diligência Policial",
+        body:
+          "<b>RELATÓRIO DE DILIGÊNCIA POLICIAL</b><br><br>" +
+          "<b>Referência:</b> Inquérito Policial nº [ipl] / Ordem de Serviço nº [OS]<br>" +
+          "<b>Equipe Policial:</b> [Nomes e cargos dos Agentes/Investigadores]<br>" +
+          "<b>Data / Horário da Diligência:</b> [data/hora]<br>" +
+          "<b>Local(is) Diligenciado(s):</b> [Endereço completo, Cidade Paulista - SP]<br><br>" +
+          "<b>1. OBJETIVO DA MISSÃO:</b><br>" +
+          "[Descrever o objeto determinado pela Autoridade Policial: levantamento de campo, campana/observação, busca por câmeras CFTV, confirmação de endereço, entrevista informal de moradores, localização de testemunhas ou suspeitos].<br><br>" +
+          "<b>2. ATIVIDADES DESENVOLVIDAS E CONSTATAÇÕES:</b><br>" +
+          "[Relatar cronologicamente o que a equipe visualizou, apurou, fotografou ou arrecadou em campo, placas de veículos observadas, características físicas, horários de movimentação].<br><br>" +
+          "<b>3. RESULTADO E SUGESTÃO DE NOVAS DILIGÊNCIAS:</b><br>" +
+          "[Concluir se a diligência logrou êxito, anexando eventuais fotografias/croquis e sugerindo representações ou intimações decorrentes].<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "ordem_servico",
+        label: "Ordem de Serviço (OS / Missão)",
+        type: "Diligência / Campo",
+        title: "Ordem de Serviço Policial (OS) — Determinação de Diligências",
+        body:
+          "<b>ORDEM DE SERVIÇO POLICIAL</b><br><br>" +
+          "O(A) Delegado(a) de Polícia presidente do Inquérito Policial nº [ipl] determina à equipe do Setor de Investigações o cumprimento das seguintes diligências externas:<br><br>" +
+          "1. [Diligência 01: levantamento de endereço/residência de alvo];<br>" +
+          "2. [Diligência 02: verificação de câmeras de monitoramento CFTV no trajeto];<br>" +
+          "3. [Diligência 03: entrega de mandados de intimação e coleta de dados].<br><br>" +
+          "<b>Prazo para devolução com Relatório de Diligência:</b> [10] dias.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "auto_acareacao",
+        label: "Auto de Acareação (Art. 229 CPP)",
+        type: "Diligência / Campo",
+        title: "Auto de Acareação entre Declarantes / Testemunhas (Art. 229 CPP)",
+        body:
+          "<b>AUTO DE ACAREAÇÃO (ART. 229 DO CPP)</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, na Delegacia de Polícia, presente o(a) Delegado(a) de Polícia, comigo Escrivão(ã), presentes os(as) acareados(as) <b>[Nome 1]</b> e <b>[Nome 2]</b>, diante das divergências apuradas em suas declarações anteriores sobre [ponto controvertido], foram ambos reperguntados face a face.<br><br>" +
+          "<b>MANUTENÇÃO / RETIFICAÇÃO:</b><br>" +
+          "- O(A) primeiro(a) acareado(a) declarou que: [...];<br>" +
+          "- O(A) segundo(a) acareado(a) declarou que: [...].<br><br>" +
+          "Lido e achado conforme, vai devidamente assinado."
+      },
+      {
+        id: "reproducao_simulada",
+        label: "Auto de Reprodução Simulada (Art. 7º)",
+        type: "Diligência / Campo",
+        title: "Auto de Reprodução Simulada dos Fatos / Reconstituição (Art. 7º CPP)",
+        body:
+          "<b>AUTO DE REPRODUÇÃO SIMULADA DOS FATOS (ART. 7º DO CPP)</b><br><br>" +
+          "Aos [data], às [hora], no local situado à [endereço completo, Cidade Paulista - SP], presente o(a) Delegado(a) de Polícia, acompanhado(a) da equipe do Instituto de Criminalística (Perito Criminal [Nome]), procedeu-se à reprodução simulada dos fatos apurados no IPL nº [ipl], com participação voluntária de [Nome(s)], visando confrontar as versões apresentadas com os vestígios materiais.<br><br>" +
+          "Todo o ato foi registrado fotograficamente e em vídeo pelo IC, integrando o respectivo Laudo Pericial."
       },
       {
         id: "termo_declaracoes",
@@ -6919,6 +7151,47 @@
           "Aos [data], em Cidade Paulista - SP, por determinação da Autoridade Policial (art. 120 do CPP), restituiu-se ao(à) legítimo(a) proprietário(a) / possuidor(a) [nome/RG/CPF] o bem apreendido nos autos, mediante assinatura e compromisso de apresentação quando requisitado."
       },
       {
+        id: "qualificacao_indireta",
+        label: "Qualificação / Identificação Criminal",
+        type: "Auto / Termo",
+        title: "Auto de Qualificação Direta/Indireta e Identificação Criminal (Lei 12.037/09)",
+        body:
+          "<b>AUTO DE QUALIFICAÇÃO E IDENTIFICAÇÃO CRIMINAL</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], procedeu-se à qualificação [direta / indireta] e ao levantamento de vida pregressa de <b>[Nome completo]</b>, filho(a) de [Pai] e [Mãe], nascido(a) em [data], natural de [cidade/UF], RG nº [...], CPF nº [...], residente à [endereço].<br><br>" +
+          "Realizada consulta aos bancos de dados IIRGD/SINESP/BNMP e coleta datiloscópica/fotográfica quando cabível (art. 3º da Lei nº 12.037/2009)."
+      },
+      {
+        id: "termo_fiel_depositario",
+        label: "Termo de Fiel Depositário",
+        type: "Auto / Termo",
+        title: "Auto de Depósito e Termo de Fiel Depositário",
+        body:
+          "<b>TERMO DE DEPÓSITO E FIEL DEPOSITÁRIO</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, por determinação da Autoridade Policial, entrega-se em depósito provisório ao(à) Sr(a). <b>[Nome completo, RG/CPF]</b> o bem apreendido [descrição completa / veículo placa ...], assumindo o(a) recebedor(a) o encargo legal de <b>FIEL DEPOSITÁRIO(A)</b>, obrigando-se a conservá-lo e apresentá-lo à Autoridade Policial ou Judicial sempre que requisitado, sob as penas da lei."
+      },
+      {
+        id: "termo_maria_penha",
+        label: "Termo Maria da Penha (MPU Art. 12)",
+        type: "Auto / Termo",
+        title: "Termo de Requerimento de Medidas Protetivas de Urgência (Lei 11.340/06)",
+        body:
+          "<b>TERMO DE REQUERIMENTO DE MEDIDAS PROTETIVAS DE URGÊNCIA (ART. 12, III, LEI Nº 11.340/2006)</b><br><br>" +
+          "Aos [data], nesta Delegacia de Polícia de Cidade Paulista - SP, a ofendida <b>[Nome completo, RG/CPF]</b>, após prestar declarações e preencher o Formulário Nacional de Avaliação de Risco, <b>REQUER</b> a concessão imediata de Medidas Protetivas de Urgência em face de <b>[Nome do Agressor]</b> (art. 22 da Lei Maria da Penha):<br>" +
+          "- Afastamento do lar/domicílio de convivência;<br>" +
+          "- Proibição de aproximação (limite mínimo de [300] metros) e proibição de contato por qualquer meio;<br>" +
+          "- Suspensão/restrição de porte de arma de fogo, se houver.<br><br>" +
+          "Encaminhe-se ao Juízo competente no prazo máximo de 48 horas (art. 12, III, Lei 11.340/06)."
+      },
+      {
+        id: "auto_incineracao_drogas",
+        label: "Auto de Incineração de Drogas",
+        type: "Auto / Termo",
+        title: "Auto de Destruição / Incineração de Entorpecentes (Art. 50-A / Art. 32 Lei 11.343/06)",
+        body:
+          "<b>AUTO DE DESTRUIÇÃO / INCINERAÇÃO DE SUBSTÂNCIA ENTORPECENTE</b><br><br>" +
+          "Aos [data], em Cidade Paulista - SP, em cumprimento à decisão judicial proferida nos autos e após reserva de contraprova pericial, na presença do(a) Delegado(a) de Polícia, representante do Ministério Público e autoridade sanitária, procedeu-se à incineração definitiva de [quantidade/peso e natureza da droga], Lacre nº [...], lavrando-se o presente auto."
+      },
+      {
         id: "despacho_autoridade",
         label: "Despacho / Ordem de Serviço",
         type: "Despacho / Certidão",
@@ -6954,6 +7227,66 @@
           "<b>CIRCUNSTÂNCIAS E TESTEMUNHAS PRESENCIAIS:</b><br>" +
           "A recusa foi formalmente consignada na presença das testemunhas [Nome/RG 1] e [Nome/RG 2]. Ato contínuo, procedo à <b>JUNTADA</b> desta Certidão aos presentes autos às folhas indicadas, submetendo-a à apreciação da Autoridade Policial para fins de representação judicial.<br><br>" +
           "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "despacho_escrivao_adhoc",
+        label: "Designação Escrivão Ad Hoc",
+        type: "Ato Cartorário",
+        title: "Despacho de Designação e Compromisso de Escrivão Ad Hoc",
+        body:
+          "<b>DESPACHO DE DESIGNAÇÃO DE ESCRIVÃO AD HOC</b><br><br>" +
+          "Na ausência eventual de Escrivão de Polícia titular, designo o(a) servidor(a)/agente <b>[Nome completo e ID Funcional]</b> para funcionar como <b>Escrivão(ã) ad hoc</b> nos atos do Inquérito Policial nº [ipl], prestando compromisso legal de bem e fielmente desempenhar o encargo.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "termo_conclusao",
+        label: "Termo de Conclusão",
+        type: "Ato Cartorário",
+        title: "Termo de Conclusão dos Autos à Autoridade Policial",
+        body:
+          "<b>TERMO DE CONCLUSÃO</b><br><br>" +
+          "Aos [data], nesta Delegacia de Polícia de Cidade Paulista - SP, faço estes autos conclusos ao(à) Exmo(a). Sr(a). Delegado(a) de Polícia presidente do feito.<br><br>" +
+          "Eu, _______________, Escrivão(ã) de Polícia, o subscrevi."
+      },
+      {
+        id: "termo_recebimento",
+        label: "Termo de Recebimento / Desentranhamento",
+        type: "Ato Cartorário",
+        title: "Termo de Recebimento dos Autos / Desentranhamento de Peças",
+        body:
+          "<b>TERMO DE RECEBIMENTO</b><br><br>" +
+          "Aos [data], recebo estes autos com o r. despacho/decisão retro e procedo ao cumprimento das diligências determinadas (ou ao desentranhamento das fls. [...], substituindo-as por cópia certificada).<br><br>" +
+          "Eu, _______________, Escrivão(ã) de Polícia, o subscrevi."
+      },
+      {
+        id: "termo_vista",
+        label: "Termo de Vista (MP / OAB SV-14)",
+        type: "Ato Cartorário",
+        title: "Termo de Vista dos Autos (Ministério Público / Advogado - SV 14 STF)",
+        body:
+          "<b>TERMO DE VISTA DOS AUTOS</b><br><br>" +
+          "Aos [data], dou vista dos presentes autos de Inquérito Policial (ou das peças já documentadas, nos termos da Súmula Vinculante nº 14 do STF) ao(à) <b>[Dr(a). Promotor(a) de Justiça / Advogado(a) OAB/SP nº ...]</b>, mediante recibo.<br><br>" +
+          "Ciente / Recebido em: ______________________"
+      },
+      {
+        id: "certidao_decurso_prazo",
+        label: "Certidão de Decurso de Prazo",
+        type: "Ato Cartorário",
+        title: "Certidão de Decurso de Prazo Legal",
+        body:
+          "<b>CERTIDÃO DE DECURSO DE PRAZO</b><br><br>" +
+          "Certifico e dou fé que transcorreu o prazo legal/judicial concedido às fls. [...] sem [apresentação de resposta / comparecimento do intimado / devolução de ofício], razão pela qual faço os autos conclusos à Autoridade Policial.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "termo_remessa_juizo",
+        label: "Termo de Remessa ao Juízo / MP",
+        type: "Ato Cartorário",
+        title: "Termo de Remessa dos Autos ao Poder Judiciário / Ministério Público",
+        body:
+          "<b>TERMO DE REMESSA</b><br><br>" +
+          "Aos [data], nesta Delegacia de Polícia de Cidade Paulista - SP, em cumprimento ao r. despacho da Autoridade Policial, faço a <b>REMESSA</b> destes autos de Inquérito Policial nº [ipl], contendo [número total] folhas devidamente numeradas e rubricadas, ao Distribuidor Criminal da Comarca de Cidade Paulista - SP / Ministério Público.<br><br>" +
+          "Eu, _______________, Escrivão(ã) de Polícia, o subscrevi."
       },
       {
         id: "indiciamento_formal",
@@ -6998,16 +7331,20 @@
       "Boletim / Flagrante": "bg-rose-500/20 text-rose-300 border-rose-500/40",
       "Depoimento / Declarações": "bg-sky-500/20 text-sky-300 border-sky-500/40",
       "Interrogatório": "bg-orange-500/20 text-orange-300 border-orange-500/40",
+      "Diligência / Campo": "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
       "Auto / Termo": "bg-amber-500/20 text-amber-300 border-amber-500/40",
       "Despacho / Certidão": "bg-slate-700/40 text-slate-300 border-slate-600",
+      "Ato Cartorário": "bg-violet-500/20 text-violet-300 border-violet-500/40",
       "Indiciamento": "bg-red-500/20 text-red-300 border-red-500/40",
       "Relatório Final": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
     };
 
     const AUTO_CATEGORY_GROUPS = [
       { title: "Abertura & Flagrante", icon: "fa-folder-open text-indigo-400", types: ["Portaria / Abertura", "Boletim / Flagrante"] },
+      { title: "Diligências, OS & Investigação de Campo", icon: "fa-binoculars text-cyan-400", types: ["Diligência / Campo"] },
       { title: "Oitivas & Interrogatórios", icon: "fa-microphone-lines text-sky-400", types: ["Depoimento / Declarações", "Interrogatório"] },
       { title: "Autos, Termos & Despachos", icon: "fa-stamp text-amber-400", types: ["Auto / Termo", "Despacho / Certidão"] },
+      { title: "Atos Cartorários (Escrivania & Remessa)", icon: "fa-book-bookmark text-violet-400", types: ["Ato Cartorário"] },
       { title: "Conclusão do IPL", icon: "fa-flag-checkered text-emerald-400", types: ["Indiciamento", "Relatório Final"] }
     ];
 
