@@ -720,6 +720,7 @@
                 <option value="all">Todas as Categorias &amp; Tipos</option>
                 <optgroup label="Filtrar por Categoria">
                   <option value="group:mandados">Categoria: Mandados &amp; Medidas Cautelares</option>
+                  <option value="group:intimacoes">Categoria: Intimações, Oitivas &amp; Condução Coercitiva</option>
                   <option value="group:sigilos">Categoria: Sigilos &amp; Interceptações</option>
                   <option value="group:corregedorias">Categoria: Todas as Corregedorias</option>
                   <option value="group:pericias">Categoria: Requisições Periciais</option>
@@ -728,6 +729,10 @@
                 <optgroup label="Filtrar por Tipo Específico">
                 <option value="Mandado de Busca e Apreensão">Mandado de Busca e Apreensão</option>
                 <option value="Mandado de Prisão">Mandado de Prisão (Temporária / Preventiva)</option>
+                <option value="Mandado de Intimação (Oitiva)">Mandado de Intimação (Oitiva)</option>
+                <option value="Condução Coercitiva">Condução Coercitiva</option>
+                <option value="Carta Precatória (Oitiva)">Carta Precatória (Oitiva)</option>
+                <option value="Mandado de Notificação / Comparecimento">Mandado de Notificação / Comparecimento</option>
                 <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
                 <option value="Interceptação / Dados">Interceptação Telefônica / Telemática</option>
                 <option value="Sequestro / Bloqueio de Bens">Sequestro / Bloqueio de Bens</option>
@@ -989,6 +994,10 @@
             <select id="req-type" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
                 <option value="Mandado de Busca e Apreensão">Mandado de Busca e Apreensão</option>
                 <option value="Mandado de Prisão">Mandado de Prisão (Temporária / Preventiva)</option>
+                <option value="Mandado de Intimação (Oitiva)">Mandado de Intimação (Oitiva)</option>
+                <option value="Condução Coercitiva">Condução Coercitiva</option>
+                <option value="Carta Precatória (Oitiva)">Carta Precatória (Oitiva)</option>
+                <option value="Mandado de Notificação / Comparecimento">Mandado de Notificação / Comparecimento</option>
                 <option value="Quebra de Sigilo">Quebra de Sigilo (Bancário / Fiscal / Dados)</option>
                 <option value="Interceptação / Dados">Interceptação Telefônica / Telemática</option>
                 <option value="Sequestro / Bloqueio de Bens">Sequestro / Bloqueio de Bens</option>
@@ -4833,6 +4842,10 @@
     const REQUEST_TYPE_BADGES = {
       "Mandado de Prisão": "bg-red-500/20 text-red-300 border-red-500/40",
       "Mandado de Busca e Apreensão": "bg-orange-500/20 text-orange-300 border-orange-500/40",
+      "Mandado de Intimação (Oitiva)": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+      "Condução Coercitiva": "bg-rose-500/20 text-rose-300 border-rose-500/40",
+      "Carta Precatória (Oitiva)": "bg-lime-500/20 text-lime-300 border-lime-500/40",
+      "Mandado de Notificação / Comparecimento": "bg-teal-500/20 text-teal-300 border-teal-500/40",
       "Quebra de Sigilo": "bg-purple-500/20 text-purple-300 border-purple-500/40",
       "Interceptação / Dados": "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
       "Sequestro / Bloqueio de Bens": "bg-rose-500/20 text-rose-300 border-rose-500/40",
@@ -4904,6 +4917,115 @@
           "- Garantia de aplicação da lei penal (risco de fuga).<br><br>" +
           "<b>3. INSUFICIÊNCIA DAS MEDIDAS CAUTELARES DIVERSAS (ART. 319 CPP):</b><br>" +
           "Demonstrar por que medidas alternativas não são adequadas ao caso concreto.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_intimacao_testemunha_vitima",
+        label: "Intimação: Testemunha / Vítima (Oitiva)",
+        type: "Mandado de Intimação (Oitiva)",
+        priority: "Normal",
+        recipient: "Sr(a). [Nome completo da Testemunha / Vítima] — Endereço: [endereço completo, Cidade Paulista - SP]",
+        subject: "Mandado de Intimação para Oitiva (Art. 201 / Art. 203 e Art. 218 do CPP)",
+        body:
+          "<b>MANDADO DE INTIMAÇÃO PARA OITIVA</b><br><br>" +
+          "O(A) Delegado(a) de Polícia signatário(a), no uso de suas atribuições legais e nos autos do Inquérito Policial nº [ipl], <b>INTIMA</b> Vossa Senhoria, na qualidade de <b>[Testemunha / Vítima / Declarante]</b>, a comparecer pessoalmente a esta Delegacia de Polícia de Cidade Paulista - SP, no dia <b>[data da oitiva]</b>, às <b>[horário]</b>, a fim de prestar declarações / depoimento sobre os fatos investigados.<br><br>" +
+          "<b>1. DOCUMENTAÇÃO NECESSÁRIA:</b><br>" +
+          "Comparecer munido(a) de documento oficial de identidade com foto, CPF e eventuais documentos, mensagens ou registros relacionados à ocorrência.<br><br>" +
+          "<b>2. ADVERTÊNCIA LEGAL (ART. 218 E ART. 219 DO CPP):</b><br>" +
+          "O não comparecimento injustificado na data e hora designadas sujeitará o(a) intimado(a) à <b>condução coercitiva</b> por Oficial de Justiça ou Agente Policial, além de eventual responsabilização penal por crime de desobediência (art. 330 do Código Penal) e multa prevista em lei. Em caso de impossibilidade justificada, comunicar previamente esta Autoridade Policial.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_intimacao_investigado",
+        label: "Intimação: Investigado (Interrogatório)",
+        type: "Mandado de Intimação (Oitiva)",
+        priority: "Normal",
+        recipient: "Sr(a). [Nome completo do Investigado / Indiciado] — Endereço: [endereço completo, Cidade Paulista - SP]",
+        subject: "Mandado de Intimação para Qualificação e Interrogatório Policial (Art. 6º, V e Art. 185 CPP)",
+        body:
+          "<b>MANDADO DE INTIMAÇÃO — INTERROGATÓRIO POLICIAL</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], em trâmite nesta Delegacia de Polícia de Cidade Paulista - SP, fica Vossa Senhoria <b>INTIMADO(A)</b> a comparecer a esta Unidade Policial no dia <b>[data do interrogatório]</b>, às <b>[horário]</b>, para fins de qualificação e interrogatório acerca dos fatos apurados.<br><br>" +
+          "<b>GARANTIAS CONSTITUCIONAIS (ART. 5º, LXIII, DA CF):</b><br>" +
+          "Fica cientificado(a) de que poderá comparecer acompanhado(a) de Advogado(a) regularmente constituído(a), bem como de que lhe é assegurado o direito constitucional de permanecer em silêncio durante o ato, sem que isso importe em confissão ou prejuízo à sua defesa.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_intimacao_acareacao",
+        label: "Intimação: Acareação / Reconhecimento",
+        type: "Mandado de Intimação (Oitiva)",
+        priority: "Normal",
+        recipient: "Sr(a). [Nome completo] — Endereço: [endereço completo, Cidade Paulista - SP]",
+        subject: "Mandado de Intimação para Reconhecimento Pessoal / Acareação (Art. 226 e Art. 229 CPP)",
+        body:
+          "<b>MANDADO DE INTIMAÇÃO — RECONHECIMENTO / ACAREAÇÃO</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], em curso nesta Delegacia de Polícia de Cidade Paulista - SP, <b>INTIMO</b> Vossa Senhoria a comparecer a esta Unidade Policial no dia <b>[data]</b>, às <b>[horário]</b>, para participação em ato de <b>[reconhecimento pessoal/fotográfico (art. 226 CPP) / acareação (art. 229 CPP)]</b>.<br><br>" +
+          "Comparecer portando documento oficial de identificação com foto.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_conducao_coercitiva_testemunha",
+        label: "Condução Coercitiva: Testemunha / Vítima",
+        type: "Condução Coercitiva",
+        priority: "Urgente",
+        recipient: "Aos Agentes de Polícia Civil / Setor de Investigações — Delegacia de Polícia de Cidade Paulista - SP",
+        subject: "Mandado / Ordem de Condução Coercitiva de Testemunha / Vítima Faltosa (Art. 218 CPP)",
+        body:
+          "<b>ORDEM DE CONDUÇÃO COERCITIVA (ART. 218 DO CPP)</b><br><br>" +
+          "O(A) Delegado(a) de Polícia presidente do Inquérito Policial nº [ipl], no uso de suas atribuições legais e com fundamento no art. 218 do Código de Processo Penal, <b>DETERMINA A CONDUÇÃO COERCITIVA</b> de:<br><br>" +
+          "<b>- Qualificação do Conduzido:</b> [Nome completo, RG/CPF, filiação];<br>" +
+          "<b>- Endereço(s) de localização:</b> [endereço residencial / comercial em Cidade Paulista - SP];<br>" +
+          "<b>- Condição nos autos:</b> [Testemunha / Vítima].<br><br>" +
+          "<b>1. JUSTIFICATIVA E REGULARIDADE DA INTIMAÇÃO ANTERIOR:</b><br>" +
+          "O(A) intimado(a) recebeu regularmente o Mandado de Intimação nº [nº anterior] em [data do recebimento], conforme certidão constante às fls. [fls.], deixando de comparecer injustificadamente à oitiva designada para o dia [data da falta], às [hora].<br><br>" +
+          "<b>2. DETERMINAÇÃO À EQUIPE POLICIAL:</b><br>" +
+          "Diligencie a equipe policial até o endereço indicado e proceda à condução imediata e moderada do(a) faltoso(a) até a presença desta Autoridade Policial, observando estritamente a dignidade da pessoa humana e o uso estritamente necessário e proporcional de contenção (Súmula Vinculante 11 do STF), lavrando-se certidão circunstanciada do cumprimento.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_conducao_coercitiva_investigado",
+        label: "Representação: Condução Coercitiva (Juiz)",
+        type: "Condução Coercitiva",
+        priority: "Urgente",
+        recipient: "Exmo(a). Sr(a). Juiz(a) de Direito da Vara Criminal da Comarca de Cidade Paulista - SP",
+        subject: "Representação Judicial por Condução Coercitiva de Investigado para Ato Diverso do Interrogatório",
+        body:
+          "<b>MM. JUIZ(A) DE DIREITO:</b><br><br>" +
+          "A Autoridade Policial presidente do Inquérito Policial nº [ipl], em observância ao entendimento consolidado pelo Supremo Tribunal Federal nas ADPFs 395 e 444, vem respeitosamente <b>REPRESENTAR</b> pela autorização judicial de <b>CONDUÇÃO COERCITIVA</b> de <b>[Nome completo e qualificação]</b> exclusivamente para fins de <b>[qualificação direta e identificação criminal (Lei 12.037/09) / reconhecimento pessoal (art. 226 CPP) / coleta de material grafotécnico]</b>.<br><br>" +
+          "<b>1. RECALCITRÂNCIA E FUNDAMENTAÇÃO:</b><br>" +
+          "Demonstrar que o investigado foi regularmente intimado por [número] vezes (fls. ...), furtando-se injustificadamente aos atos de identificação/reconhecimento imprescindíveis à instrução.<br><br>" +
+          "<b>2. RESSALVA CONSTITUCIONAL:</b><br>" +
+          "Assegura-se expressamente ao representado a assistência de advogado e o direito ao silêncio, não se destinando a medida a compelir o interrogatório.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_carta_precatoria_oitiva",
+        label: "Carta Precatória: Oitiva Outra Comarca",
+        type: "Carta Precatória (Oitiva)",
+        priority: "Normal",
+        recipient: "Ilmo(a). Sr(a). Delegado(a) de Polícia Titular da Delegacia de Polícia de [Comarca / Cidade - UF Deprecada]",
+        subject: "Carta Precatória Policial — Intimação e Oitiva de [Testemunha / Vítima / Investigado]",
+        body:
+          "<b>CARTA PRECATÓRIA POLICIAL</b><br><br>" +
+          "<b>DEPRECANTE:</b> Delegacia de Polícia de Cidade Paulista - SP (IPL nº [ipl])<br>" +
+          "<b>DEPRECADA:</b> Delegacia de Polícia de [Cidade - UF]<br><br>" +
+          "Solicito a Vossa Senhoria, nos termos da cooperação policial interestadual/intermunicipal, a gentileza de determinar a <b>intimação e oitiva</b> de <b>[Nome completo, RG/CPF, endereço na comarca deprecada]</b>, na condição de [Testemunha / Vítima / Investigado].<br><br>" +
+          "<b>QUESITOS A SEREM FORMULADOS NA OITIVA:</b><br>" +
+          "1º) [Pergunta específica 1];<br>" +
+          "2º) [Pergunta específica 2];<br>" +
+          "3º) Demais esclarecimentos que a Autoridade Deprecada entender pertinentes.<br><br>" +
+          "Após o cumprimento, roga-se a devolução desta Carta Precatória devidamente instruída com o termo assinado.<br><br>" +
+          "Cidade Paulista - SP, [data]."
+      },
+      {
+        id: "req_notificacao_comparecimento",
+        label: "Notificação: Comparecimento / Restituição",
+        type: "Mandado de Notificação / Comparecimento",
+        priority: "Normal",
+        recipient: "Sr(a). [Nome completo] — Endereço: [endereço completo, Cidade Paulista - SP]",
+        subject: "Notificação para Comparecimento — Ciência / Entrega de Documentos / Restituição",
+        body:
+          "<b>NOTIFICAÇÃO DE COMPARECIMENTO</b><br><br>" +
+          "Nos autos do Inquérito Policial nº [ipl], fica Vossa Senhoria <b>NOTIFICADO(A)</b> a comparecer a esta Delegacia de Polícia de Cidade Paulista - SP no dia <b>[data]</b>, às <b>[horário]</b>, munido(a) de documento oficial com foto e comprovante de propriedade/posse, para fins de <b>[restituição de bem apreendido / ciência de despacho / realização de exame complementar / entrega de documentos]</b>.<br><br>" +
           "Cidade Paulista - SP, [data]."
       },
       {
@@ -5195,6 +5317,17 @@
         title: "Mandados & Medidas Cautelares",
         icon: "fa-gavel text-red-400",
         types: ["Mandado de Busca e Apreensão", "Mandado de Prisão", "Sequestro / Bloqueio de Bens"]
+      },
+      {
+        key: "intimacoes",
+        title: "Intimações, Oitivas & Condução Coercitiva",
+        icon: "fa-envelope-open-text text-emerald-400",
+        types: [
+          "Mandado de Intimação (Oitiva)",
+          "Condução Coercitiva",
+          "Carta Precatória (Oitiva)",
+          "Mandado de Notificação / Comparecimento"
+        ]
       },
       {
         key: "sigilos",
