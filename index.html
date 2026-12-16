@@ -506,12 +506,12 @@
       <aside id="sidebar" class="w-72 min-w-[288px] bg-slate-900/95 border-r border-slate-800 flex flex-col shrink-0 z-20">
         <div class="p-3 border-b border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
-              <i class="fa-solid fa-folder-open mr-1.5 text-sky-400"></i>Inquéritos (IPLs)
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400" title="Procedimentos SPJ: IPL, VPI, TCO, BO/RDO e Expedientes Avulsos">
+              <i class="fa-solid fa-folder-open mr-1.5 text-sky-400"></i>Procedimentos (SPJ)
             </span>
             <button type="button" id="btn-new-ipl"
               class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1 transition">
-              <i class="fa-solid fa-plus"></i> Novo IPL
+              <i class="fa-solid fa-plus"></i> Novo
             </button>
           </div>
 
@@ -543,6 +543,15 @@
               <option value="sigiloso">Sigiloso</option>
             </select>
           </div>
+
+          <select id="ipl-filter-type" class="w-full px-2 py-1 bg-slate-950 border border-slate-700/80 rounded-md text-[11px] text-slate-200 focus:outline-none focus:border-sky-500">
+            <option value="todos">Tipo: Todos (IPL, VPI, TCO, BO, Avulso)</option>
+            <option value="IPL">IPL — Inquérito Policial</option>
+            <option value="VPI">VPI — Verificação Preliminar</option>
+            <option value="TCO">TCO — Termo Circunstanciado</option>
+            <option value="BO">BO / RDO — Boletim de Ocorrência</option>
+            <option value="AVULSO">Expediente Avulso / Protocolo</option>
+          </select>
 
           <select id="ipl-sort-mode" class="w-full px-2 py-1 bg-slate-950 border border-slate-700/80 rounded-md text-[11px] text-sky-300 focus:outline-none focus:border-sky-500">
             <option value="manual">Ordenar: Manual (↑ ↓)</option>
@@ -1802,15 +1811,26 @@
       </div>
       <form id="form-ipl" class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="ipl-id" />
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Tipo de Procedimento (Padrão PCESP / SPJ) *</label>
+          <select id="ipl-proc-type" class="w-full px-3 py-2 bg-slate-950 border border-sky-700/60 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500">
+            <option value="IPL">IPL — Inquérito Policial</option>
+            <option value="VPI">VPI — Verificação de Procedência das Informações</option>
+            <option value="TCO">TCO — Termo Circunstanciado de Ocorrência (Lei 9.099/95)</option>
+            <option value="BO">BO / RDO — Boletim de Ocorrência (Sem IPL)</option>
+            <option value="AVULSO">Expediente Avulso / Protocolo Geral (Ofícios, Perícias, Diligências)</option>
+          </select>
+          <p class="text-[10px] text-slate-400 mt-1">Documentos expedidos fora de um inquérito podem ser salvos em <strong>BO</strong>, <strong>VPI</strong>, <strong>TCO</strong> ou <strong>Expediente Avulso</strong> e depois convertidos em <strong>IPL</strong> com um clique.</p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Número do IPL *</label>
+            <label id="ipl-numero-label" class="block text-xs font-medium text-slate-300 mb-1">Número do Procedimento *</label>
             <input type="text" id="ipl-numero" required placeholder="Ex: IPL 042/2026"
               class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Nome da Operação *</label>
-            <input type="text" id="ipl-operacao" required placeholder="Ex: Operação Sombras"
+            <label class="block text-xs font-medium text-slate-300 mb-1">Título / Referência / Operação *</label>
+            <input type="text" id="ipl-operacao" required placeholder="Ex: Operação Sombras / Furto Centro"
               class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-sky-500" />
           </div>
         </div>
@@ -3460,12 +3480,26 @@
       renderIplList();
     }
 
+    const PROC_TYPES = {
+      IPL: { code: "IPL", label: "Inquérito Policial", cls: "bg-sky-500/20 text-sky-300 border-sky-500/40", prefix: "IPL ", placeholder: "Ex: IPL 042/2026" },
+      VPI: { code: "VPI", label: "Verificação Preliminar", cls: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40", prefix: "VPI ", placeholder: "Ex: VPI 015/2026" },
+      TCO: { code: "TCO", label: "Termo Circunstanciado", cls: "bg-teal-500/20 text-teal-300 border-teal-500/40", prefix: "TCO ", placeholder: "Ex: TCO 008/2026" },
+      BO: { code: "BO", label: "Boletim de Ocorrência", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", prefix: "BO/RDO ", placeholder: "Ex: BO/RDO 1234/2026" },
+      AVULSO: { code: "AVULSO", label: "Expediente Avulso", cls: "bg-purple-500/20 text-purple-300 border-purple-500/40", prefix: "EXP ", placeholder: "Ex: EXP 001/2026 (Protocolo Geral)" }
+    };
+
+    function getProcTypeMeta(ipl) {
+      const code = (ipl && ipl.procType && PROC_TYPES[ipl.procType]) ? ipl.procType : "IPL";
+      return PROC_TYPES[code];
+    }
+
     function renderIplList() {
       const list = $("ipl-list");
       if (!list) return;
       const q = ($("ipl-search-input").value || "").trim().toLowerCase();
       const fStatus = $("ipl-filter-status").value;
       const fSigilo = $("ipl-filter-sigilo").value;
+      const fType = $("ipl-filter-type") ? $("ipl-filter-type").value : "todos";
       const isArchTab = state.iplTab === "archived";
 
       const activeCount = state.inqueritos.filter(function (i) { return i.status !== "Arquivado"; }).length;
@@ -3480,6 +3514,7 @@
         if (!isArchTab && isArchived) return false;
         if (!isArchTab && fStatus !== "todos" && ipl.status !== fStatus) return false;
         if (fSigilo !== "todos" && (ipl.sigilo || "aberto") !== fSigilo) return false;
+        if (fType !== "todos" && getProcTypeMeta(ipl).code !== fType) return false;
         if (q) {
           const hay = ((ipl.numero || "") + " " + (ipl.operacao || "") + " " + (ipl.criadorNome || "")).toLowerCase();
           if (!hay.includes(q)) return false;
@@ -3494,20 +3529,24 @@
         return;
       }
 
-      const showReorder = (state.iplSortMode || "manual") === "manual" && canEditBoard() && !q && fSigilo === "todos" && (isArchTab || fStatus === "todos");
+      const showReorder = (state.iplSortMode || "manual") === "manual" && canEditBoard() && !q && fSigilo === "todos" && fType === "todos" && (isArchTab || fStatus === "todos");
 
       list.innerHTML = filtered.map(function (ipl, idx) {
         const active = ipl.id === state.activeIplId;
         const isSig = ipl.sigilo === "sigiloso";
         const isArchived = ipl.status === "Arquivado";
+        const pMeta = getProcTypeMeta(ipl);
         const cardCount = Array.isArray(ipl.cards) ? ipl.cards.length : 0;
         return '<div class="ipl-item p-2.5 rounded-xl border cursor-pointer transition ' +
           (active ? "bg-sky-950/45 border-sky-500/60 shadow-md" : "bg-slate-950/60 border-slate-800/80 hover:border-slate-700") +
           '" data-id="' + escapeHtml(ipl.id) + '">' +
             '<div class="flex items-start justify-between gap-1.5">' +
               '<div class="min-w-0">' +
-                '<div class="text-xs font-bold text-white truncate">' + escapeHtml(ipl.numero || "Sem Número") + '</div>' +
-                '<div class="text-[11px] text-slate-300 truncate">' + escapeHtml(ipl.operacao || "Sem Nome") + '</div>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase shrink-0 ' + pMeta.cls + '" title="' + escapeHtml(pMeta.label) + '">' + escapeHtml(pMeta.code) + '</span>' +
+                  '<span class="text-xs font-bold text-white truncate">' + escapeHtml(ipl.numero || "Sem Número") + '</span>' +
+                '</div>' +
+                '<div class="text-[11px] text-slate-300 truncate mt-0.5">' + escapeHtml(ipl.operacao || "Sem Nome") + '</div>' +
               '</div>' +
               '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase shrink-0 ' +
                 (isSig ? "bg-red-500/20 text-red-300 border border-red-500/40" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30") + '">' +
@@ -3522,6 +3561,7 @@
                     '<button type="button" class="btn-ipl-up w-5 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-300 disabled:opacity-30" data-id="' + escapeHtml(ipl.id) + '" title="Mover para cima"' + (idx === 0 ? ' disabled' : '') + '><i class="fa-solid fa-chevron-up text-[9px]"></i></button>' +
                     '<button type="button" class="btn-ipl-down w-5 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-300 disabled:opacity-30" data-id="' + escapeHtml(ipl.id) + '" title="Mover para baixo"' + (idx === filtered.length - 1 ? ' disabled' : '') + '><i class="fa-solid fa-chevron-down text-[9px]"></i></button>'
                   ) : '') +
+                  (pMeta.code !== "IPL" ? '<button type="button" class="btn-ipl-convert w-6 h-6 rounded hover:bg-slate-800 text-sky-400 hover:text-emerald-300" data-id="' + escapeHtml(ipl.id) + '" title="Instaurar / Converter em IPL"><i class="fa-solid fa-gavel text-[10px]"></i></button>' : '') +
                   '<button type="button" class="btn-ipl-edit w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-sky-400" data-id="' + escapeHtml(ipl.id) + '" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
                   '<button type="button" class="btn-ipl-dup w-6 h-6 rounded hover:bg-slate-800 text-slate-400 hover:text-emerald-400" data-id="' + escapeHtml(ipl.id) + '" title="Duplicar"><i class="fa-solid fa-copy"></i></button>' +
                   (isArchived
@@ -3538,9 +3578,12 @@
 
     function openIplModal(ipl) {
       $("ipl-id").value = ipl ? ipl.id : "";
+      const procTypeVal = (ipl && ipl.procType && PROC_TYPES[ipl.procType]) ? ipl.procType : "IPL";
+      if ($("ipl-proc-type")) $("ipl-proc-type").value = procTypeVal;
+      if ($("ipl-numero")) $("ipl-numero").placeholder = PROC_TYPES[procTypeVal].placeholder;
       $("modal-ipl-title").innerHTML = ipl
-        ? '<i class="fa-solid fa-pen text-sky-400 mr-1.5"></i> Editar Inquérito'
-        : '<i class="fa-solid fa-folder-plus text-sky-400 mr-1.5"></i> Novo Inquérito (IPL)';
+        ? '<i class="fa-solid fa-pen text-sky-400 mr-1.5"></i> Editar Procedimento (' + escapeHtml(procTypeVal) + ')'
+        : '<i class="fa-solid fa-folder-plus text-sky-400 mr-1.5"></i> Novo Procedimento / Expediente';
       $("ipl-numero").value = ipl ? (ipl.numero || "") : "";
       $("ipl-operacao").value = ipl ? (ipl.operacao || "") : "";
       $("ipl-status").value = ipl ? (ipl.status || "Em Andamento") : "Em Andamento";
@@ -3567,6 +3610,7 @@
       const existing = state.inqueritos.find(function (i) { return i.id === id; });
 
       const payload = {
+        procType: $("ipl-proc-type") ? $("ipl-proc-type").value : "IPL",
         numero: $("ipl-numero").value.trim(),
         operacao: $("ipl-operacao").value.trim(),
         status: $("ipl-status").value,
@@ -7743,6 +7787,15 @@
         renderIplList();
       });
       $("ipl-search-input").addEventListener("input", renderIplList);
+      if ($("ipl-filter-type")) $("ipl-filter-type").addEventListener("change", renderIplList);
+      if ($("ipl-proc-type")) {
+        $("ipl-proc-type").addEventListener("change", function (e) {
+          const meta = PROC_TYPES[e.target.value] || PROC_TYPES.IPL;
+          if ($("ipl-numero")) {
+            $("ipl-numero").placeholder = meta.placeholder;
+          }
+        });
+      }
       $("ipl-filter-status").addEventListener("change", renderIplList);
       $("ipl-filter-sigilo").addEventListener("change", renderIplList);
 
@@ -7757,6 +7810,30 @@
         if (downBtn) {
           e.stopPropagation();
           moveIplOrder(downBtn.getAttribute("data-id"), 1);
+          return;
+        }
+        const convBtn = e.target.closest(".btn-ipl-convert");
+        if (convBtn) {
+          e.stopPropagation();
+          const id = convBtn.getAttribute("data-id");
+          const item = state.inqueritos.find(function (i) { return i.id === id; });
+          if (item) {
+            const oldNum = item.numero || "";
+            const suggested = /^IPL\b/i.test(oldNum) ? oldNum : ("IPL " + oldNum.replace(/^(VPI|TCO|BO\/RDO|BO|EXP)\s+/i, ""));
+            showConfirmModal(
+              "Instaurar Inquérito Policial (IPL)?",
+              "O procedimento '" + oldNum + "' será convertido para IPL, preservando todos os documentos, ofícios, laudos, provas e o quadro de vínculos.",
+              async function () {
+                await db.collection("inqueritos").doc(id).set({
+                  procType: "IPL",
+                  numero: suggested,
+                  originProcedure: oldNum,
+                  updatedAt: Date.now()
+                }, { merge: true });
+                showToast("Convertido em Inquérito Policial (IPL)!", "success");
+              }
+            );
+          }
           return;
         }
         const archBtn = e.target.closest(".btn-ipl-archive");
