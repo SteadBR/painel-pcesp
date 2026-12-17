@@ -471,29 +471,39 @@
       </div>
     </header>
 
-    <!-- BARRA DE NAVEGAÇÃO DAS ABAS -->
-    <nav class="h-10 flex items-center gap-1.5 px-3 bg-slate-950/95 border-b border-slate-800 overflow-x-auto shrink-0 z-20 text-xs font-semibold">
-      <button type="button" id="btn-view-board" class="px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition shrink-0">
+    <!-- BARRA DE NAVEGAÇÃO INSTITUCIONAL -->
+    <nav class="h-11 flex items-center gap-1.5 px-4 bg-slate-950 border-b border-slate-800/90 overflow-x-auto shrink-0 z-20 text-xs font-semibold">
+      <button type="button" id="btn-view-home" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-house-flag text-[11px]"></i>
+        <span>Início</span>
+      </button>
+      <button type="button" id="btn-view-publications" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-bullhorn text-[11px]"></i>
+        <span>Publicações</span>
+      </button>
+      <span class="w-px h-5 bg-slate-800 mx-1.5 shrink-0"></span>
+      <span class="hidden md:inline text-[10px] uppercase tracking-wider text-slate-500 mr-1 shrink-0">SPJ:</span>
+      <button type="button" id="btn-view-board" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-diagram-project text-[11px]"></i>
         <span>Quadro</span>
       </button>
-      <button type="button" id="btn-view-suspects" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+      <button type="button" id="btn-view-suspects" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-users-viewfinder text-[11px]"></i>
         <span>Suspeitos</span>
       </button>
-      <button type="button" id="btn-view-autos" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+      <button type="button" id="btn-view-autos" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-book-open text-[11px]"></i>
         <span>Autos do IPL</span>
       </button>
-      <button type="button" id="btn-view-requests" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+      <button type="button" id="btn-view-requests" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-file-signature text-[11px]"></i>
         <span>Solicitações</span>
       </button>
-      <button type="button" id="btn-view-reports" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+      <button type="button" id="btn-view-reports" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-microscope text-[11px]"></i>
         <span>Laudos</span>
       </button>
-      <button type="button" id="btn-view-evidence" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0">
+      <button type="button" id="btn-view-evidence" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0">
         <i class="fa-solid fa-box-archive text-[11px]"></i>
         <span>Provas</span>
       </button>
@@ -565,6 +575,157 @@
       </aside>
 
       <!-- ÁREA DO QUADRO (CANVAS) -->
+      <!-- PÁGINA INICIAL INSTITUCIONAL (HOME) -->
+      <section id="home-page" class="flex-1 h-full overflow-y-auto bg-gradient-to-b from-[#0a101f] via-[#0d1526] to-[#080d18] p-4 sm:p-6 lg:p-8 z-10">
+        <div class="max-w-6xl mx-auto space-y-6">
+
+          <!-- Cabeçalho / Banner Institucional -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f172a] via-[#111c33] to-[#0b1325] border border-amber-500/25 p-6 sm:p-8 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="flex items-center gap-5">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/80 border border-amber-500/35 p-2 flex items-center justify-center shrink-0 shadow-lg">
+                  <img id="home-brasao-img" src="" alt="Brasão PCESP" class="w-full h-full object-contain" />
+                </div>
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">Secretaria da Segurança Pública &bull; Estado de São Paulo</div>
+                  <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Portal Institucional — Polícia Civil</h1>
+                  <p id="home-welcome-text" class="text-xs sm:text-sm text-slate-300">Bem-vindo ao sistema integrado de comunicação interna e procedimentos de polícia judiciária.</p>
+                </div>
+              </div>
+              <div class="flex flex-col sm:items-end gap-2 shrink-0">
+                <div id="home-clock-sp" class="text-xs font-mono text-slate-300 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg"></div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-home-goto-spj" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-folder-open"></i> Acessar SPJ
+                  </button>
+                  <button type="button" id="btn-home-goto-pub" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-bullhorn"></i> Central de Publicações
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicadores Rápidos -->
+          <div id="home-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+          <!-- Grid Principal: Feed de Notícias/Boletins + Atalhos Institucionais -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Coluna Principal: Mural de Notícias & Boletins -->
+            <div class="lg:col-span-2 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-800/90">
+                <div>
+                  <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-newspaper text-amber-400"></i>
+                    <span>Notícias, Boletins &amp; Comunicados</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-400">Publicações oficiais expedidas pela equipe através da aba <strong>Publicações</strong>.</p>
+                </div>
+                <select id="home-pub-filter" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                  <option value="all">Todas as Categorias</option>
+                  <option value="Boletim Informativo">Boletim Informativo</option>
+                  <option value="Notícia">Notícia</option>
+                  <option value="Aviso Interno">Aviso Interno</option>
+                  <option value="Portaria / Norma">Portaria / Norma</option>
+                  <option value="Operação Policial">Operação Policial</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+              <div id="home-publications-feed" class="space-y-4"></div>
+            </div>
+
+            <!-- Coluna Lateral: Atalhos Rápidos & Informações -->
+            <div class="space-y-4">
+              <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <i class="fa-solid fa-compass text-sky-400"></i>
+                  <span>Acesso Rápido ao SPJ</span>
+                </h3>
+                <div class="space-y-2">
+                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="board">
+                    <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-diagram-project text-xs"></i></span>
+                    <div>
+                      <div class="text-xs font-semibold text-white">Quadro Investigativo</div>
+                      <div class="text-[10px] text-slate-400">Vínculos, alvos e linha do tempo</div>
+                    </div>
+                  </button>
+                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="autos">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-book-open text-xs"></i></span>
+                    <div>
+                      <div class="text-xs font-semibold text-white">Autos &amp; Procedimentos</div>
+                      <div class="text-[10px] text-slate-400">Portarias, BOs, oitivas e diligências</div>
+                    </div>
+                  </button>
+                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="requests">
+                    <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-file-signature text-xs"></i></span>
+                    <div>
+                      <div class="text-xs font-semibold text-white">Solicitações &amp; Mandados</div>
+                      <div class="text-[10px] text-slate-400">Ofícios, intimações e corregedorias</div>
+                    </div>
+                  </button>
+                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="reports">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-microscope text-xs"></i></span>
+                    <div>
+                      <div class="text-xs font-semibold text-white">Laudos &amp; Relatórios</div>
+                      <div class="text-[10px] text-slate-400">IML, IC, RIP e constatações</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                  <span>Unidade Padrão</span>
+                </h3>
+                <div class="text-xs text-slate-300 space-y-1 leading-relaxed">
+                  <div><strong>Delegacia:</strong> Cidade Paulista - SP</div>
+                  <div><strong>Fuso Oficial:</strong> Horário de Brasília / SP</div>
+                  <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800">Para publicar notícias, boletins informativos ou comunicados nesta página inicial, utilize a aba <strong>Publicações</strong>.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- PÁGINA DE GESTÃO DE PUBLICAÇÕES (COMUNICAÇÃO SOCIAL) -->
+      <section id="publications-page" class="hidden flex-1 h-full overflow-y-auto bg-gradient-to-b from-[#0a101f] via-[#0d1526] to-[#080d18] p-4 sm:p-6 lg:p-8 z-10">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-400">Comunicação Social &bull; PCESP</div>
+              <h2 class="text-xl font-bold text-white flex items-center gap-2 mt-0.5">
+                <i class="fa-solid fa-bullhorn text-amber-400"></i>
+                <span>Central de Publicações</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Publique, edite, fixe em destaque ou exclua notícias, boletins informativos e avisos exibidos na página inicial.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="pub-search" placeholder="Buscar publicação..."
+                class="w-48 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+              <select id="pub-filter-cat" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                <option value="all">Todas as Categorias</option>
+                <option value="Boletim Informativo">Boletim Informativo</option>
+                <option value="Notícia">Notícia</option>
+                <option value="Aviso Interno">Aviso Interno</option>
+                <option value="Portaria / Norma">Portaria / Norma</option>
+                <option value="Operação Policial">Operação Policial</option>
+                <option value="Outros">Outros</option>
+              </select>
+              <button type="button" id="btn-pub-new" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+                <i class="fa-solid fa-plus"></i> Nova Publicação
+              </button>
+            </div>
+          </div>
+
+          <div id="pub-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div id="pub-manage-list" class="space-y-3"></div>
+        </div>
+      </section>
+
       <main id="viewport" class="bg-tactical">
 
         <!-- BARRA FLUTUANTE SUPERIOR -->
@@ -1864,6 +2025,90 @@
   </div>
 
   <!-- ==================== MODAL: GESTÃO DE AGENTES ==================== -->
+  <!-- ==================== MODAL: NOVA / EDITAR PUBLICAÇÃO ==================== -->
+  <div id="modal-publication" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
+        <h3 id="modal-pub-title" class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-bullhorn text-amber-400"></i>
+          <span>Nova Publicação Institucional</span>
+        </h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-publication" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="pub-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Categoria *</label>
+            <select id="pub-category" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="Boletim Informativo">Boletim Informativo</option>
+              <option value="Notícia">Notícia</option>
+              <option value="Aviso Interno">Aviso Interno</option>
+              <option value="Portaria / Norma">Portaria / Norma</option>
+              <option value="Operação Policial">Operação Policial</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Prioridade</label>
+            <select id="pub-priority" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="Normal">Normal</option>
+              <option value="Urgente">Urgente / Destaque</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Título da Publicação *</label>
+          <input type="text" id="pub-title" required placeholder="Ex: Boletim Informativo nº 012/2026 — Operação Cidade Segura"
+            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Resumo / Subtítulo</label>
+          <input type="text" id="pub-summary" placeholder="Breve descrição exibida no cartão da página inicial..."
+            class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Imagem de Capa (Opcional)</label>
+          <input type="file" id="pub-cover-file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-600/20 file:text-amber-300 hover:file:bg-amber-600/35 bg-slate-950 border border-slate-700 rounded-lg cursor-pointer" />
+          <p id="pub-cover-info" class="text-[11px] text-slate-400 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Conteúdo da Publicação *</label>
+          <div class="rich-toolbar flex flex-wrap items-center gap-1 px-2 py-1.5 bg-slate-900 border border-b-0 border-slate-700 rounded-t-lg text-slate-300" data-target="pub-body">
+            <button type="button" data-cmd="bold" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs font-bold" title="Negrito"><i class="fa-solid fa-bold"></i></button>
+            <button type="button" data-cmd="italic" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs italic" title="Itálico"><i class="fa-solid fa-italic"></i></button>
+            <button type="button" data-cmd="underline" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs underline" title="Sublinhado"><i class="fa-solid fa-underline"></i></button>
+            <span class="w-px h-4 bg-slate-700 mx-0.5"></span>
+            <button type="button" data-cmd="insertUnorderedList" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Lista com Marcadores"><i class="fa-solid fa-list-ul"></i></button>
+            <button type="button" data-cmd="insertOrderedList" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-white text-xs" title="Lista Numerada"><i class="fa-solid fa-list-ol"></i></button>
+            <button type="button" data-cmd="removeFormat" class="px-2 py-1 rounded hover:bg-slate-800 hover:text-red-300 text-xs" title="Limpar Formatação"><i class="fa-solid fa-eraser"></i></button>
+          </div>
+          <div id="pub-body" contenteditable="true" data-placeholder="Escreva o conteúdo completo do boletim, notícia ou comunicado..."
+            class="rich-editor w-full min-h-[160px] max-h-[300px] overflow-y-auto px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-b-lg text-xs text-white leading-relaxed focus:outline-none focus:border-amber-500"></div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input type="checkbox" id="pub-pinned" class="rounded bg-slate-950 border-slate-700 text-amber-500" />
+          <span><i class="fa-solid fa-thumbtack text-amber-400 mr-1"></i> Fixar esta publicação no topo da Página Inicial</span>
+        </label>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancelar</button>
+          <button type="submit" id="btn-pub-submit" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white">Publicar na Home</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LEITURA COMPLETA DE PUBLICAÇÃO ==================== -->
+  <div id="modal-pub-view" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
+        <span id="pub-view-cat" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">Publicação</span>
+        <button type="button" class="close-modal text-slate-400 hover:text-white px-2"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="pub-view-content" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: MEU PERFIL & PREFERÊNCIAS ==================== -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden my-auto">
@@ -2124,6 +2369,8 @@
       allUsers: [],
       preCadastros: [],
       inqueritos: [],
+      publicacoes: [],
+      unsubPubs: null,
       iplTab: "active",
       iplSortMode: "manual",
       activeIplId: null,
@@ -2655,7 +2902,7 @@
     }
 
     function closeAllModals() {
-      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-profile", "modal-json", "modal-confirm", "modal-request", "modal-request-print", "modal-report", "modal-evidence", "modal-auto"].forEach(function (id) {
+      ["modal-card", "modal-conn", "modal-ipl", "modal-agents", "modal-profile", "modal-publication", "modal-pub-view", "modal-json", "modal-confirm", "modal-request", "modal-request-print", "modal-report", "modal-evidence", "modal-auto"].forEach(function (id) {
         const el = $(id);
         if (el) el.classList.add("hidden");
       });
@@ -3205,6 +3452,7 @@
       if (state.unsubLivePositions) { state.unsubLivePositions(); state.unsubLivePositions = null; }
       if (state.unsubLogs) { state.unsubLogs(); state.unsubLogs = null; }
       if (state.unsubAlerts) { state.unsubAlerts(); state.unsubAlerts = null; }
+      if (state.unsubPubs) { state.unsubPubs(); state.unsubPubs = null; }
       if (state.presenceTimer) { clearInterval(state.presenceTimer); state.presenceTimer = null; }
     }
 
@@ -3248,6 +3496,20 @@
           renderSecurityAlerts();
         });
       }
+
+      state.unsubPubs = db.collection("publicacoes").onSnapshot(function (snap) {
+        state.publicacoes = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).sort(function (a, b) {
+          if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+        if (state.viewMode === "home") renderHomePage();
+        if (state.viewMode === "publications") renderPublicationsManagePage();
+      }, function () {
+        // Caso a regra da coleção publicacoes ainda não tenha sido publicada no Firestore
+        state.publicacoes = [];
+        if (state.viewMode === "home") renderHomePage();
+        if (state.viewMode === "publications") renderPublicationsManagePage();
+      });
 
       state.unsubIpls = db.collection("inqueritos").onSnapshot(function (snap) {
         const all = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
@@ -4784,6 +5046,8 @@
 
     function switchWorkspaceView(mode) {
       state.viewMode = mode;
+      const isHome = mode === "home";
+      const isPub = mode === "publications";
       const isBoard = mode === "board";
       const isSuspects = mode === "suspects";
       const isAutos = mode === "autos";
@@ -4791,6 +5055,9 @@
       const isReports = mode === "reports";
       const isEvidence = mode === "evidence";
 
+      if ($("sidebar")) $("sidebar").classList.toggle("hidden", isHome || isPub);
+      if ($("home-page")) $("home-page").classList.toggle("hidden", !isHome);
+      if ($("publications-page")) $("publications-page").classList.toggle("hidden", !isPub);
       $("viewport").classList.toggle("hidden", !isBoard);
       $("suspects-page").classList.toggle("hidden", !isSuspects);
       $("autos-page").classList.toggle("hidden", !isAutos);
@@ -4798,9 +5065,12 @@
       $("reports-page").classList.toggle("hidden", !isReports);
       $("evidence-page").classList.toggle("hidden", !isEvidence);
 
-      const activeCls = "px-2.5 py-1 rounded-md bg-sky-600 text-white flex items-center gap-1.5 transition shrink-0";
-      const inactiveCls = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white flex items-center gap-1.5 transition shrink-0";
+      const portalActiveCls = "px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 transition shrink-0";
+      const activeCls = "px-2.5 py-1.5 rounded-lg bg-sky-600 text-white flex items-center gap-1.5 transition shrink-0";
+      const inactiveCls = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 flex items-center gap-1.5 transition shrink-0";
 
+      if ($("btn-view-home")) $("btn-view-home").className = isHome ? portalActiveCls : inactiveCls;
+      if ($("btn-view-publications")) $("btn-view-publications").className = isPub ? portalActiveCls : inactiveCls;
       $("btn-view-board").className = isBoard ? activeCls : inactiveCls;
       $("btn-view-suspects").className = isSuspects ? activeCls : inactiveCls;
       $("btn-view-autos").className = isAutos ? activeCls : inactiveCls;
@@ -4808,12 +5078,256 @@
       $("btn-view-reports").className = isReports ? activeCls : inactiveCls;
       $("btn-view-evidence").className = isEvidence ? activeCls : inactiveCls;
 
-      if (isSuspects) renderSuspectsPage();
+      if (isHome) renderHomePage();
+      else if (isPub) renderPublicationsManagePage();
+      else if (isSuspects) renderSuspectsPage();
       else if (isAutos) renderAutosPage();
       else if (isRequests) renderRequestsPage();
       else if (isReports) renderReportsPage();
       else if (isEvidence) renderEvidencePage();
       else requestAnimationFrame(renderConnections);
+    }
+
+    const PUB_CATEGORY_STYLES = {
+      "Boletim Informativo": "bg-sky-500/20 text-sky-300 border-sky-500/40",
+      "Notícia": "bg-amber-500/20 text-amber-300 border-amber-500/40",
+      "Aviso Interno": "bg-red-500/20 text-red-300 border-red-500/40",
+      "Portaria / Norma": "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+      "Operação Policial": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+      "Outros": "bg-slate-700/40 text-slate-300 border-slate-600"
+    };
+
+    function renderHomePage() {
+      if ($("home-brasao-img")) $("home-brasao-img").src = BRASAO_PCSP_SRC;
+      if ($("home-clock-sp")) $("home-clock-sp").textContent = formatDateTimeSP(Date.now()) + " (SP)";
+      if ($("home-welcome-text") && state.userProfile) {
+        const p = state.userProfile;
+        $("home-welcome-text").textContent = "Bem-vindo(a), " + (p.cargo ? p.cargo + " " : "") + (p.nome || "Agente") + " — ID Funcional " + (p.idFuncional || "0000") + ".";
+      }
+
+      const iplsActive = state.inqueritos.filter(function (i) { return i.status !== "Arquivado" && getProcTypeMeta(i).code === "IPL"; }).length;
+      const otherProcs = state.inqueritos.filter(function (i) { return i.status !== "Arquivado" && getProcTypeMeta(i).code !== "IPL"; }).length;
+      const archived = state.inqueritos.filter(function (i) { return i.status === "Arquivado"; }).length;
+      const pubTotal = state.publicacoes.length;
+
+      if ($("home-stats-grid")) {
+        $("home-stats-grid").innerHTML =
+          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">IPLs Ativos</div><div class="text-2xl font-extrabold text-white mt-1">' + iplsActive + '</div></div>' +
+          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">BO / VPI / TCO / Avulsos</div><div class="text-2xl font-extrabold text-white mt-1">' + otherProcs + '</div></div>' +
+          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Arquivados</div><div class="text-2xl font-extrabold text-slate-200 mt-1">' + archived + '</div></div>' +
+          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/25"><div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Publicações</div><div class="text-2xl font-extrabold text-amber-300 mt-1">' + pubTotal + '</div></div>';
+      }
+
+      const feed = $("home-publications-feed");
+      if (!feed) return;
+      const catFilter = $("home-pub-filter") ? $("home-pub-filter").value : "all";
+      const items = state.publicacoes.filter(function (p) { return catFilter === "all" || p.category === catFilter; });
+
+      if (items.length === 0) {
+        feed.innerHTML =
+          '<div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 text-center space-y-2">' +
+            '<i class="fa-solid fa-newspaper text-2xl text-slate-600"></i>' +
+            '<div class="text-xs text-slate-400">Nenhuma notícia ou boletim informativo publicado ainda.</div>' +
+            '<div class="text-[11px] text-slate-500">Para criar postagens oficiais, acesse a aba <strong>Publicações</strong>.</div>' +
+          '</div>';
+        return;
+      }
+
+      feed.innerHTML = items.map(function (pub) {
+        const catCls = PUB_CATEGORY_STYLES[pub.category] || PUB_CATEGORY_STYLES["Outros"];
+        const dateStr = pub.createdAt ? formatDateTimeSP(pub.createdAt) : "";
+        return (
+          '<article class="pub-card-view group p-5 rounded-2xl bg-slate-900/85 hover:bg-slate-900 border ' + (pub.pinned ? 'border-amber-500/45 shadow-lg shadow-amber-950/20' : 'border-slate-800 hover:border-slate-700') + ' cursor-pointer transition space-y-3" data-pub-id="' + escapeHtml(pub.id) + '">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ' + catCls + '">' + escapeHtml(pub.category || "Comunicado") + '</span>' +
+                (pub.pinned ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"><i class="fa-solid fa-thumbtack mr-1"></i>Fixado</span>' : '') +
+                (pub.priority === "Urgente" ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50">URGENTE</span>' : '') +
+              '</div>' +
+              '<span class="text-[11px] text-slate-400 font-mono">' + escapeHtml(dateStr) + '</span>' +
+            '</div>' +
+            '<h3 class="text-base sm:text-lg font-bold text-white group-hover:text-amber-300 transition">' + escapeHtml(pub.title || "Sem título") + '</h3>' +
+            (pub.summary ? '<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">' + escapeHtml(pub.summary) + '</p>' : '<p class="text-xs text-slate-400 line-clamp-2">' + escapeHtml(stripHtmlToText(pub.body || "")) + '</p>') +
+            (pub.coverMediaId ? '<div class="pub-cover-holder rounded-xl overflow-hidden border border-slate-800 bg-slate-950 max-h-60 flex items-center justify-center text-[11px] text-slate-500 py-6" data-media-id="' + escapeHtml(pub.coverMediaId) + '"><i class="fa-solid fa-image mr-1.5"></i>Carregando imagem de capa...</div>' : '') +
+            '<div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">' +
+              '<span>Publicado por <strong class="text-slate-200">' + escapeHtml(pub.authorName || "Comunicação Social") + '</strong>' + (pub.authorCargo ? ' &bull; ' + escapeHtml(pub.authorCargo) : '') + '</span>' +
+              '<span class="text-amber-400 font-semibold group-hover:translate-x-0.5 transition">Ler completo <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i></span>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+
+      feed.querySelectorAll(".pub-cover-holder").forEach(function (holder) {
+        const mid = holder.getAttribute("data-media-id");
+        if (!mid) return;
+        fetchMediaDataUrlFromFirestore(mid).then(function (dataUrl) {
+          if (dataUrl) holder.outerHTML = '<div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 max-h-64"><img src="' + dataUrl + '" alt="Capa" class="w-full h-full object-cover max-h-64" /></div>';
+        }).catch(function () { holder.remove(); });
+      });
+    }
+
+    function renderPublicationsManagePage() {
+      const stats = $("pub-stats");
+      const list = $("pub-manage-list");
+      if (!stats || !list) return;
+
+      const total = state.publicacoes.length;
+      const pinned = state.publicacoes.filter(function (p) { return !!p.pinned; }).length;
+      const boletins = state.publicacoes.filter(function (p) { return p.category === "Boletim Informativo"; }).length;
+      const noticias = state.publicacoes.filter(function (p) { return p.category === "Notícia" || p.category === "Operação Policial"; }).length;
+
+      stats.innerHTML =
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-slate-400">Total</div><div class="text-xl font-bold text-white mt-0.5">' + total + '</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-amber-500/30"><div class="text-[11px] text-amber-300">Fixadas na Home</div><div class="text-xl font-bold text-amber-300 mt-0.5">' + pinned + '</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-sky-300">Boletins</div><div class="text-xl font-bold text-sky-300 mt-0.5">' + boletins + '</div></div>' +
+        '<div class="p-3 rounded-xl bg-slate-900/85 border border-slate-800"><div class="text-[11px] text-emerald-300">Notícias / Operações</div><div class="text-xl font-bold text-emerald-300 mt-0.5">' + noticias + '</div></div>';
+
+      const q = ($("pub-search") ? $("pub-search").value : "").trim().toLowerCase();
+      const cat = $("pub-filter-cat") ? $("pub-filter-cat").value : "all";
+      const editable = canEditBoard();
+
+      if ($("btn-pub-new")) $("btn-pub-new").classList.toggle("hidden", !editable);
+
+      const filtered = state.publicacoes.filter(function (p) {
+        const okCat = cat === "all" || p.category === cat;
+        const okQ = !q || ((p.title || "") + " " + (p.summary || "") + " " + (p.authorName || "")).toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-400">Nenhuma publicação encontrada. Clique em <strong>Nova Publicação</strong> para enviar notícias ou boletins à Página Inicial.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(function (pub) {
+        const catCls = PUB_CATEGORY_STYLES[pub.category] || PUB_CATEGORY_STYLES["Outros"];
+        return (
+          '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition flex flex-wrap items-start justify-between gap-3" data-pub-id="' + escapeHtml(pub.id) + '">' +
+            '<div class="min-w-0 flex-1 space-y-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ' + catCls + '">' + escapeHtml(pub.category || "Comunicado") + '</span>' +
+                (pub.pinned ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"><i class="fa-solid fa-thumbtack mr-1"></i>Fixado</span>' : '') +
+                (pub.priority === "Urgente" ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50">URGENTE</span>' : '') +
+                '<span class="text-[11px] text-slate-500 font-mono">' + escapeHtml(pub.createdAt ? formatDateTimeSP(pub.createdAt) : "") + '</span>' +
+              '</div>' +
+              '<h3 class="text-sm font-bold text-white">' + escapeHtml(pub.title || "Sem título") + '</h3>' +
+              (pub.summary ? '<p class="text-xs text-slate-400">' + escapeHtml(pub.summary) + '</p>' : '') +
+              '<div class="text-[11px] text-slate-500">Por <strong class="text-slate-300">' + escapeHtml(pub.authorName || "Comunicação") + '</strong></div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" class="btn-pub-view px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700" title="Ler Publicação"><i class="fa-solid fa-eye"></i></button>' +
+              (editable ? (
+                '<button type="button" class="btn-pub-pin px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 ' + (pub.pinned ? 'text-amber-400' : 'text-slate-400') + ' text-xs border border-slate-700" title="' + (pub.pinned ? 'Desafixar' : 'Fixar na Home') + '"><i class="fa-solid fa-thumbtack"></i></button>' +
+                '<button type="button" class="btn-pub-edit px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700" title="Editar"><i class="fa-solid fa-pen"></i></button>' +
+                '<button type="button" class="btn-pub-del px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 text-red-400 text-xs border border-slate-700" title="Excluir"><i class="fa-solid fa-trash"></i></button>'
+              ) : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function openPublicationModal(pub) {
+      if (!canEditBoard()) {
+        showToast("Seu perfil é somente visualização.", "error");
+        return;
+      }
+      closeAllModals();
+      $("form-publication").reset();
+      $("pub-edit-id").value = pub ? (pub.id || "") : "";
+      $("modal-pub-title").innerHTML = pub
+        ? '<i class="fa-solid fa-pen text-amber-400"></i> <span>Editar Publicação</span>'
+        : '<i class="fa-solid fa-bullhorn text-amber-400"></i> <span>Nova Publicação Institucional</span>';
+      $("pub-category").value = pub ? (pub.category || "Boletim Informativo") : "Boletim Informativo";
+      $("pub-priority").value = pub ? (pub.priority || "Normal") : "Normal";
+      $("pub-title").value = pub ? (pub.title || "") : "";
+      $("pub-summary").value = pub ? (pub.summary || "") : "";
+      $("pub-pinned").checked = !!(pub && pub.pinned);
+      setRichEditorValue("pub-body", pub ? (pub.body || "") : "");
+      if ($("pub-cover-info")) {
+        if (pub && pub.coverMediaId) {
+          $("pub-cover-info").textContent = "Capa atual anexada. Envie nova imagem se desejar substituir.";
+          $("pub-cover-info").classList.remove("hidden");
+        } else {
+          $("pub-cover-info").classList.add("hidden");
+        }
+      }
+      $("modal-publication").classList.remove("hidden");
+    }
+
+    async function handlePublicationSubmit(e) {
+      e.preventDefault();
+      if (!canEditBoard()) return;
+      const editId = $("pub-edit-id").value.trim();
+      const id = editId || uid("pub");
+      const existing = state.publicacoes.find(function (p) { return p.id === editId; });
+      const btn = $("btn-pub-submit");
+      if (btn) { btn.disabled = true; btn.textContent = "Publicando..."; }
+
+      try {
+        let coverMediaId = existing ? (existing.coverMediaId || "") : "";
+        const coverInput = $("pub-cover-file");
+        if (coverInput && coverInput.files && coverInput.files[0]) {
+          const uploaded = await uploadEvidenceFileToFirestore(coverInput.files[0]);
+          coverMediaId = uploaded.mediaId || "";
+        }
+        const now = Date.now();
+        const p = state.userProfile || {};
+        const payload = {
+          category: $("pub-category").value,
+          priority: $("pub-priority").value,
+          title: $("pub-title").value.trim(),
+          summary: $("pub-summary").value.trim(),
+          body: getRichEditorValue("pub-body"),
+          pinned: $("pub-pinned").checked,
+          coverMediaId: coverMediaId,
+          updatedAt: now
+        };
+        if (!existing) {
+          payload.createdAt = now;
+          payload.authorUid = state.currentUser ? state.currentUser.uid : "";
+          payload.authorName = p.nome || "Comunicação Social";
+          payload.authorCargo = p.cargo || "";
+        }
+        await db.collection("publicacoes").doc(id).set(payload, { merge: true });
+        closeAllModals();
+        showToast(editId ? "Publicação atualizada!" : "Publicado na Página Inicial!", "success");
+      } catch (err) {
+        showToast("Erro ao publicar: " + translateFirebaseError(err), "error");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Publicar na Home"; }
+      }
+    }
+
+    function openPublicationViewModal(pubId) {
+      const pub = state.publicacoes.find(function (p) { return p.id === pubId; });
+      if (!pub) return;
+      closeAllModals();
+      if ($("pub-view-cat")) {
+        const cls = PUB_CATEGORY_STYLES[pub.category] || PUB_CATEGORY_STYLES["Outros"];
+        $("pub-view-cat").className = "text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border " + cls;
+        $("pub-view-cat").textContent = pub.category || "Comunicado";
+      }
+      const box = $("pub-view-content");
+      if (box) {
+        box.innerHTML =
+          '<h2 class="text-xl font-extrabold text-white leading-snug">' + escapeHtml(pub.title || "") + '</h2>' +
+          '<div class="text-[11px] text-slate-400 font-mono pb-3 border-b border-slate-800">' +
+            'Por <strong class="text-slate-200">' + escapeHtml(pub.authorName || "Comunicação") + '</strong>' +
+            (pub.authorCargo ? ' (' + escapeHtml(pub.authorCargo) + ')' : '') +
+            ' &bull; ' + escapeHtml(pub.createdAt ? formatDateTimeSP(pub.createdAt) : "") + ' (SP)' +
+          '</div>' +
+          (pub.coverMediaId ? '<div id="pub-view-cover" class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950"></div>' : '') +
+          (pub.summary ? '<p class="text-sm text-amber-200/90 font-medium leading-relaxed">' + escapeHtml(pub.summary) + '</p>' : '') +
+          '<div class="text-sm text-slate-200 leading-relaxed space-y-2">' + formatRichOrPlainHtml(pub.body || "") + '</div>';
+        if (pub.coverMediaId) {
+          fetchMediaDataUrlFromFirestore(pub.coverMediaId).then(function (dataUrl) {
+            const c = $("pub-view-cover");
+            if (c && dataUrl) c.innerHTML = '<img src="' + dataUrl + '" alt="Capa" class="w-full max-h-96 object-contain bg-slate-950" />';
+          }).catch(function () {});
+        }
+      }
+      $("modal-pub-view").classList.remove("hidden");
     }
 
     function renderSuspectsPage() {
@@ -8438,6 +8952,60 @@
 
       if ($("auth-brasao-img")) $("auth-brasao-img").src = BRASAO_PCSP_SRC;
       if ($("header-brasao-img")) $("header-brasao-img").src = BRASAO_PCSP_SRC;
+    if ($("home-brasao-img")) $("home-brasao-img").src = BRASAO_PCSP_SRC;
+
+      if ($("btn-view-home")) $("btn-view-home").addEventListener("click", function () { switchWorkspaceView("home"); });
+      if ($("btn-view-publications")) $("btn-view-publications").addEventListener("click", function () { switchWorkspaceView("publications"); });
+      if ($("btn-home-goto-spj")) $("btn-home-goto-spj").addEventListener("click", function () { switchWorkspaceView("board"); });
+      if ($("btn-home-goto-pub")) $("btn-home-goto-pub").addEventListener("click", function () { switchWorkspaceView("publications"); });
+      if ($("home-pub-filter")) $("home-pub-filter").addEventListener("change", renderHomePage);
+      if ($("pub-search")) $("pub-search").addEventListener("input", renderPublicationsManagePage);
+      if ($("pub-filter-cat")) $("pub-filter-cat").addEventListener("change", renderPublicationsManagePage);
+      if ($("btn-pub-new")) $("btn-pub-new").addEventListener("click", function () { openPublicationModal(null); });
+      if ($("form-publication")) $("form-publication").addEventListener("submit", handlePublicationSubmit);
+
+      document.addEventListener("click", function (e) {
+        const qn = e.target.closest(".home-quick-nav");
+        if (qn) { switchWorkspaceView(qn.getAttribute("data-view") || "board"); return; }
+        const card = e.target.closest(".pub-card-view");
+        if (card) { openPublicationViewModal(card.getAttribute("data-pub-id")); return; }
+        const vBtn = e.target.closest(".btn-pub-view");
+        if (vBtn) {
+          const wrap = vBtn.closest("[data-pub-id]");
+          if (wrap) openPublicationViewModal(wrap.getAttribute("data-pub-id"));
+          return;
+        }
+        const pinBtn = e.target.closest(".btn-pub-pin");
+        if (pinBtn && canEditBoard()) {
+          const wrap = pinBtn.closest("[data-pub-id]");
+          const pid = wrap && wrap.getAttribute("data-pub-id");
+          const item = state.publicacoes.find(function (p) { return p.id === pid; });
+          if (item) {
+            db.collection("publicacoes").doc(pid).set({ pinned: !item.pinned, updatedAt: Date.now() }, { merge: true });
+          }
+          return;
+        }
+        const edBtn = e.target.closest(".btn-pub-edit");
+        if (edBtn && canEditBoard()) {
+          const wrap = edBtn.closest("[data-pub-id]");
+          const pid = wrap && wrap.getAttribute("data-pub-id");
+          const item = state.publicacoes.find(function (p) { return p.id === pid; });
+          if (item) openPublicationModal(item);
+          return;
+        }
+        const delBtn = e.target.closest(".btn-pub-del");
+        if (delBtn && canEditBoard()) {
+          const wrap = delBtn.closest("[data-pub-id]");
+          const pid = wrap && wrap.getAttribute("data-pub-id");
+          if (pid) {
+            showConfirmModal("Excluir publicação?", "Esta postagem será removida da Página Inicial e da Central de Publicações.", async function () {
+              await db.collection("publicacoes").doc(pid).delete();
+              showToast("Publicação excluída.", "success");
+            });
+          }
+          return;
+        }
+      });
 
       $("btn-view-board").addEventListener("click", function () { switchWorkspaceView("board"); });
       $("btn-view-suspects").addEventListener("click", function () { switchWorkspaceView("suspects"); });
@@ -8756,6 +9324,7 @@
 
       initCanvasInteractions();
       updateWorldTransform();
+      switchWorkspaceView("home");
     });
     })();
   </script>
