@@ -575,120 +575,143 @@
       </aside>
 
       <!-- ÁREA DO QUADRO (CANVAS) -->
-      <!-- PÁGINA INICIAL INSTITUCIONAL (HOME) -->
-      <section id="home-page" class="flex-1 h-full overflow-y-auto bg-gradient-to-b from-[#0a101f] via-[#0d1526] to-[#080d18] p-4 sm:p-6 lg:p-8 z-10">
-        <div class="max-w-6xl mx-auto space-y-6">
+      <!-- PÁGINA INICIAL INSTITUCIONAL (ESTILO PORTAL OFICIAL PCESP) -->
+      <section id="home-page" class="flex-1 h-full overflow-y-auto bg-[#f4f5f7] text-slate-900 z-10">
 
-          <!-- Cabeçalho / Banner Institucional -->
-          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f172a] via-[#111c33] to-[#0b1325] border border-amber-500/25 p-6 sm:p-8 shadow-2xl">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div class="flex items-center gap-5">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/80 border border-amber-500/35 p-2 flex items-center justify-center shrink-0 shadow-lg">
-                  <img id="home-brasao-img" src="" alt="Brasão PCESP" class="w-full h-full object-contain" />
-                </div>
-                <div class="space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">Secretaria da Segurança Pública &bull; Estado de São Paulo</div>
-                  <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Portal Institucional — Polícia Civil</h1>
-                  <p id="home-welcome-text" class="text-xs sm:text-sm text-slate-300">Bem-vindo ao sistema integrado de comunicação interna e procedimentos de polícia judiciária.</p>
-                </div>
+        <!-- Faixa Superior Governo / SSP-SP -->
+        <div class="bg-black text-white border-b-2 border-[#b8973a]">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between text-[11px] font-medium">
+            <div class="flex items-center gap-2 tracking-wide uppercase">
+              <span class="font-extrabold">Governo do Estado de São Paulo</span>
+              <span class="text-slate-500 hidden sm:inline">|</span>
+              <span class="text-slate-300 hidden sm:inline">Secretaria da Segurança Pública</span>
+            </div>
+            <div id="home-clock-sp" class="font-mono text-slate-300"></div>
+          </div>
+        </div>
+
+        <!-- Cabeçalho Institucional Branco (Padrão Portal PCESP) -->
+        <div class="bg-white border-b border-slate-200 shadow-sm">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
+                <img id="home-brasao-img" src="" alt="Brasão de Armas PCESP" class="w-full h-full object-contain" />
               </div>
-              <div class="flex flex-col sm:items-end gap-2 shrink-0">
-                <div id="home-clock-sp" class="text-xs font-mono text-slate-300 bg-slate-950/70 border border-slate-800 px-3 py-1.5 rounded-lg"></div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" id="btn-home-goto-spj" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
-                    <i class="fa-solid fa-folder-open"></i> Acessar SPJ
-                  </button>
-                  <button type="button" id="btn-home-goto-pub" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/35 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-bullhorn"></i> Central de Publicações
-                  </button>
+              <div>
+                <div class="text-xl sm:text-2xl font-black tracking-tight text-slate-900 uppercase leading-none">
+                  Polícia Civil
                 </div>
+                <div class="text-xs sm:text-sm font-bold text-[#8f6e19] uppercase tracking-[0.14em] mt-1">
+                  Estado de São Paulo &bull; Cidade Paulista
+                </div>
+                <p id="home-welcome-text" class="text-xs text-slate-600 mt-1">
+                  Portal Interno de Comunicação Social e Procedimentos de Polícia Judiciária.
+                </p>
               </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-home-goto-spj" class="px-4 py-2 rounded-md bg-slate-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-folder-open text-[#d4af37]"></i> Acessar SPJ
+              </button>
+              <button type="button" id="btn-home-goto-pub" class="px-4 py-2 rounded-md bg-[#b8973a] hover:bg-[#9e7f2b] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-bullhorn"></i> Central de Publicações
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+          <!-- Bloco 1: Destaque Principal + Últimas Notícias (igual Portal PCESP) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div id="home-hero-slot" class="lg:col-span-2"></div>
+            <div class="bg-white border border-slate-200 rounded-md shadow-sm flex flex-col overflow-hidden">
+              <div class="px-4 py-3 bg-slate-900 text-white border-b-2 border-[#b8973a] flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                  <i class="fa-solid fa-list-ul text-[#d4af37]"></i>
+                  <span>Últimos Boletins &amp; Avisos</span>
+                </h2>
+              </div>
+              <div id="home-latest-list" class="divide-y divide-slate-200 flex-1 overflow-y-auto max-h-[340px]"></div>
             </div>
           </div>
 
-          <!-- Indicadores Rápidos -->
+          <!-- Bloco 2: Serviços & Acesso Rápido aos Sistemas (Faixa de Cards Brancos) -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5 border-b-2 border-slate-900 pb-1.5">
+              <span class="w-1.5 h-5 bg-[#b8973a] inline-block"></span>
+              <h2 class="text-sm font-black uppercase tracking-wider text-slate-900">Sistemas &amp; Serviços de Polícia Judiciária</h2>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <button type="button" class="home-quick-nav group bg-white hover:bg-slate-900 border border-slate-200 hover:border-slate-900 rounded-md p-4 text-center shadow-sm transition space-y-2" data-view="board">
+                <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 group-hover:bg-[#b8973a] text-slate-800 group-hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-diagram-project"></i></div>
+                <div class="text-xs font-bold text-slate-800 group-hover:text-white transition">Quadro SPJ</div>
+              </button>
+              <button type="button" class="home-quick-nav group bg-white hover:bg-slate-900 border border-slate-200 hover:border-slate-900 rounded-md p-4 text-center shadow-sm transition space-y-2" data-view="suspects">
+                <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 group-hover:bg-[#b8973a] text-slate-800 group-hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-users-viewfinder"></i></div>
+                <div class="text-xs font-bold text-slate-800 group-hover:text-white transition">Suspeitos</div>
+              </button>
+              <button type="button" class="home-quick-nav group bg-white hover:bg-slate-900 border border-slate-200 hover:border-slate-900 rounded-md p-4 text-center shadow-sm transition space-y-2" data-view="autos">
+                <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 group-hover:bg-[#b8973a] text-slate-800 group-hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-book-open"></i></div>
+                <div class="text-xs font-bold text-slate-800 group-hover:text-white transition">Autos do IPL</div>
+              </button>
+              <button type="button" class="home-quick-nav group bg-white hover:bg-slate-900 border border-slate-200 hover:border-slate-900 rounded-md p-4 text-center shadow-sm transition space-y-2" data-view="requests">
+                <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 group-hover:bg-[#b8973a] text-slate-800 group-hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-file-signature"></i></div>
+                <div class="text-xs font-bold text-slate-800 group-hover:text-white transition">Solicitações</div>
+              </button>
+              <button type="button" class="home-quick-nav group bg-white hover:bg-slate-900 border border-slate-200 hover:border-slate-900 rounded-md p-4 text-center shadow-sm transition space-y-2" data-view="reports">
+                <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 group-hover:bg-[#b8973a] text-slate-800 group-hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-microscope"></i></div>
+                <div class="text-xs font-bold text-slate-800 group-hover:text-white transition">Laudos IC/IML</div>
+              </button>
+              <button type="button" class="home-quick-nav group bg-white hover:bg-slate-900 border border-slate-200 hover:border-slate-900 rounded-md p-4 text-center shadow-sm transition space-y-2" data-view="evidence">
+                <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 group-hover:bg-[#b8973a] text-slate-800 group-hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-box-archive"></i></div>
+                <div class="text-xs font-bold text-slate-800 group-hover:text-white transition">Provas</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloco 3: Indicadores da Unidade -->
           <div id="home-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
 
-          <!-- Grid Principal: Feed de Notícias/Boletins + Atalhos Institucionais -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-            <!-- Coluna Principal: Mural de Notícias & Boletins -->
-            <div class="lg:col-span-2 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-800/90">
-                <div>
-                  <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-newspaper text-amber-400"></i>
-                    <span>Notícias, Boletins &amp; Comunicados</span>
-                  </h2>
-                  <p class="text-[11px] text-slate-400">Publicações oficiais expedidas pela equipe através da aba <strong>Publicações</strong>.</p>
-                </div>
-                <select id="home-pub-filter" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-amber-500">
-                  <option value="all">Todas as Categorias</option>
-                  <option value="Boletim Informativo">Boletim Informativo</option>
-                  <option value="Notícia">Notícia</option>
-                  <option value="Aviso Interno">Aviso Interno</option>
-                  <option value="Portaria / Norma">Portaria / Norma</option>
-                  <option value="Operação Policial">Operação Policial</option>
-                  <option value="Outros">Outros</option>
-                </select>
+          <!-- Bloco 4: Mural Completo de Notícias & Publicações -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 bg-[#b8973a] inline-block"></span>
+                <h2 class="text-sm font-black uppercase tracking-wider text-slate-900">Notícias, Boletins Informativos &amp; Normas</h2>
               </div>
-              <div id="home-publications-feed" class="space-y-4"></div>
+              <select id="home-pub-filter" class="px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-800 font-medium focus:outline-none focus:border-[#b8973a]">
+                <option value="all">Todas as Categorias</option>
+                <option value="Boletim Informativo">Boletim Informativo</option>
+                <option value="Notícia">Notícia</option>
+                <option value="Aviso Interno">Aviso Interno</option>
+                <option value="Portaria / Norma">Portaria / Norma</option>
+                <option value="Operação Policial">Operação Policial</option>
+                <option value="Outros">Outros</option>
+              </select>
             </div>
-
-            <!-- Coluna Lateral: Atalhos Rápidos & Informações -->
-            <div class="space-y-4">
-              <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <i class="fa-solid fa-compass text-sky-400"></i>
-                  <span>Acesso Rápido ao SPJ</span>
-                </h3>
-                <div class="space-y-2">
-                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="board">
-                    <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-diagram-project text-xs"></i></span>
-                    <div>
-                      <div class="text-xs font-semibold text-white">Quadro Investigativo</div>
-                      <div class="text-[10px] text-slate-400">Vínculos, alvos e linha do tempo</div>
-                    </div>
-                  </button>
-                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="autos">
-                    <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-book-open text-xs"></i></span>
-                    <div>
-                      <div class="text-xs font-semibold text-white">Autos &amp; Procedimentos</div>
-                      <div class="text-[10px] text-slate-400">Portarias, BOs, oitivas e diligências</div>
-                    </div>
-                  </button>
-                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="requests">
-                    <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-file-signature text-xs"></i></span>
-                    <div>
-                      <div class="text-xs font-semibold text-white">Solicitações &amp; Mandados</div>
-                      <div class="text-[10px] text-slate-400">Ofícios, intimações e corregedorias</div>
-                    </div>
-                  </button>
-                  <button type="button" class="home-quick-nav w-full p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left flex items-center gap-3 transition" data-view="reports">
-                    <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-microscope text-xs"></i></span>
-                    <div>
-                      <div class="text-xs font-semibold text-white">Laudos &amp; Relatórios</div>
-                      <div class="text-[10px] text-slate-400">IML, IC, RIP e constatações</div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2.5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <i class="fa-solid fa-shield-halved text-amber-400"></i>
-                  <span>Unidade Padrão</span>
-                </h3>
-                <div class="text-xs text-slate-300 space-y-1 leading-relaxed">
-                  <div><strong>Delegacia:</strong> Cidade Paulista - SP</div>
-                  <div><strong>Fuso Oficial:</strong> Horário de Brasília / SP</div>
-                  <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800">Para publicar notícias, boletins informativos ou comunicados nesta página inicial, utilize a aba <strong>Publicações</strong>.</div>
-                </div>
-              </div>
-            </div>
+            <div id="home-publications-feed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
 
         </div>
+
+        <!-- Rodapé Oficial Institucional -->
+        <footer class="mt-8 bg-slate-950 text-slate-300 border-t-4 border-[#b8973a]">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-3">
+              <img id="home-footer-brasao-img" src="" alt="Brasão PCESP" class="w-9 h-9 object-contain opacity-90" />
+              <div>
+                <div class="font-bold text-white uppercase tracking-wider">Polícia Civil do Estado de São Paulo</div>
+                <div class="text-[11px] text-slate-400">Secretaria da Segurança Pública &bull; Delegacia de Polícia — Cidade Paulista - SP</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400 text-center sm:text-right">
+              <div>Portal Interno de Comunicação e Polícia Judiciária</div>
+              <div class="text-slate-500">Para publicar notícias ou boletins, utilize a aba <strong class="text-[#d4af37]">Publicações</strong>.</div>
+            </div>
+          </div>
+        </footer>
+
       </section>
 
       <!-- PÁGINA DE GESTÃO DE PUBLICAÇÕES (COMUNICAÇÃO SOCIAL) -->
@@ -5099,10 +5122,11 @@
 
     function renderHomePage() {
       if ($("home-brasao-img")) $("home-brasao-img").src = BRASAO_PCSP_SRC;
+      if ($("home-footer-brasao-img")) $("home-footer-brasao-img").src = BRASAO_PCSP_SRC;
       if ($("home-clock-sp")) $("home-clock-sp").textContent = formatDateTimeSP(Date.now()) + " (SP)";
       if ($("home-welcome-text") && state.userProfile) {
         const p = state.userProfile;
-        $("home-welcome-text").textContent = "Bem-vindo(a), " + (p.cargo ? p.cargo + " " : "") + (p.nome || "Agente") + " — ID Funcional " + (p.idFuncional || "0000") + ".";
+        $("home-welcome-text").textContent = "Acesso identificado: " + (p.cargo ? p.cargo + " " : "") + (p.nome || "Agente") + " • ID Funcional " + (p.idFuncional || "0000") + ".";
       }
 
       const iplsActive = state.inqueritos.filter(function (i) { return i.status !== "Arquivado" && getProcTypeMeta(i).code === "IPL"; }).length;
@@ -5112,57 +5136,113 @@
 
       if ($("home-stats-grid")) {
         $("home-stats-grid").innerHTML =
-          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">IPLs Ativos</div><div class="text-2xl font-extrabold text-white mt-1">' + iplsActive + '</div></div>' +
-          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">BO / VPI / TCO / Avulsos</div><div class="text-2xl font-extrabold text-white mt-1">' + otherProcs + '</div></div>' +
-          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Arquivados</div><div class="text-2xl font-extrabold text-slate-200 mt-1">' + archived + '</div></div>' +
-          '<div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/25"><div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Publicações</div><div class="text-2xl font-extrabold text-amber-300 mt-1">' + pubTotal + '</div></div>';
+          '<div class="p-4 rounded-md bg-white border border-slate-200 border-l-4 border-l-slate-900 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">IPLs Ativos</div><div class="text-2xl font-black text-slate-900 mt-1">' + iplsActive + '</div></div>' +
+          '<div class="p-4 rounded-md bg-white border border-slate-200 border-l-4 border-l-sky-600 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">BO / VPI / TCO / Avulsos</div><div class="text-2xl font-black text-sky-700 mt-1">' + otherProcs + '</div></div>' +
+          '<div class="p-4 rounded-md bg-white border border-slate-200 border-l-4 border-l-slate-400 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Arquivados</div><div class="text-2xl font-black text-slate-700 mt-1">' + archived + '</div></div>' +
+          '<div class="p-4 rounded-md bg-white border border-slate-200 border-l-4 border-l-[#b8973a] shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Publicações Oficiais</div><div class="text-2xl font-black text-[#8f6e19] mt-1">' + pubTotal + '</div></div>';
       }
 
+      const heroSlot = $("home-hero-slot");
+      const latestSlot = $("home-latest-list");
       const feed = $("home-publications-feed");
-      if (!feed) return;
       const catFilter = $("home-pub-filter") ? $("home-pub-filter").value : "all";
-      const items = state.publicacoes.filter(function (p) { return catFilter === "all" || p.category === catFilter; });
+      const allPubs = state.publicacoes || [];
 
-      if (items.length === 0) {
-        feed.innerHTML =
-          '<div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 text-center space-y-2">' +
-            '<i class="fa-solid fa-newspaper text-2xl text-slate-600"></i>' +
-            '<div class="text-xs text-slate-400">Nenhuma notícia ou boletim informativo publicado ainda.</div>' +
-            '<div class="text-[11px] text-slate-500">Para criar postagens oficiais, acesse a aba <strong>Publicações</strong>.</div>' +
-          '</div>';
-        return;
+      if (heroSlot) {
+        if (allPubs.length > 0) {
+          const hero = allPubs[0];
+          heroSlot.innerHTML =
+            '<article class="pub-card-view relative h-full min-h-[280px] rounded-md overflow-hidden bg-slate-900 border border-slate-300 shadow-sm cursor-pointer group flex flex-col justify-end" data-pub-id="' + escapeHtml(hero.id) + '">' +
+              (hero.coverMediaId ? '<div class="pub-cover-bg absolute inset-0" data-media-id="' + escapeHtml(hero.coverMediaId) + '"></div>' : '<div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-[#152038] to-black"></div>') +
+              '<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>' +
+              '<div class="relative p-6 space-y-2 z-10">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="px-2.5 py-0.5 rounded bg-[#b8973a] text-white text-[10px] font-bold uppercase tracking-wider">' + escapeHtml(hero.category || "Destaque") + '</span>' +
+                  (hero.pinned ? '<span class="px-2 py-0.5 rounded bg-white/15 text-white text-[10px] font-bold uppercase"><i class="fa-solid fa-thumbtack mr-1"></i>Destaque</span>' : '') +
+                  (hero.priority === "Urgente" ? '<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold uppercase">URGENTE</span>' : '') +
+                  '<span class="text-[11px] text-slate-200 font-mono">' + escapeHtml(hero.createdAt ? formatDateTimeSP(hero.createdAt) : "") + '</span>' +
+                '</div>' +
+                '<h2 class="text-xl sm:text-2xl font-black text-white leading-tight group-hover:text-[#e5c567] transition">' + escapeHtml(hero.title || "") + '</h2>' +
+                '<p class="text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-2xl">' + escapeHtml(hero.summary || stripHtmlToText(hero.body || "")) + '</p>' +
+                '<div class="pt-1 text-xs font-bold text-[#d4af37] flex items-center gap-1.5"><span>Ler matéria completa</span><i class="fa-solid fa-arrow-right text-[10px]"></i></div>' +
+              '</div>' +
+            '</article>';
+        } else {
+          heroSlot.innerHTML =
+            '<div class="h-full min-h-[280px] rounded-md bg-gradient-to-br from-slate-900 via-[#152038] to-black border border-slate-300 shadow-sm p-8 flex flex-col justify-center items-start space-y-3 text-white">' +
+              '<span class="px-2.5 py-0.5 rounded bg-[#b8973a] text-[10px] font-bold uppercase tracking-wider">Portal Institucional PCESP</span>' +
+              '<h2 class="text-2xl font-black leading-tight">Comunicação Social &amp; Boletins Informativos</h2>' +
+              '<p class="text-xs sm:text-sm text-slate-300 max-w-lg leading-relaxed">As notícias, portarias, comunicados e boletins publicados pela equipe na aba <strong>Publicações</strong> aparecerão em destaque neste espaço.</p>' +
+            '</div>';
+        }
       }
 
-      feed.innerHTML = items.map(function (pub) {
-        const catCls = PUB_CATEGORY_STYLES[pub.category] || PUB_CATEGORY_STYLES["Outros"];
-        const dateStr = pub.createdAt ? formatDateTimeSP(pub.createdAt) : "";
-        return (
-          '<article class="pub-card-view group p-5 rounded-2xl bg-slate-900/85 hover:bg-slate-900 border ' + (pub.pinned ? 'border-amber-500/45 shadow-lg shadow-amber-950/20' : 'border-slate-800 hover:border-slate-700') + ' cursor-pointer transition space-y-3" data-pub-id="' + escapeHtml(pub.id) + '">' +
-            '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ' + catCls + '">' + escapeHtml(pub.category || "Comunicado") + '</span>' +
-                (pub.pinned ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"><i class="fa-solid fa-thumbtack mr-1"></i>Fixado</span>' : '') +
-                (pub.priority === "Urgente" ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600/25 text-red-300 border border-red-500/50">URGENTE</span>' : '') +
-              '</div>' +
-              '<span class="text-[11px] text-slate-400 font-mono">' + escapeHtml(dateStr) + '</span>' +
-            '</div>' +
-            '<h3 class="text-base sm:text-lg font-bold text-white group-hover:text-amber-300 transition">' + escapeHtml(pub.title || "Sem título") + '</h3>' +
-            (pub.summary ? '<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">' + escapeHtml(pub.summary) + '</p>' : '<p class="text-xs text-slate-400 line-clamp-2">' + escapeHtml(stripHtmlToText(pub.body || "")) + '</p>') +
-            (pub.coverMediaId ? '<div class="pub-cover-holder rounded-xl overflow-hidden border border-slate-800 bg-slate-950 max-h-60 flex items-center justify-center text-[11px] text-slate-500 py-6" data-media-id="' + escapeHtml(pub.coverMediaId) + '"><i class="fa-solid fa-image mr-1.5"></i>Carregando imagem de capa...</div>' : '') +
-            '<div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">' +
-              '<span>Publicado por <strong class="text-slate-200">' + escapeHtml(pub.authorName || "Comunicação Social") + '</strong>' + (pub.authorCargo ? ' &bull; ' + escapeHtml(pub.authorCargo) : '') + '</span>' +
-              '<span class="text-amber-400 font-semibold group-hover:translate-x-0.5 transition">Ler completo <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i></span>' +
-            '</div>' +
-          '</article>'
-        );
-      }).join("");
+      if (latestSlot) {
+        const recent = allPubs.slice(0, 6);
+        if (recent.length === 0) {
+          latestSlot.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Nenhuma publicação registrada ainda.</div>';
+        } else {
+          latestSlot.innerHTML = recent.map(function (pub) {
+            return (
+              '<button type="button" class="pub-card-view w-full text-left px-4 py-3 hover:bg-slate-50 transition space-y-1" data-pub-id="' + escapeHtml(pub.id) + '">' +
+                '<div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[#8f6e19]">' +
+                  '<span>' + escapeHtml(pub.category || "Comunicado") + '</span>' +
+                  '<span class="font-mono text-slate-400 font-normal">' + escapeHtml(pub.createdAt ? formatDateSP(pub.createdAt) : "") + '</span>' +
+                '</div>' +
+                '<div class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">' + escapeHtml(pub.title || "") + '</div>' +
+              '</button>'
+            );
+          }).join("");
+        }
+      }
 
-      feed.querySelectorAll(".pub-cover-holder").forEach(function (holder) {
+      if (feed) {
+        const items = allPubs.filter(function (p) { return catFilter === "all" || p.category === catFilter; });
+        if (items.length === 0) {
+          feed.innerHTML =
+            '<div class="col-span-full p-10 rounded-md bg-white border border-slate-200 text-center space-y-2 shadow-sm">' +
+              '<i class="fa-solid fa-newspaper text-2xl text-slate-400"></i>' +
+              '<div class="text-xs font-semibold text-slate-700">Nenhuma notícia ou boletim informativo encontrado nesta categoria.</div>' +
+              '<div class="text-[11px] text-slate-500">Use a aba <strong>Publicações</strong> para redigir e publicar novas matérias.</div>' +
+            '</div>';
+        } else {
+          feed.innerHTML = items.map(function (pub) {
+            return (
+              '<article class="pub-card-view bg-white border border-slate-200 hover:border-[#b8973a] rounded-md overflow-hidden shadow-sm hover:shadow-md cursor-pointer transition flex flex-col" data-pub-id="' + escapeHtml(pub.id) + '">' +
+                (pub.coverMediaId
+                  ? '<div class="pub-cover-holder h-36 bg-slate-200 flex items-center justify-center text-[11px] text-slate-500 overflow-hidden" data-media-id="' + escapeHtml(pub.coverMediaId) + '"><i class="fa-solid fa-image"></i></div>'
+                  : '<div class="h-2 bg-slate-900"></div>') +
+                '<div class="p-4 flex-1 flex flex-col justify-between space-y-3">' +
+                  '<div class="space-y-1.5">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-1">' +
+                      '<span class="text-[10px] font-bold uppercase tracking-wider text-[#8f6e19]">' + escapeHtml(pub.category || "Comunicado") + '</span>' +
+                      (pub.priority === "Urgente" ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">URGENTE</span>' : (pub.pinned ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-[#d4af37] uppercase">Fixado</span>' : '')) +
+                    '</div>' +
+                    '<h3 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">' + escapeHtml(pub.title || "") + '</h3>' +
+                    '<p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">' + escapeHtml(pub.summary || stripHtmlToText(pub.body || "")) + '</p>' +
+                  '</div>' +
+                  '<div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">' +
+                    '<span class="truncate font-medium">' + escapeHtml(pub.authorName || "Comunicação") + '</span>' +
+                    '<span class="font-mono shrink-0">' + escapeHtml(pub.createdAt ? formatDateSP(pub.createdAt) : "") + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join("");
+        }
+      }
+
+      document.querySelectorAll("#home-page .pub-cover-bg, #home-page .pub-cover-holder").forEach(function (holder) {
         const mid = holder.getAttribute("data-media-id");
         if (!mid) return;
         fetchMediaDataUrlFromFirestore(mid).then(function (dataUrl) {
-          if (dataUrl) holder.outerHTML = '<div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 max-h-64"><img src="' + dataUrl + '" alt="Capa" class="w-full h-full object-cover max-h-64" /></div>';
-        }).catch(function () { holder.remove(); });
+          if (!dataUrl) return;
+          if (holder.classList.contains("pub-cover-bg")) {
+            holder.innerHTML = '<img src="' + dataUrl + '" alt="Destaque" class="w-full h-full object-cover" />';
+          } else {
+            holder.innerHTML = '<img src="' + dataUrl + '" alt="Capa" class="w-full h-full object-cover" />';
+          }
+        }).catch(function () {});
       });
     }
 
